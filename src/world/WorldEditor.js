@@ -123,7 +123,7 @@ export class WorldEditor {
 
       <section class="editor-panel">
         <header><div><small>WORLD BUILDER</small><strong>Scene editor</strong></div><span class="editor-status">LIVE</span></header>
-        <p class="editor-instruction">Click an object to select it. Drag the colored arrows to move it.</p>
+        <p class="editor-instruction">Click to select. Right-drag: orbit · Middle-drag: pan · Wheel: zoom. WASD + QE: fly camera.</p>
         <div class="editor-selected">Nothing selected</div>
         <label class="editor-label">CREATE SHAPE</label>
         <div class="editor-shapes">
@@ -149,7 +149,7 @@ export class WorldEditor {
           <button data-action="delete" class="danger">DELETE</button>
         </div>
         <button data-action="save" class="editor-save">SAVE LAYOUT</button>
-        <p class="editor-footnote">Changes appear immediately and are saved in this browser when you save.</p>
+        <p class="editor-footnote">DEL delete · Ctrl+D duplicate · F focus · 1 select · 2 move · 3 scale · 4 rotate · Shift faster camera.</p>
       </section>
     `;
     this.root.classList.add('menu-open');
@@ -261,11 +261,13 @@ export class WorldEditor {
   updateCameraOrbitFromPosition() {
     this.cameraSpherical.setFromVector3(this.camera.position.clone().sub(this.cameraTarget));
     this.camera.lookAt(this.cameraTarget);
+    this.camera.updateMatrixWorld();
   }
 
   updateCameraFromOrbit() {
     this.camera.position.copy(this.cameraTarget).add(new THREE.Vector3().setFromSpherical(this.cameraSpherical));
     this.camera.lookAt(this.cameraTarget);
+    this.camera.updateMatrixWorld();
   }
 
   focusSelected() {
