@@ -4,7 +4,8 @@ import { PhysicsWorld } from '../physics/PhysicsWorld.js';
 import { PlayerController } from '../player/PlayerController.js';
 import { createHud } from '../ui/HUD.js';
 import { GLTFAssetLoader } from '../assets/GLTFAssetLoader.js';
-import { SCENE_ASSETS } from '../assets/sceneAssets.js';
+import { ASSET_CATALOG } from '../assets/sceneAssets.js';
+import { WORLD_LAYOUT } from '../world/mapLayout.js';
 
 export class Game {
   constructor(container, callbacks = {}) {
@@ -22,25 +23,36 @@ export class Game {
     this.player = new PlayerController(this.sceneData.camera, this.physics, this.container, this.callbacks);
     this.hud = createHud();
 
-    await this.loadSceneAssets();
+    await this.loadWorld();
     this.resize();
     window.addEventListener('resize', this.onResize);
     this.callbacks.onReady?.();
   }
 
-  async loadSceneAssets() {
-    if (SCENE_ASSETS.length === 0) return;
+  async loadWorld() {
+    if (WORLD_LAYOUT.length === 0) return;
 
     const assetLoader = new GLTFAssetLoader();
 
-    for (const definition of SCENE_ASSETS) {
+    for (const placement of WORLD_LAYOUT) {
+      const assetDefinition = ASSET_CATALOG[placement.assetId];
+
+      if (!assetDefinition) {
+        console.error(`[World] Unknown asset "${placement.assetId}" for placement "${placement.id}". Add it to src/assets/sceneAssets.js.`);
+        continue;
+      }
+
       try {
-        const asset = await assetLoader.load(definition);
+        const asset = await assetLoader.load({
+          ...assetDefinition,
+          ...placement,
+          id: placement.id,
+        });
         this.sceneData.scene.add(asset.root);
         this.loadedAssets.push(asset);
-        console.info(`[Assets] Loaded "${asset.id}" from ${definition.url}`);
+        console.info(`[World] Placed "${placement.id}" using "${placement.assetId}"`);
       } catch (error) {
-        console.error(`[Assets] Could not load "${definition.id}" from ${definition.url}`, error);
+        console.error(`[World] Could not place "${placement.id}" from ${assetDefinition.url}`, error);
       }
     }
   }
