@@ -27,53 +27,95 @@ Open the local URL printed by Vite (usually http://localhost:5173).
 ```
 public/
   assets/
-    models/             glTF/GLB models
+    models/                 Your reusable 3D asset inventory
       environment/
       characters/
       props/
-    textures/           Shared textures
-    audio/              Sound files
+    textures/
+    audio/
 src/
-  assets/               glTF loader and asset manifest
-  game/                 Game setup and main loop
-  physics/              Rapier physics world
-  player/               Player movement and input
-  scene/                Three.js scene construction
-  ui/                   HUD and interface
-  main.js               Application entry point
-  style.css             Global styling
-index.html
-vite.config.js
+  assets/
+    GLTFAssetLoader.js      Loads and normalizes imported models
+    sceneAssets.js          Asset inventory: asset IDs and file paths
+  world/
+    mapLayout.js            World layout: which assets appear and where
+  game/
+  physics/
+  player/
+  scene/
+  ui/
+  main.js
+  style.css
 ```
 
-## Adding 3D models
+## Building maps with Roblox Studio and JavaScript
 
-1. Export your model from Roblox Studio as glTF, or export it from Blender as glTF 2.0.
-2. In your local project, open `public/assets/models/`.
-3. Create a descriptive folder, for example `environment/my-map/`.
-4. Copy the complete export into that folder. For a `.gltf` export, keep its referenced `.bin` and texture files in the same relative folder structure. Do not copy only the `.gltf` file.
-5. Open `src/assets/sceneAssets.js` and add an entry to `SCENE_ASSETS`:
+Think of `public/assets/` as your inventory and `src/world/mapLayout.js` as your map editor.
+
+### 1. Add models to your inventory
+
+Export a Part, Model, or group of map geometry from Roblox Studio as glTF/GLB. Put the complete export under `public/assets/models/`, organizing it into folders by type.
+
+For example:
+
+```
+public/assets/models/
+  environment/
+    trees/tree.glb
+    buildings/house.glb
+    props/rock.glb
+  blocks/
+    grass.glb
+    stone.glb
+```
+
+For a `.gltf` export, keep its referenced `.bin` and texture files in their exported relative folder structure. A `.glb` is often easier because it can contain the model data and textures in one file.
+
+### 2. Register each asset once
+
+Open `src/assets/sceneAssets.js` and add an entry to `ASSET_CATALOG`:
 
 ```js
-{
-  id: 'my-map',
-  url: '/assets/models/environment/my-map/your-exported-file.gltf',
-  position: [0, 0, 0],
-  rotation: [0, 0, 0], // radians
-  scale: [1, 1, 1],
-},
+export const ASSET_CATALOG = {
+  tree: { url: '/assets/models/environment/trees/tree.glb' },
+  house: { url: '/assets/models/environment/buildings/house.glb' },
+  rock: { url: '/assets/models/environment/props/rock.glb' },
+};
 ```
 
-Replace `your-exported-file.gltf` with the exact filename. For a `.glb` file, use its `.glb` filename instead. The URL starts with `/assets/`, not `/public/assets/`.
+The key (`tree`, `house`, `rock`) is the asset ID you'll use in your map layout. The URL starts with `/assets/`, not `/public/assets/`.
 
-Positions are in Three.js world units and rotations are in radians. The loader adds the model to the Three.js scene and enables mesh shadows. It logs loading errors in the browser console.
+### 3. Place assets in your world
 
-## Asset format notes
+Open `src/world/mapLayout.js` and add placements:
 
-- Prefer `.glb` when you want one self-contained file.
-- A `.gltf` export can reference separate `.bin` and texture files; preserve those files and their relative paths.
+```js
+export const WORLD_LAYOUT = [
+  { id: 'tree-1', assetId: 'tree', position: [5, 0, 3] },
+  { id: 'tree-2', assetId: 'tree', position: [9, 0, 3], rotation: [0, 1.2, 0] },
+  { id: 'house-1', assetId: 'house', position: [0, 0, -12] },
+  { id: 'rock-1', assetId: 'rock', position: [2, 0, -4], scale: [2, 2, 2] },
+];
+```
+
+- `id` must be unique for each placed instance.
+- `assetId` must match a key in `ASSET_CATALOG`.
+- `position` is the model's **bottom-center point** in Three.js world units.
+- `rotation` is in radians: `[x, y, z]`.
+- `scale` is optional and defaults to `[1, 1, 1]`.
+- You can place the same inventory asset many times with different positions, rotations, and scales.
+
+### Automatic export positioning
+
+Roblox exports preserve the original Roblox world coordinates inside the file. The loader automatically calculates the imported model's bounds and shifts it so its bottom-center aligns with the `position` in `mapLayout.js`. This means you can export an object from anywhere in your Roblox place; you do not need to manually compensate for its old Roblox coordinates.
+
+The loader uses the model's bounding box after applying its rotation and scale. For irregular or very large models, the bottom-center anchor is the center of the overall bounding box, not necessarily a hand-authored pivot.
+
+## Asset format and gameplay notes
+
+- Prefer `.glb` for self-contained exports.
 - Keep independently interactive objects separate where practical.
-- Imported models are visual assets only. Roblox scripts, constraints, collision behavior, and gameplay logic do not transfer automatically. Add Three.js/Rapier behavior separately.
+- Roblox scripts, constraints, collision behavior, and gameplay logic do not transfer automatically. Imported models are visual assets; add Three.js/Rapier behavior separately.
 - Large models may need mesh optimization, compressed textures, or level-of-detail work before production.
 
 ## Controls
