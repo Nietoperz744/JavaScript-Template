@@ -1,19 +1,15 @@
 /**
- * Register environment assets here.
- * Files placed in public/ are served from the website root:
- * public/assets/models/example/scene.gltf
- * becomes:
- * /assets/models/example/scene.gltf
- * Keep .gltf, .bin and texture files together in their exported folder.
+ * ASSET INVENTORY
+ * Add each exported model here once. Files live under public/assets/.
+ * The key is the id used by mapLayout.js.
  */
-export const SCENE_ASSETS = [
-  {
-    id: 'my-map',
+export const ASSET_CATALOG = {
+  'my-map': {
     url: '/assets/models/environment/my-map/Export.gltf',
-    // This export contains one Roblox Part whose internal position is
-    // (-395, 0.5, -124). Offset the root so the part appears near the player.
-    position: [395, 0, 116],
-    rotation: [0, 0, 0],
-    scale: [1, 1, 1],
   },
-];
+
+  // Examples:
+  // tree: { url: '/assets/models/environment/trees/tree.glb' },
+  // house: { url: '/assets/models/environment/buildings/house.glb' },
+  // rock: { url: '/assets/models/environment/props/rock.glb' },
+};
