@@ -63,6 +63,7 @@ export class WorldEditor {
 
     this.createInterface();
     this.onCanvasPointerDown = (event) => this.selectFromPointer(event);
+    this.onCanvasPointerDown = (event) => this.selectFromPointer(event);
     this.canvas.addEventListener('pointerdown', this.onCanvasPointerDown);
     this.transformControls.addEventListener('dragging-changed', (event) => {
       if (event.value) this.player.setEnabled(false);
