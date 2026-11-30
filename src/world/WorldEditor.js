@@ -63,7 +63,6 @@ export class WorldEditor {
 
     this.createInterface();
     this.onCanvasPointerDown = (event) => this.selectFromPointer(event);
-    this.onCanvasPointerDown = (event) => this.selectFromPointer(event);
     this.canvas.addEventListener('pointerdown', this.onCanvasPointerDown);
     this.transformControls.addEventListener('dragging-changed', (event) => {
       if (event.value) this.player.setEnabled(false);
@@ -121,6 +120,7 @@ export class WorldEditor {
         <p class="editor-footnote">Changes appear immediately and are saved in this browser when you save.</p>
       </section>
     `;
+    this.root.classList.add('menu-open');
     document.body.appendChild(this.root);
 
     this.root.addEventListener('click', (event) => {
