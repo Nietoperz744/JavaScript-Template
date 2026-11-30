@@ -246,7 +246,7 @@ export class WorldEditor {
     const dx = event.clientX - this.lastPointer.x, dy = event.clientY - this.lastPointer.y;
     this.lastPointer.set(event.clientX, event.clientY);
     // Mouse movement and camera rotation should follow the same direction on both axes.
-    if (this.cameraPointerMode === 'look') this.orbitCamera(-dx * 0.004, -dy * 0.004);
+    if (this.cameraPointerMode === 'look') this.orbitCamera(dx * 0.004, -dy * 0.004);
     else {
       const amount = this.camera.position.distanceTo(this.cameraTarget) * 0.0015;
       const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 0);
