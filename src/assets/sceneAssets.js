@@ -10,7 +10,7 @@ export const SCENE_ASSETS = [
   {
     id: 'my-map',
     url: '/assets/models/environment/my-map/Export.gltf',
-    position: [0, 0, 0],
+    position: [0, 16, 0],
     rotation: [0, 0, 0],
     scale: [1, 1, 1],
   },
