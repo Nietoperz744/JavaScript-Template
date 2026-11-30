@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 const MOVE_SPEED = 5.5;
 const JUMP_SPEED = 5.2;
-const EYE_HEIGHT = 1.45;
+const EYE_HEIGHT = 0.55;
 
 export class PlayerController {
   constructor(camera, physics, element, callbacks = {}) {
