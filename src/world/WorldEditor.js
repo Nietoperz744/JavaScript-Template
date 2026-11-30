@@ -25,7 +25,7 @@ export class WorldEditor {
     this.step = 1;
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
-    this.helper = new THREE.BoxHelper(new THREE.Mesh(), 0xffc857);
+    this.helper = new THREE.BoxHelper(new THREE.Group(), 0xffc857);
     this.helper.visible = false;
     this.scene.add(this.helper);
     this.createInterface();
