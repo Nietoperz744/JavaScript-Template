@@ -17,8 +17,6 @@ export class GLTFAssetLoader {
     const model = gltf.scene;
     model.name = `${id}-model`;
 
-    model.rotation.set(...rotation);
-    model.scale.set(...scale);
     model.updateMatrixWorld(true);
 
     const bounds = new THREE.Box3().setFromObject(model);
@@ -37,6 +35,8 @@ export class GLTFAssetLoader {
     const root = new THREE.Group();
     root.name = id;
     root.position.set(...position);
+    root.rotation.set(...rotation);
+    root.scale.set(...scale);
     root.add(model);
     root.userData.model = model;
     root.updateMatrixWorld(true);
