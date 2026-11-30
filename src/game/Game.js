@@ -6,7 +6,7 @@ import { createHud } from '../ui/HUD.js';
 import { GLTFAssetLoader } from '../assets/GLTFAssetLoader.js';
 import { ASSET_CATALOG } from '../assets/sceneAssets.js';
 import { WORLD_LAYOUT } from '../world/mapLayout.js';
-import { WorldEditor, readSavedLayout } from '../world/WorldEditor.js';
+import { WorldEditor, readSavedLayout, createPrimitiveObject } from '../world/WorldEditor.js';
 
 export class Game {
   constructor(container, callbacks = {}) {
@@ -33,6 +33,7 @@ export class Game {
       player: this.player,
       placements: this.worldPlacements,
     });
+    this.player.setEnabled(false);
     this.resize();
     window.addEventListener('resize', this.onResize);
     this.callbacks.onReady?.();
@@ -44,8 +45,8 @@ export class Game {
     const assetLoader = new GLTFAssetLoader();
 
     for (const placementData of layout) {
-      const assetDefinition = ASSET_CATALOG[placementData.assetId];
-      if (!assetDefinition) {
+      const assetDefinition = placementData.primitiveType ? null : ASSET_CATALOG[placementData.assetId];
+      if (!placementData.primitiveType && !assetDefinition) {
         console.error(`[World] Unknown asset "${placementData.assetId}" for placement "${placementData.id}". Add it to src/assets/sceneAssets.js.`);
         continue;
       }
@@ -58,19 +59,23 @@ export class Game {
           rotation: [...(placementData.rotation ?? [0, 0, 0])],
           scale: [...(placementData.scale ?? [1, 1, 1])],
         };
-        const asset = await assetLoader.load({
-          ...assetDefinition,
-          ...placement,
-          id: placement.id,
-        });
-        placement.root = asset.root;
+        let asset;
+        if (placementData.primitiveType) {
+          placement.root = createPrimitiveObject(placementData.primitiveType);
+          placement.root.position.set(...placement.position);
+          placement.root.rotation.set(...placement.rotation);
+          placement.root.scale.set(...placement.scale);
+        } else {
+          asset = await assetLoader.load({ ...assetDefinition, ...placement, id: placement.id });
+          placement.root = asset.root;
+        }
         placement.root.userData.editorPlacement = placement;
         this.sceneData.scene.add(placement.root);
         this.worldPlacements.push(placement);
-        this.loadedAssets.push(asset);
+        if (asset) this.loadedAssets.push(asset);
         console.info(`[World] Placed "${placement.id}" using "${placement.assetId}"`);
       } catch (error) {
-        console.error(`[World] Could not place "${placement.id}" from ${assetDefinition.url}`, error);
+        console.error(`[World] Could not place "${placement.id}"`, error);
       }
     }
   }
