@@ -38,7 +38,6 @@ export class GLTFAssetLoader {
     root.rotation.set(...rotation);
     root.scale.set(...scale);
     root.add(model);
-    root.userData.model = model;
     root.updateMatrixWorld(true);
 
     return { id, root, animations: gltf.animations, gltf };
