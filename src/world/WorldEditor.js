@@ -83,8 +83,8 @@ export class WorldEditor {
     this.onWheel = (event) => {
       if (!this.enabled) return;
       event.preventDefault();
-      // Match the usual editor convention: wheel down zooms in, wheel up zooms out.
-      this.cameraSpherical.radius = THREE.MathUtils.clamp(this.cameraSpherical.radius * (event.deltaY > 0 ? 0.89 : 1.12), 1, 500);
+      // Match editor zoom convention: wheel up zooms in, wheel down zooms out.
+      this.cameraSpherical.radius = THREE.MathUtils.clamp(this.cameraSpherical.radius * (event.deltaY > 0 ? 1.12 : 0.89), 1, 500);
       this.updateCameraFromOrbit();
     };
     this.onContextMenu = (event) => { if (this.enabled) event.preventDefault(); };
@@ -245,8 +245,8 @@ export class WorldEditor {
     if (!this.enabled || !this.cameraPointerMode) return;
     const dx = event.clientX - this.lastPointer.x, dy = event.clientY - this.lastPointer.y;
     this.lastPointer.set(event.clientX, event.clientY);
-    // Reverse the previous orbit direction so mouse movement matches the editor convention.
-    if (this.cameraPointerMode === 'look') this.orbitCamera(dx * 0.004, dy * 0.004);
+    // Mouse movement and camera rotation should follow the same direction on both axes.
+    if (this.cameraPointerMode === 'look') this.orbitCamera(-dx * 0.004, -dy * 0.004);
     else {
       const amount = this.camera.position.distanceTo(this.cameraTarget) * 0.0015;
       const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 0);
