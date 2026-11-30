@@ -93,7 +93,7 @@ export class Game {
     this.player.update(delta);
     this.physics.step(delta);
     this.player.syncCamera();
-    this.editor?.update();
+    this.editor?.update(delta);
     this.sceneData.renderer.render(this.sceneData.scene, this.sceneData.camera);
   };
 
