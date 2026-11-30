@@ -1,0 +1,43 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #f4f6f8;
+  background: #10151d;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* { box-sizing: border-box; }
+html, body, #game { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body { min-width: 320px; }
+canvas { display: block; width: 100%; height: 100%; }
+#hud { position: fixed; inset: 0; pointer-events: none; }
+.top-left, .bottom-left, .bottom-right {
+  position: absolute;
+  padding: 22px 26px;
+  text-shadow: 0 2px 12px #0008;
+}
+.top-left { top: 0; left: 0; display: grid; gap: 4px; }
+.top-left strong { font-size: 15px; letter-spacing: .18em; }
+.eyebrow { color: #a7bac8; font-size: 9px; font-weight: 700; letter-spacing: .2em; }
+.bottom-left { bottom: 0; left: 0; color: #c1ccd4; font-size: 10px; letter-spacing: .14em; }
+.bottom-right { right: 0; bottom: 0; color: #c1ccd4; font-size: 10px; letter-spacing: .12em; }
+.bottom-right span { color: #91d6bd; padding: 0 4px; }
+.center-message {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  text-align: center; width: min(90vw, 560px); padding: 34px;
+  background: #101820a8; border: 1px solid #ffffff20; border-radius: 16px;
+  backdrop-filter: blur(12px); transition: opacity .25s ease;
+}
+.center-message h1 { margin: 12px 0 8px; font-size: clamp(28px, 5vw, 48px); letter-spacing: -.045em; }
+.center-message p { color: #c1ccd4; margin: 0 0 24px; }
+.controls-hint { color: #dce5e9; font-size: 10px; letter-spacing: .08em; }
+.controls-hint span { color: #8fa4b2; margin-left: 4px; }
+.center-message.hidden { opacity: 0; }
+.crosshair {
+  position: absolute; left: 50%; top: 50%; width: 5px; height: 5px;
+  border: 1px solid #ffffffc9; border-radius: 50%; transform: translate(-50%, -50%);
+  opacity: 0; box-shadow: 0 0 8px #0008;
+}
+body.playing .crosshair { opacity: 1; }
