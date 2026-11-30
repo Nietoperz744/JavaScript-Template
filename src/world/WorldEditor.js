@@ -50,6 +50,16 @@ export class WorldEditor {
     this.primitiveCount = 0;
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
+    this.cameraTarget = new THREE.Vector3(0, 0, 0);
+    this.cameraKeys = new Set();
+    this.cameraPointerMode = null;
+    this.lastPointer = new THREE.Vector2();
+    this.shiftDown = false;
+    this.cameraMoveSpeed = 8;
+    this.cameraSpherical = new THREE.Spherical();
+    this.camera.position.set(0, 5, 12);
+    this.camera.lookAt(this.cameraTarget);
+    this.cameraSpherical.setFromVector3(this.camera.position.clone().sub(this.cameraTarget));
 
     this.helper = new THREE.BoxHelper(new THREE.Group(), 0xffc857);
     this.helper.visible = false;
@@ -64,6 +74,28 @@ export class WorldEditor {
     this.createInterface();
     this.onCanvasPointerDown = (event) => this.selectFromPointer(event);
     this.canvas.addEventListener('pointerdown', this.onCanvasPointerDown);
+    this.onKeyDown = (event) => this.handleKeyDown(event);
+    this.onKeyUp = (event) => this.cameraKeys.delete(event.code);
+    this.onMouseDown = (event) => this.handleMouseDown(event);
+    this.onMouseMove = (event) => this.handleMouseMove(event);
+    this.onMouseUp = () => { this.cameraPointerMode = null; };
+    this.onWheel = (event) => {
+      if (!this.enabled) return;
+      event.preventDefault();
+      this.cameraSpherical.radius = THREE.MathUtils.clamp(this.cameraSpherical.radius * (event.deltaY > 0 ? 1.12 : 0.89), 1, 500);
+      this.updateCameraFromOrbit();
+    };
+    this.onContextMenu = (event) => { if (this.enabled) event.preventDefault(); };
+    this.onShift = (event) => { this.shiftDown = event.shiftKey; };
+    window.addEventListener('keydown', this.onKeyDown);
+    window.addEventListener('keyup', this.onKeyUp);
+    window.addEventListener('keydown', this.onShift);
+    window.addEventListener('keyup', this.onShift);
+    this.canvas.addEventListener('mousedown', this.onMouseDown);
+    window.addEventListener('mousemove', this.onMouseMove);
+    window.addEventListener('mouseup', this.onMouseUp);
+    this.canvas.addEventListener('wheel', this.onWheel, { passive: false });
+    this.canvas.addEventListener('contextmenu', this.onContextMenu);
     this.transformControls.addEventListener('dragging-changed', (event) => {
       if (event.value) this.player.setEnabled(false);
     });
@@ -168,6 +200,98 @@ export class WorldEditor {
     document.body.classList.remove('playing');
     this.player.setEnabled(false);
     this.addPrimitive('cube', [0, 0, -4]);
+  }
+
+
+  handleKeyDown(event) {
+    if (!this.enabled || (event.target instanceof HTMLElement && (event.target.isContentEditable || ['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName)))) return;
+    if (['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE'].includes(event.code)) {
+      this.cameraKeys.add(event.code); event.preventDefault(); return;
+    }
+    if (event.code === 'Delete' || event.code === 'Backspace') { event.preventDefault(); this.deleteSelected(); return; }
+    if ((event.ctrlKey || event.metaKey) && event.code === 'KeyD') { event.preventDefault(); this.cloneSelected(); return; }
+    if (event.code === 'Escape') { this.select(null); return; }
+    if (event.code === 'KeyF') { this.focusSelected(); return; }
+    if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (event.code === 'Digit1') this.selectTool();
+      if (event.code === 'Digit2') this.setMode('translate');
+      if (event.code === 'Digit3') this.setMode('scale');
+      if (event.code === 'Digit4') this.setMode('rotate');
+      if (event.code === 'Comma') this.orbitCamera(-0.12, 0);
+      if (event.code === 'Period') this.orbitCamera(0.12, 0);
+      if (event.code === 'PageUp') this.orbitCamera(0, -0.08);
+      if (event.code === 'PageDown') this.orbitCamera(0, 0.08);
+    }
+  }
+
+  selectTool() {
+    this.transformControls.detach();
+    this.root.querySelectorAll('[data-mode]').forEach((button) => button.classList.remove('active'));
+  }
+
+  handleMouseDown(event) {
+    if (!this.enabled) return;
+    if (event.button === 2 || event.button === 1) {
+      this.cameraPointerMode = event.button === 2 ? 'look' : 'pan';
+      this.lastPointer.set(event.clientX, event.clientY);
+      event.preventDefault();
+    }
+  }
+
+  handleMouseMove(event) {
+    if (!this.enabled || !this.cameraPointerMode) return;
+    const dx = event.clientX - this.lastPointer.x, dy = event.clientY - this.lastPointer.y;
+    this.lastPointer.set(event.clientX, event.clientY);
+    if (this.cameraPointerMode === 'look') this.orbitCamera(-dx * 0.004, -dy * 0.004);
+    else {
+      const amount = this.camera.position.distanceTo(this.cameraTarget) * 0.0015;
+      const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 0);
+      const up = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 1);
+      const offset = right.multiplyScalar(-dx * amount).add(up.multiplyScalar(dy * amount));
+      this.camera.position.add(offset); this.cameraTarget.add(offset); this.updateCameraOrbitFromPosition();
+    }
+  }
+
+  orbitCamera(theta, phi) {
+    this.cameraSpherical.theta -= theta;
+    this.cameraSpherical.phi = THREE.MathUtils.clamp(this.cameraSpherical.phi + phi, 0.08, Math.PI - 0.08);
+    this.updateCameraFromOrbit();
+  }
+
+  updateCameraOrbitFromPosition() {
+    this.cameraSpherical.setFromVector3(this.camera.position.clone().sub(this.cameraTarget));
+    this.camera.lookAt(this.cameraTarget);
+  }
+
+  updateCameraFromOrbit() {
+    this.camera.position.copy(this.cameraTarget).add(new THREE.Vector3().setFromSpherical(this.cameraSpherical));
+    this.camera.lookAt(this.cameraTarget);
+  }
+
+  focusSelected() {
+    if (!this.selected) return;
+    const bounds = new THREE.Box3().setFromObject(this.selected.root);
+    if (bounds.isEmpty()) return;
+    this.cameraTarget.copy(bounds.getCenter(new THREE.Vector3()));
+    this.cameraSpherical.radius = Math.max(bounds.getSize(new THREE.Vector3()).length() * 2.2, 3);
+    this.updateCameraFromOrbit();
+  }
+
+  updateCameraMovement(delta) {
+    if (!this.enabled || this.cameraPointerMode || !this.cameraKeys.size) return;
+    const forward = this.camera.getWorldDirection(new THREE.Vector3()); forward.y = 0;
+    if (forward.lengthSq()) forward.normalize();
+    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0,1,0)).negate().normalize();
+    const move = new THREE.Vector3();
+    if (this.cameraKeys.has('KeyW')) move.add(forward);
+    if (this.cameraKeys.has('KeyS')) move.sub(forward);
+    if (this.cameraKeys.has('KeyD')) move.add(right);
+    if (this.cameraKeys.has('KeyA')) move.sub(right);
+    if (this.cameraKeys.has('KeyE')) move.y++;
+    if (this.cameraKeys.has('KeyQ')) move.y--;
+    if (!move.lengthSq()) return;
+    move.normalize().multiplyScalar(delta * this.cameraMoveSpeed * (this.shiftDown ? 2.5 : 1));
+    this.camera.position.add(move); this.cameraTarget.add(move); this.updateCameraOrbitFromPosition();
   }
 
   selectFromPointer(event) {
@@ -310,12 +434,18 @@ export class WorldEditor {
     setTimeout(() => { if (button) button.textContent = 'SAVE LAYOUT'; }, 1400);
   }
 
-  update() {
+  update(delta = 1 / 60) {
+    this.updateCameraMovement(delta);
     if (this.enabled && this.selected) this.helper.setFromObject(this.selected.root);
   }
 
   dispose() {
     this.canvas.removeEventListener('pointerdown', this.onCanvasPointerDown);
+    window.removeEventListener('keydown', this.onKeyDown); window.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('keydown', this.onShift); window.removeEventListener('keyup', this.onShift);
+    this.canvas.removeEventListener('mousedown', this.onMouseDown); window.removeEventListener('mousemove', this.onMouseMove);
+    window.removeEventListener('mouseup', this.onMouseUp); this.canvas.removeEventListener('wheel', this.onWheel);
+    this.canvas.removeEventListener('contextmenu', this.onContextMenu);
     this.root.remove();
     this.scene.remove(this.helper);
     this.scene.remove(this.transformControls.getHelper());
