@@ -6,6 +6,7 @@ import { createHud } from '../ui/HUD.js';
 import { GLTFAssetLoader } from '../assets/GLTFAssetLoader.js';
 import { ASSET_CATALOG } from '../assets/sceneAssets.js';
 import { WORLD_LAYOUT } from '../world/mapLayout.js';
+import { WorldEditor, readSavedLayout } from '../world/WorldEditor.js';
 
 export class Game {
   constructor(container, callbacks = {}) {
@@ -14,6 +15,7 @@ export class Game {
     this.clock = new THREE.Clock();
     this.running = false;
     this.loadedAssets = [];
+    this.worldPlacements = [];
     this.onResize = () => this.resize();
   }
 
@@ -24,31 +26,47 @@ export class Game {
     this.hud = createHud();
 
     await this.loadWorld();
+    this.editor = new WorldEditor({
+      scene: this.sceneData.scene,
+      camera: this.sceneData.camera,
+      canvas: this.sceneData.renderer.domElement,
+      player: this.player,
+      placements: this.worldPlacements,
+    });
     this.resize();
     window.addEventListener('resize', this.onResize);
     this.callbacks.onReady?.();
   }
 
   async loadWorld() {
-    if (WORLD_LAYOUT.length === 0) return;
-
+    const layout = readSavedLayout(WORLD_LAYOUT);
+    if (!layout.length) return;
     const assetLoader = new GLTFAssetLoader();
 
-    for (const placement of WORLD_LAYOUT) {
-      const assetDefinition = ASSET_CATALOG[placement.assetId];
-
+    for (const placementData of layout) {
+      const assetDefinition = ASSET_CATALOG[placementData.assetId];
       if (!assetDefinition) {
-        console.error(`[World] Unknown asset "${placement.assetId}" for placement "${placement.id}". Add it to src/assets/sceneAssets.js.`);
+        console.error(`[World] Unknown asset "${placementData.assetId}" for placement "${placementData.id}". Add it to src/assets/sceneAssets.js.`);
         continue;
       }
 
       try {
+        const placement = {
+          id: placementData.id,
+          assetId: placementData.assetId,
+          position: [...(placementData.position ?? [0, 0, 0])],
+          rotation: [...(placementData.rotation ?? [0, 0, 0])],
+          scale: [...(placementData.scale ?? [1, 1, 1])],
+        };
         const asset = await assetLoader.load({
           ...assetDefinition,
           ...placement,
           id: placement.id,
         });
-        this.sceneData.scene.add(asset.root);
+        placement.root = asset.root;
+        placement.root.userData.editorPlacement = placement;
+        this.sceneData.scene.add(placement.root);
+        this.worldPlacements.push(placement);
         this.loadedAssets.push(asset);
         console.info(`[World] Placed "${placement.id}" using "${placement.assetId}"`);
       } catch (error) {
@@ -69,6 +87,7 @@ export class Game {
     this.player.update(delta);
     this.physics.step(delta);
     this.player.syncCamera();
+    this.editor?.update();
     this.sceneData.renderer.render(this.sceneData.scene, this.sceneData.camera);
   };
 
@@ -85,6 +104,7 @@ export class Game {
   dispose() {
     this.running = false;
     window.removeEventListener('resize', this.onResize);
+    this.editor?.dispose();
     this.player?.dispose();
     this.sceneData?.renderer.dispose();
   }
