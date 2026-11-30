@@ -252,7 +252,11 @@ export class WorldEditor {
   cloneSelected() {
     if (!this.selected) return;
     const source = this.selected;
+    // Avoid cloning the circular editor reference stored on userData.
+    const sourcePlacement = source.root.userData.editorPlacement;
+    delete source.root.userData.editorPlacement;
     const clone = source.root.clone(true);
+    source.root.userData.editorPlacement = sourcePlacement;
     const copy = {
       id: `${source.id}-copy-${Date.now().toString(36)}`,
       assetId: source.assetId,
