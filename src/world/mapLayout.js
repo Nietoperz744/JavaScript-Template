@@ -10,7 +10,7 @@ export const WORLD_LAYOUT = [
   {
     id: 'test-part',
     assetId: 'my-map',
-    position: [0, 0, 0],
+    position: [0, 0, -8],
     rotation: [0, 0, 0],
     scale: [1, 1, 1],
   },
