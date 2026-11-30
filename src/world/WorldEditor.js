@@ -46,6 +46,7 @@ export class WorldEditor {
     this.placements = placements;
     this.enabled = false;
     this.selected = null;
+    this.selectToolMode = false;
     this.step = 1;
     this.primitiveCount = 0;
     this.raycaster = new THREE.Raycaster();
@@ -225,6 +226,7 @@ export class WorldEditor {
   }
 
   selectTool() {
+    this.selectToolMode = true;
     this.transformControls.detach();
     this.root.querySelectorAll('[data-mode]').forEach((button) => button.classList.remove('active'));
   }
@@ -283,7 +285,7 @@ export class WorldEditor {
     if (!this.enabled || this.cameraPointerMode || !this.cameraKeys.size) return;
     const forward = this.camera.getWorldDirection(new THREE.Vector3()); forward.y = 0;
     if (forward.lengthSq()) forward.normalize();
-    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0,1,0)).negate().normalize();
+    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0,1,0)).normalize();
     const move = new THREE.Vector3();
     if (this.cameraKeys.has('KeyW')) move.add(forward);
     if (this.cameraKeys.has('KeyS')) move.sub(forward);
@@ -318,7 +320,7 @@ export class WorldEditor {
     this.helper.visible = Boolean(placement);
     if (placement) {
       this.helper.setFromObject(placement.root);
-      this.transformControls.attach(placement.root);
+      if (!this.selectToolMode) this.transformControls.attach(placement.root);
     } else {
       this.transformControls.detach();
     }
@@ -359,6 +361,7 @@ export class WorldEditor {
   }
 
   setMode(mode) {
+    this.selectToolMode = false;
     this.transformControls.setMode(mode);
     this.root.querySelectorAll('[data-mode]').forEach((button) => {
       button.classList.toggle('active', button.dataset.mode === mode);
