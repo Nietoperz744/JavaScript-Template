@@ -1,0 +1,93 @@
+import * as THREE from 'three';
+
+const MOVE_SPEED = 5.5;
+const JUMP_SPEED = 5.2;
+const EYE_HEIGHT = 1.45;
+
+export class PlayerController {
+  constructor(camera, physics, element, callbacks = {}) {
+    this.camera = camera;
+    this.physics = physics;
+    this.element = element;
+    this.callbacks = callbacks;
+    this.body = physics.createPlayer().body;
+    this.keys = new Set();
+    this.yaw = 0;
+    this.pitch = 0;
+    this.locked = false;
+    this.jumpQueued = false;
+
+    this.onKeyDown = (event) => {
+      this.keys.add(event.code);
+      if (event.code === 'Space') {
+        event.preventDefault();
+        this.jumpQueued = true;
+      }
+    };
+    this.onKeyUp = (event) => this.keys.delete(event.code);
+    this.onMouseMove = (event) => {
+      if (!this.locked) return;
+      this.yaw -= event.movementX * 0.002;
+      this.pitch -= event.movementY * 0.002;
+      this.pitch = THREE.MathUtils.clamp(this.pitch, -1.35, 1.35);
+    };
+    this.onPointerLock = () => {
+      this.locked = document.pointerLockElement === this.element;
+      if (this.locked) this.callbacks.onLock?.();
+      else this.callbacks.onUnlock?.();
+    };
+    this.onClick = () => {
+      if (!this.locked) this.element.requestPointerLock();
+    };
+
+    window.addEventListener('keydown', this.onKeyDown);
+    window.addEventListener('keyup', this.onKeyUp);
+    document.addEventListener('mousemove', this.onMouseMove);
+    document.addEventListener('pointerlockchange', this.onPointerLock);
+    this.element.addEventListener('click', this.onClick);
+    this.syncCamera();
+  }
+
+  update() {
+    const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+    const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+    const direction = new THREE.Vector3();
+    if (this.keys.has('KeyW')) direction.add(forward);
+    if (this.keys.has('KeyS')) direction.sub(forward);
+    if (this.keys.has('KeyD')) direction.add(right);
+    if (this.keys.has('KeyA')) direction.sub(right);
+    if (direction.lengthSq() > 0) direction.normalize();
+
+    const velocity = this.body.linvel();
+    this.body.setLinvel({
+      x: direction.x * MOVE_SPEED,
+      y: velocity.y,
+      z: direction.z * MOVE_SPEED,
+    }, true);
+
+    if (this.jumpQueued) {
+      // Only allow jumping while close to the floor.
+      const position = this.body.translation();
+      if (position.y < 1.18) {
+        this.body.setLinvel({ x: velocity.x, y: JUMP_SPEED, z: velocity.z }, true);
+      }
+      this.jumpQueued = false;
+    }
+  }
+
+  syncCamera() {
+    const position = this.body.translation();
+    this.camera.position.set(position.x, position.y + EYE_HEIGHT, position.z);
+    this.camera.rotation.order = 'YXZ';
+    this.camera.rotation.y = this.yaw;
+    this.camera.rotation.x = this.pitch;
+  }
+
+  dispose() {
+    window.removeEventListener('keydown', this.onKeyDown);
+    window.removeEventListener('keyup', this.onKeyUp);
+    document.removeEventListener('mousemove', this.onMouseMove);
+    document.removeEventListener('pointerlockchange', this.onPointerLock);
+    this.element.removeEventListener('click', this.onClick);
+  }
+}
