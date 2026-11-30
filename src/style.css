@@ -41,3 +41,29 @@ canvas { display: block; width: 100%; height: 100%; }
   opacity: 0; box-shadow: 0 0 8px #0008;
 }
 body.playing .crosshair { opacity: 1; }
+
+
+/* In-browser world editor */
+#world-editor { position: fixed; inset: 0; z-index: 20; pointer-events: none; font-family: inherit; }
+#world-editor button { color: #eef3f6; background: #202b35; border: 1px solid #ffffff20; border-radius: 7px; padding: 9px 11px; font: inherit; font-size: 11px; font-weight: 700; letter-spacing: .04em; cursor: pointer; pointer-events: auto; }
+#world-editor button:hover { background: #344554; border-color: #91d6bd80; }
+#world-editor .editor-toggle { position: absolute; top: 18px; right: 20px; background: #1c302d; border-color: #91d6bd70; color: #a9f0d7; padding: 12px 16px; }
+#world-editor .editor-panel { display: none; position: absolute; top: 68px; right: 20px; width: 260px; padding: 16px; border: 1px solid #ffffff24; border-radius: 12px; background: #111a22ed; box-shadow: 0 16px 50px #0007; backdrop-filter: blur(14px); pointer-events: auto; }
+#world-editor.active .editor-panel { display: block; }
+#world-editor header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid #ffffff18; }
+#world-editor header div { display: grid; gap: 4px; }
+#world-editor header small, .editor-label { color: #8fa4b2; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+#world-editor header strong { font-size: 16px; }
+#world-editor .editor-status { color: #91d6bd; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+#world-editor .editor-instruction, #world-editor .editor-footnote { color: #9cabb6; font-size: 10px; line-height: 1.5; }
+#world-editor .editor-selected { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 10px; margin: 10px 0 15px; border-radius: 6px; background: #ffffff0b; color: #ffd477; font-size: 11px; }
+#world-editor .editor-label { display: block; margin: 13px 0 8px; }
+#world-editor .editor-move-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#world-editor .editor-steps, #world-editor .editor-actions { display: flex; gap: 6px; margin-top: 8px; }
+#world-editor .editor-steps button { flex: 1; padding: 8px 4px; }
+#world-editor button.active { background: #365447; border-color: #91d6bd; color: #b7f4df; }
+#world-editor .editor-actions button { flex: 1; }
+#world-editor button.danger { color: #ff9e9e; }
+#world-editor .editor-save { width: 100%; margin-top: 12px; background: #315746 !important; border-color: #91d6bd70 !important; }
+#world-editor .editor-footnote { margin: 10px 0 0; }
+body.editing-world .crosshair { opacity: 0; }
