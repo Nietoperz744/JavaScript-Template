@@ -54,6 +54,9 @@ export class PlayerController {
     this.enabled = enabled;
     this.keys.clear();
     this.jumpQueued = false;
+    if (!enabled) {
+      this.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    }
     if (!enabled && document.pointerLockElement === this.element) {
       document.exitPointerLock();
     }
