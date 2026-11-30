@@ -203,11 +203,9 @@ export class WorldEditor {
   addPrimitive(type, position = null) {
     const id = `${type}-${++this.primitiveCount}`;
     const root = createPrimitiveObject(type);
-    const spawnPosition = position ?? [
-      this.camera.position.x,
-      0,
-      this.camera.position.z - 4,
-    ];
+    const spawnPosition = position ?? (this.selected
+      ? [this.selected.position[0] + 1.5, this.selected.position[1], this.selected.position[2]]
+      : [this.camera.position.x, 0, this.camera.position.z - 4]);
     root.position.set(...spawnPosition);
     const placement = {
       id,
