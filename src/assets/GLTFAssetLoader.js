@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /**
- * Loads glTF/GLB assets and places them using a predictable bottom-center anchor.
- * The exported Roblox world coordinates are normalized automatically.
+ * Loads Roblox glTF/GLB exports into a clean placement group.
+ * The placement group's position is always the exact world position from mapLayout.
  */
 export class GLTFAssetLoader {
   constructor() {
@@ -11,41 +11,36 @@ export class GLTFAssetLoader {
   }
 
   async load({ id, url, position = [0, 0, 0], rotation = [0, 0, 0], scale = [1, 1, 1] }) {
-    if (!id || !url) {
-      throw new Error('Each glTF asset requires an id and a url.');
-    }
+    if (!id || !url) throw new Error('Each glTF asset requires an id and a url.');
 
     const gltf = await this.loader.loadAsync(url);
-    const root = gltf.scene;
-    root.name = id;
+    const model = gltf.scene;
+    model.name = `${id}-model`;
 
-    // Apply rotation and scale before measuring, so the anchor matches the
-    // final orientation and size of the imported model.
-    root.position.set(0, 0, 0);
-    root.rotation.set(...rotation);
-    root.scale.set(...scale);
-    root.updateMatrixWorld(true);
+    model.rotation.set(...rotation);
+    model.scale.set(...scale);
+    model.updateMatrixWorld(true);
 
-    const bounds = new THREE.Box3().setFromObject(root);
+    const bounds = new THREE.Box3().setFromObject(model);
     if (!bounds.isEmpty()) {
       const center = bounds.getCenter(new THREE.Vector3());
-      // Position means the bottom-center of the model, not its Roblox origin.
-      root.position.set(
-        position[0] - center.x,
-        position[1] - bounds.min.y,
-        position[2] - center.z
-      );
-    } else {
-      root.position.set(...position);
+      // Normalize the exported Roblox coordinates inside the model, not on the placement root.
+      model.position.set(-center.x, -bounds.min.y, -center.z);
     }
 
-    root.traverse((object) => {
+    model.traverse((object) => {
       if (!object.isMesh) return;
       object.castShadow = true;
       object.receiveShadow = true;
     });
 
+    const root = new THREE.Group();
+    root.name = id;
+    root.position.set(...position);
+    root.add(model);
+    root.userData.model = model;
     root.updateMatrixWorld(true);
+
     return { id, root, animations: gltf.animations, gltf };
   }
 }
