@@ -42,20 +42,5 @@ export function createScene(container) {
   grid.material.opacity = 0.22;
   scene.add(grid);
 
-  // A few visual landmarks make the empty prototype world easier to read.
-  const colors = [0xc58b62, 0x718c9c, 0xc3b27a, 0x829b82];
-  for (let i = 0; i < 12; i++) {
-    const height = 1.5 + (i % 4) * 0.65;
-    const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(1.4, height, 1.4),
-      new THREE.MeshStandardMaterial({ color: colors[i % colors.length], roughness: 0.85 })
-    );
-    const angle = (i / 12) * Math.PI * 2;
-    mesh.position.set(Math.cos(angle) * 12, height / 2, Math.sin(angle) * 12);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    scene.add(mesh);
-  }
-
   return { scene, camera, renderer };
 }
