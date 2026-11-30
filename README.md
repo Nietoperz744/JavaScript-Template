@@ -38,7 +38,8 @@ src/
     GLTFAssetLoader.js      Loads and normalizes imported models
     sceneAssets.js          Asset inventory: asset IDs and file paths
   world/
-    mapLayout.js            World layout: which assets appear and where
+    mapLayout.js            Default world layout
+    WorldEditor.js          Live in-browser editor
   game/
   physics/
   player/
@@ -130,3 +131,22 @@ Click the game view to capture the mouse.
 ## Deployment
 
 Run `npm run build`, then deploy the generated `dist/` folder to a static host such as GitHub Pages, Netlify, or Cloudflare Pages.
+
+
+## Live in-browser world editor
+
+The website includes a lightweight scene editor (built with Three.js, not a game engine):
+
+1. Start the website with `npm run dev`.
+2. Press `Escape` if the mouse is captured by the game.
+3. Click **EDIT MODE** in the top-right corner.
+4. Click an imported object in the 3D view to select it.
+5. Move it with the X/Y/Z buttons. Choose a movement step of 0.1, 0.5, 1, or 5 world units.
+6. Use **CLONE** to duplicate the selected object, or **DELETE** to remove it.
+7. Click **SAVE LAYOUT** when finished.
+
+The editor updates the scene immediately. Saving stores the layout in this browser's local storage and downloads a `map-layout.json` backup. The browser cannot directly overwrite files in your project for security reasons. To make the layout part of the repository, copy the downloaded JSON array into `src/world/mapLayout.js` as the `WORLD_LAYOUT` array, then commit and push it.
+
+The saved browser layout takes priority over the default `mapLayout.js` until the site's local storage is cleared. This means you can refresh the page without losing your edits on the same browser/device.
+
+Current editor scope: select, move, clone, delete, and save already-registered assets. A visual inventory/spawn panel, rotation/scale gizmos, undo/redo, and physics collider editing are future improvements.
