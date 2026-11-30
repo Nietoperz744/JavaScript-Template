@@ -150,3 +150,21 @@ The editor updates the scene immediately. Saving stores the layout in this brows
 The saved browser layout takes priority over the default `mapLayout.js` until the site's local storage is cleared. This means you can refresh the page without losing your edits on the same browser/device.
 
 Current editor scope: select, move, clone, delete, and save already-registered assets. A visual inventory/spawn panel, rotation/scale gizmos, undo/redo, and physics collider editing are future improvements.
+
+
+## Play menu and live map editor
+
+On startup, the website presents **Play** and **Edit / Create New Map**.
+
+- **Play** loads the current layout and enables first-person controls.
+- **Edit / Create New Map** clears the current placed objects and starts a fresh map with a cube.
+- Select an object by clicking it.
+- Use the Three.js transform gizmo to drag its colored arrows.
+- Choose Move, Rotate, or Scale in the editor panel.
+- Create Cube, Sphere, Cylinder, Cone, or Plane primitives.
+- Clone or delete the selected object.
+- Changes are saved to browser local storage as you edit; **Save Layout** also downloads a JSON backup.
+
+The editor uses Three.js TransformControls, not a game engine. Imported glTF/GLB assets are placed inside a wrapper group so moving the wrapper changes its world position without discarding the coordinate normalization applied to the exported model.
+
+A new map is stored in this browser as you work. To share it with the repository, use the downloaded `map-layout.json` as the source for `src/world/mapLayout.js` or a future map-file import workflow.
