@@ -55,6 +55,7 @@ export class Game {
         const placement = {
           id: placementData.id,
           assetId: placementData.assetId,
+          primitiveType: placementData.primitiveType ?? null,
           position: [...(placementData.position ?? [0, 0, 0])],
           rotation: [...(placementData.rotation ?? [0, 0, 0])],
           scale: [...(placementData.scale ?? [1, 1, 1])],
