@@ -15,9 +15,11 @@ export class PlayerController {
     this.yaw = 0;
     this.pitch = 0;
     this.locked = false;
+    this.enabled = true;
     this.jumpQueued = false;
 
     this.onKeyDown = (event) => {
+      if (!this.enabled) return;
       this.keys.add(event.code);
       if (event.code === 'Space') {
         event.preventDefault();
@@ -26,7 +28,7 @@ export class PlayerController {
     };
     this.onKeyUp = (event) => this.keys.delete(event.code);
     this.onMouseMove = (event) => {
-      if (!this.locked) return;
+      if (!this.enabled || !this.locked) return;
       this.yaw -= event.movementX * 0.002;
       this.pitch -= event.movementY * 0.002;
       this.pitch = THREE.MathUtils.clamp(this.pitch, -1.35, 1.35);
@@ -37,7 +39,7 @@ export class PlayerController {
       else this.callbacks.onUnlock?.();
     };
     this.onClick = () => {
-      if (!this.locked) this.element.requestPointerLock();
+      if (this.enabled && !this.locked) this.element.requestPointerLock();
     };
 
     window.addEventListener('keydown', this.onKeyDown);
@@ -48,7 +50,17 @@ export class PlayerController {
     this.syncCamera();
   }
 
+  setEnabled(enabled) {
+    this.enabled = enabled;
+    this.keys.clear();
+    this.jumpQueued = false;
+    if (!enabled && document.pointerLockElement === this.element) {
+      document.exitPointerLock();
+    }
+  }
+
   update() {
+    if (!this.enabled) return;
     const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
     const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
     const direction = new THREE.Vector3();
@@ -66,7 +78,6 @@ export class PlayerController {
     }, true);
 
     if (this.jumpQueued) {
-      // Only allow jumping while close to the floor.
       const position = this.body.translation();
       if (position.y < 1.18) {
         this.body.setLinvel({ x: velocity.x, y: JUMP_SPEED, z: velocity.z }, true);
@@ -76,6 +87,7 @@ export class PlayerController {
   }
 
   syncCamera() {
+    if (!this.enabled) return;
     const position = this.body.translation();
     this.camera.position.set(position.x, position.y + EYE_HEIGHT, position.z);
     this.camera.rotation.order = 'YXZ';
