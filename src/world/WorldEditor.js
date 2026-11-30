@@ -83,7 +83,8 @@ export class WorldEditor {
     this.onWheel = (event) => {
       if (!this.enabled) return;
       event.preventDefault();
-      this.cameraSpherical.radius = THREE.MathUtils.clamp(this.cameraSpherical.radius * (event.deltaY > 0 ? 1.12 : 0.89), 1, 500);
+      // Match the usual editor convention: wheel down zooms in, wheel up zooms out.
+      this.cameraSpherical.radius = THREE.MathUtils.clamp(this.cameraSpherical.radius * (event.deltaY > 0 ? 0.89 : 1.12), 1, 500);
       this.updateCameraFromOrbit();
     };
     this.onContextMenu = (event) => { if (this.enabled) event.preventDefault(); };
@@ -124,7 +125,7 @@ export class WorldEditor {
 
       <section class="editor-panel">
         <header><div><small>WORLD BUILDER</small><strong>Scene editor</strong></div><span class="editor-status">LIVE</span></header>
-        <p class="editor-instruction">Click to select. Right-drag: orbit · Middle-drag: pan · Wheel: zoom. WASD + QE: fly camera.</p>
+        <p class="editor-instruction">Click to select. Right-drag: orbit + WASD/QE: fly · Middle-drag: pan · Wheel: zoom.</p>
         <div class="editor-selected">Nothing selected</div>
         <label class="editor-label">CREATE SHAPE</label>
         <div class="editor-shapes">
@@ -150,7 +151,7 @@ export class WorldEditor {
           <button data-action="delete" class="danger">DELETE</button>
         </div>
         <button data-action="save" class="editor-save">SAVE LAYOUT</button>
-        <p class="editor-footnote">DEL delete · Ctrl+D duplicate · F focus · 1 select · 2 move · 3 scale · 4 rotate · Shift faster camera.</p>
+        <p class="editor-footnote">DEL delete · Ctrl+D duplicate · F focus · 1 select · 2 move · 3 scale · 4 rotate · Shift slower camera.</p>
       </section>
     `;
     this.root.classList.add('menu-open');
@@ -244,7 +245,8 @@ export class WorldEditor {
     if (!this.enabled || !this.cameraPointerMode) return;
     const dx = event.clientX - this.lastPointer.x, dy = event.clientY - this.lastPointer.y;
     this.lastPointer.set(event.clientX, event.clientY);
-    if (this.cameraPointerMode === 'look') this.orbitCamera(-dx * 0.004, -dy * 0.004);
+    // Reverse the previous orbit direction so mouse movement matches the editor convention.
+    if (this.cameraPointerMode === 'look') this.orbitCamera(dx * 0.004, dy * 0.004);
     else {
       const amount = this.camera.position.distanceTo(this.cameraTarget) * 0.0015;
       const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 0);
@@ -282,7 +284,8 @@ export class WorldEditor {
   }
 
   updateCameraMovement(delta) {
-    if (!this.enabled || this.cameraPointerMode || !this.cameraKeys.size) return;
+    // Keep keyboard flight available while right-dragging to look around; middle-drag stays pan-only.
+    if (!this.enabled || this.cameraPointerMode === 'pan' || !this.cameraKeys.size) return;
     const forward = this.camera.getWorldDirection(new THREE.Vector3()); forward.y = 0;
     if (forward.lengthSq()) forward.normalize();
     const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0,1,0)).normalize();
@@ -294,7 +297,8 @@ export class WorldEditor {
     if (this.cameraKeys.has('KeyE')) move.y++;
     if (this.cameraKeys.has('KeyQ')) move.y--;
     if (!move.lengthSq()) return;
-    move.normalize().multiplyScalar(delta * this.cameraMoveSpeed * (this.shiftDown ? 2.5 : 1));
+    // Shift is a precision/slower movement modifier, not a speed boost.
+    move.normalize().multiplyScalar(delta * this.cameraMoveSpeed * (this.shiftDown ? 0.35 : 1));
     this.camera.position.add(move); this.cameraTarget.add(move); this.updateCameraOrbitFromPosition();
   }
 
