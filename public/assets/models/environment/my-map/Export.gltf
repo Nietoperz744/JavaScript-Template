@@ -102,6 +102,7 @@
       "primitives": [
         {
           "indices": 0,
+          "material": 0,
           "attributes": {
             "POSITION": 1,
             "NORMAL": 2,
@@ -110,6 +111,13 @@
           }
         }
       ]
+    }
+  ],
+  "materials": [
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [0.639215708, 0.635294139, 0.647058845, 1]
+      }
     }
   ],
   "nodes": [
