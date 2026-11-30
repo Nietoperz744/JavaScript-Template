@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#10151d" />
+    <meta name="description" content="A browser-based 3D game." />
+    <title>Untitled — 3D Game</title>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div id="hud">
+      <div class="top-left">
+        <span class="eyebrow">PROTOTYPE BUILD</span>
+        <strong>UNTITLED</strong>
+      </div>
+      <div class="center-message" id="start-message">
+        <span class="eyebrow">BROWSER 3D EXPERIENCE</span>
+        <h1>Ready when you are.</h1>
+        <p>Click to enter the world</p>
+        <div class="controls-hint">W A S D <span>MOVE</span> &nbsp; SPACE <span>JUMP</span> &nbsp; MOUSE <span>LOOK</span></div>
+      </div>
+      <div class="crosshair" aria-hidden="true"></div>
+      <div class="bottom-left" id="status">INITIALIZING WORLD…</div>
+      <div class="bottom-right">THREE.JS <span>+</span> RAPier</div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
