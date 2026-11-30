@@ -3,6 +3,8 @@ import { createScene } from '../scene/createScene.js';
 import { PhysicsWorld } from '../physics/PhysicsWorld.js';
 import { PlayerController } from '../player/PlayerController.js';
 import { createHud } from '../ui/HUD.js';
+import { GLTFAssetLoader } from '../assets/GLTFAssetLoader.js';
+import { SCENE_ASSETS } from '../assets/sceneAssets.js';
 
 export class Game {
   constructor(container, callbacks = {}) {
@@ -10,6 +12,7 @@ export class Game {
     this.callbacks = callbacks;
     this.clock = new THREE.Clock();
     this.running = false;
+    this.loadedAssets = [];
     this.onResize = () => this.resize();
   }
 
@@ -18,9 +21,28 @@ export class Game {
     this.physics = await PhysicsWorld.create();
     this.player = new PlayerController(this.sceneData.camera, this.physics, this.container, this.callbacks);
     this.hud = createHud();
+
+    await this.loadSceneAssets();
     this.resize();
     window.addEventListener('resize', this.onResize);
     this.callbacks.onReady?.();
+  }
+
+  async loadSceneAssets() {
+    if (SCENE_ASSETS.length === 0) return;
+
+    const assetLoader = new GLTFAssetLoader();
+
+    for (const definition of SCENE_ASSETS) {
+      try {
+        const asset = await assetLoader.load(definition);
+        this.sceneData.scene.add(asset.root);
+        this.loadedAssets.push(asset);
+        console.info(`[Assets] Loaded "${asset.id}" from ${definition.url}`);
+      } catch (error) {
+        console.error(`[Assets] Could not load "${definition.id}" from ${definition.url}`, error);
+      }
+    }
   }
 
   start() {
