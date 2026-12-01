@@ -4,9 +4,11 @@ import { PhysicsWorld } from '../physics/PhysicsWorld.js';
 import { PlayerController } from '../player/PlayerController.js';
 import { createHud } from '../ui/HUD.js';
 import { GLTFAssetLoader } from '../assets/GLTFAssetLoader.js';
+import { AssetLibrary } from '../assets/AssetLibrary.js';
+import { AssetFactory } from '../assets/AssetFactory.js';
 import { ASSET_CATALOG } from '../assets/sceneAssets.js';
 import { WORLD_LAYOUT } from '../world/mapLayout.js';
-import { WorldEditor, readSavedLayout, createPrimitiveObject } from '../world/WorldEditor.js';
+import { WorldEditor, readSavedLayout, createPrimitiveObject, applyAppearance } from '../world/WorldEditor.js';
 
 export class Game {
   constructor(container, callbacks = {}) {
@@ -25,6 +27,9 @@ export class Game {
     this.player = new PlayerController(this.sceneData.camera, this.physics, this.container, this.callbacks);
     this.hud = createHud();
 
+    this.assetLibrary = await new AssetLibrary().init();
+    this.assetFactory = new AssetFactory();
+
     await this.loadWorld();
     this.editor = new WorldEditor({
       scene: this.sceneData.scene,
@@ -32,6 +37,8 @@ export class Game {
       canvas: this.sceneData.renderer.domElement,
       player: this.player,
       placements: this.worldPlacements,
+      assetLibrary: this.assetLibrary,
+      assetFactory: this.assetFactory,
     });
     this.player.setEnabled(false);
     this.resize();
@@ -43,10 +50,18 @@ export class Game {
     const layout = readSavedLayout(WORLD_LAYOUT);
     if (!layout.length) return;
     const assetLoader = new GLTFAssetLoader();
+    const created = new Map();
 
     for (const placementData of layout) {
-      const assetDefinition = placementData.primitiveType ? null : ASSET_CATALOG[placementData.assetId];
-      if (!placementData.primitiveType && !assetDefinition) {
+      const isModel = placementData.type === 'model';
+      const isInventoryAsset = placementData.type === 'asset';
+      const inventoryRecord = isInventoryAsset ? this.assetLibrary.get(placementData.assetId) : null;
+      const assetDefinition = placementData.primitiveType || isModel || isInventoryAsset ? null : ASSET_CATALOG[placementData.assetId];
+      if (isInventoryAsset && !inventoryRecord) {
+        console.error(`[World] Placement "${placementData.id}" needs inventory asset "${placementData.assetId}", which is not imported. Re-import it to restore this part.`);
+        continue;
+      }
+      if (!placementData.primitiveType && !isModel && !isInventoryAsset && !assetDefinition) {
         console.error(`[World] Unknown asset "${placementData.assetId}" for placement "${placementData.id}". Add it to src/assets/sceneAssets.js.`);
         continue;
       }
@@ -54,30 +69,71 @@ export class Game {
       try {
         const placement = {
           id: placementData.id,
-          assetId: placementData.assetId,
+          name: placementData.name ?? null,
+          assetId: placementData.assetId ?? null,
           primitiveType: placementData.primitiveType ?? null,
+          isModel,
           position: [...(placementData.position ?? [0, 0, 0])],
           rotation: [...(placementData.rotation ?? [0, 0, 0])],
           scale: [...(placementData.scale ?? [1, 1, 1])],
+          color: placementData.color ?? null,
+          transparency: placementData.transparency ?? 0,
+          assetKind: placementData.assetKind ?? null,
+          parent: null,
+          parentId: placementData.parentId ?? null,
+          children: [],
         };
         let asset;
-        if (placementData.primitiveType) {
+        if (isInventoryAsset) {
+          placement.assetKind = inventoryRecord.kind;
+          placement.root = await this.assetFactory.instantiate(inventoryRecord);
+          placement.root.position.set(...placement.position);
+          placement.root.rotation.set(...placement.rotation);
+          placement.root.scale.set(...placement.scale);
+          applyAppearance(placement.root, placement);
+        } else if (isModel) {
+          placement.root = new THREE.Group();
+          placement.root.name = placement.name ?? 'Model';
+          placement.root.position.set(...placement.position);
+          placement.root.rotation.set(...placement.rotation);
+          placement.root.scale.set(...placement.scale);
+        } else if (placementData.primitiveType) {
+          // Older layouts anchored primitives by their bottom face; the editor now
+          // uses the part's centre as its position, so lift legacy entries once.
+          if (placementData.centered !== true) {
+            const lift = (placementData.primitiveType === 'plane' ? 0.04 : 0.5) * placement.scale[1];
+            placement.position[1] += lift;
+          }
           placement.root = createPrimitiveObject(placementData.primitiveType);
           placement.root.position.set(...placement.position);
           placement.root.rotation.set(...placement.rotation);
           placement.root.scale.set(...placement.scale);
+          applyAppearance(placement.root, placement);
         } else {
           asset = await assetLoader.load({ ...assetDefinition, ...placement, id: placement.id });
           placement.root = asset.root;
+          applyAppearance(placement.root, placement);
         }
-        placement.root.userData.editorPlacement = placement;
-        this.sceneData.scene.add(placement.root);
-        this.worldPlacements.push(placement);
+        created.set(placement.id, placement);
         if (asset) this.loadedAssets.push(asset);
-        console.info(`[World] Placed "${placement.id}" using "${placement.assetId}"`);
+        console.info(`[World] Placed "${placement.id}" using "${placement.assetId ?? placement.primitiveType ?? 'model'}"`);
       } catch (error) {
         console.error(`[World] Could not place "${placement.id}"`, error);
       }
+    }
+
+    // Second pass: rebuild the Model hierarchy now that every root exists.
+    for (const placement of created.values()) {
+      const parent = placement.parentId ? created.get(placement.parentId) : null;
+      if (parent?.root) {
+        placement.parent = parent;
+        parent.children.push(placement);
+        parent.root.add(placement.root);
+      } else {
+        this.sceneData.scene.add(placement.root);
+      }
+      placement.root.userData.editorPlacement = placement;
+      this.worldPlacements.push(placement);
     }
   }
 

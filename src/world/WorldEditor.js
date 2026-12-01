@@ -1,7 +1,99 @@
 import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { AssetImporter } from '../assets/AssetImporter.js';
+import { AssetPanel } from '../ui/AssetPanel.js';
 
 const STORAGE_KEY = 'browser-game-world-layout';
+const MAX_HISTORY = 200;
+const SELECTION_COLOR = 0x4d8fd6;
+const HOVER_COLOR = 0x9fc7ee;
+
+export const PRIMITIVE_LABELS = {
+  cube: 'Block',
+  sphere: 'Ball',
+  cylinder: 'Cylinder',
+  cone: 'Cone',
+  wedge: 'Wedge',
+  cornerWedge: 'Corner Wedge',
+  plane: 'Baseplate',
+};
+
+const RIBBON_LABELS = {
+  cube: 'BLOCK',
+  sphere: 'BALL',
+  cylinder: 'CYLINDER',
+  cone: 'CONE',
+  wedge: 'WEDGE',
+  cornerWedge: 'CORNER',
+  plane: 'PLATE',
+};
+
+export const DEFAULT_COLORS = {
+  cube: '#b8c5ce',
+  sphere: '#b8c5ce',
+  cylinder: '#b8c5ce',
+  cone: '#b8c5ce',
+  wedge: '#b8c5ce',
+  cornerWedge: '#b8c5ce',
+  plane: '#7d9b78',
+  gltf: '#ffffff',
+};
+
+/** Classic BrickColor swatches, for quick part recolouring. */
+export const BRICK_COLORS = [
+  '#f2f3f3', '#a3a2a5', '#635f62', '#16191f',
+  '#c4281c', '#d25a21', '#f5cd30', '#4b974b',
+  '#287f47', '#0d69ac', '#04afec', '#6b327c',
+  '#7c5c46', '#694028', '#e68eb2', '#aa00aa',
+];
+
+const svg = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+const stroke = 'fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"';
+
+export const PART_ICONS = {
+  cube: svg(`<path d="M12 2.8 20.4 7.4v9.2L12 21.2 3.6 16.6V7.4z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="m3.6 7.4 8.4 4.6 8.4-4.6M12 12v9.2" ${stroke} stroke-opacity=".85"/>`),
+  sphere: svg(`<circle cx="12" cy="12" r="8.2" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.4"/><ellipse cx="9.3" cy="9.3" rx="2.3" ry="1.7" fill="currentColor" fill-opacity=".4"/>`),
+  cylinder: svg(`<path d="M4.8 6.6v10.8c0 1.7 3.2 3 7.2 3s7.2-1.3 7.2-3V6.6" fill="currentColor" fill-opacity=".14"/><ellipse cx="12" cy="6.6" rx="7.2" ry="3" ${stroke}/><path d="M4.8 6.6v10.8c0 1.7 3.2 3 7.2 3s7.2-1.3 7.2-3V6.6" ${stroke}/>`),
+  cone: svg(`<path d="M12 3.2 19.2 17.4c0 1.6-3.2 2.9-7.2 2.9s-7.2-1.3-7.2-2.9z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="12" cy="17.4" rx="7.2" ry="2.9" ${stroke} stroke-opacity=".45"/>`),
+  wedge: svg(`<path d="M3.6 19.6V7.4l16.8 12.2z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M3.6 19.6h16.8" ${stroke} stroke-opacity=".5"/>`),
+  cornerWedge: svg(`<path d="M12 3.4 20.4 19.9H3.6z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 3.4v16.5" ${stroke} stroke-opacity=".45"/>`),
+  plane: svg(`<path d="M2.6 15.2 12 9.6l9.4 5.6L12 20.8z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`),
+};
+
+const MODEL_ICON = svg(`<path d="M12 3.2 20 12l-8 8.8L4 12z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`);
+
+const TOOL_ICONS = {
+  select: svg(`<path d="M6.4 3.4 19 11.6l-5.7 1.6-2.1 5.4z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`),
+  translate: svg(`<path d="M12 3.4v17.2M3.4 12h17.2" ${stroke}/><path d="m9.4 6.4 2.6-2.6 2.6 2.6M9.4 17.6l2.6 2.6 2.6-2.6M6.4 9.4 3.8 12l2.6 2.6M17.6 9.4 20.2 12l-2.6 2.6" ${stroke}/>`),
+  scale: svg(`<rect x="3.4" y="3.4" width="6.2" height="6.2" rx="1" ${stroke}/><path d="M14 20.6h6.6V14M20.6 3.4h0M20.6 3.4 13.6 10.4M15.4 3.4h5.2v5.2" ${stroke}/>`),
+  rotate: svg(`<path d="M19.8 12a7.8 7.8 0 1 1-2.6-5.8" ${stroke}/><path d="M20.2 3.8v4.8h-4.8" ${stroke}/>`),
+};
+
+const ACTION_ICONS = {
+  menu: svg(`<path d="M4 7h16M4 12h16M4 17h16" ${stroke}/>`),
+  play: svg(`<path d="M8 5.4 18.4 12 8 18.6z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`),
+  undo: svg(`<path d="M9.4 14.4 4.6 9.6l4.8-4.8" ${stroke}/><path d="M4.6 9.6h8.6a6 6 0 0 1 0 12h-3" ${stroke}/>`),
+  redo: svg(`<path d="m14.6 14.4 4.8-4.8-4.8-4.8" ${stroke}/><path d="M19.4 9.6h-8.6a6 6 0 0 0 0 12h3" ${stroke}/>`),
+  clone: svg(`<rect x="3.4" y="3.4" width="11.6" height="11.6" rx="1.4" ${stroke}/><path d="M8.8 18.4v.4a1.8 1.8 0 0 0 1.8 1.8h8.2a1.8 1.8 0 0 0 1.8-1.8v-8.2a1.8 1.8 0 0 0-1.8-1.8h-.4" ${stroke}/>`),
+  delete: svg(`<path d="M4.6 6.6h14.8M9.4 6.6V4.4h5.2v2.2M6.8 6.6l.8 12.1a1.7 1.7 0 0 0 1.7 1.6h5.4a1.7 1.7 0 0 0 1.7-1.6l.8-12.1M10.2 10.4v6M13.8 10.4v6" ${stroke}/>`),
+  save: svg(`<path d="M5 4.6h11l3.4 3.4v11.4H5z" ${stroke}/><path d="M8.4 4.6v5h7.2v-5M8.4 19.4v-5.6h7.2v5.6" ${stroke}/>`),
+  group: svg(`<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="2" ${stroke} stroke-dasharray="2.6 2.2"/><rect x="6.4" y="6.4" width="5" height="5" rx="1" fill="currentColor" fill-opacity=".4" stroke="currentColor" stroke-width="1.2"/><rect x="12.6" y="12.6" width="5" height="5" rx="1" fill="currentColor" fill-opacity=".4" stroke="currentColor" stroke-width="1.2"/>`),
+  ungroup: svg(`<rect x="3.4" y="3.4" width="7.4" height="7.4" rx="1.4" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.3"/><rect x="13.2" y="13.2" width="7.4" height="7.4" rx="1.4" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.3"/><path d="m11.6 11.6 1.2 1.2M12.8 12.8 11.6 11.6" ${stroke}/>`),
+  selectAll: svg(`<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="2" ${stroke} stroke-dasharray="2.6 2.2"/><path d="m7.4 12.2 3.2 3.2 6-6.6" ${stroke}/>`),
+  children: svg(`<path d="M12 3.2 18.6 9.6 12 16 5.4 9.6z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 18.4v2.2M12 17.6v3M16 18.4v2.2" ${stroke}/>`),
+  invert: svg(`<rect x="3.2" y="5.6" width="8" height="12.8" fill="currentColor" fill-opacity=".5" stroke="currentColor" stroke-width="1.3"/><rect x="12.8" y="5.6" width="8" height="12.8" ${stroke}/>`),
+  rename: svg(`<path d="M4.4 19.6h15.2" ${stroke}/><path d="M6.6 16 15.4 7.2l2.4 2.4L8.9 18.5l-3.1.7z" ${stroke}/>`),
+  zoom: svg(`<circle cx="11" cy="11" r="6.4" ${stroke}/><path d="m15.8 15.8 4 4M11 8.4v5.2M8.4 11h5.2" ${stroke}/>`),
+  import: svg(`<path d="M12 3.6v10.4M8.4 10.4 12 14l3.6-3.6" ${stroke}/><path d="M4.6 15.6v3.2a1.6 1.6 0 0 0 1.6 1.6h11.6a1.6 1.6 0 0 0 1.6-1.6v-3.2" ${stroke}/>`),
+  folder: svg(`<path d="M3.4 6.6h6.2l1.8 2.2h9.2v9.4H3.4z" ${stroke}/><path d="M3.4 6.6V5.2h5.4l1.4 1.4" ${stroke} stroke-opacity=".5"/>`),
+  assets: svg(`<rect x="3.4" y="3.4" width="7.4" height="7.4" rx="1.2" ${stroke}/><rect x="13.2" y="3.4" width="7.4" height="7.4" rx="1.2" ${stroke}/><rect x="3.4" y="13.2" width="7.4" height="7.4" rx="1.2" ${stroke}/><rect x="13.2" y="13.2" width="7.4" height="7.4" rx="1.2" ${stroke}/>`),
+};
+
+export const RIBBON_TABS = [
+  ['home', 'HOME'],
+  ['model', 'MODEL'],
+  ['assets', 'ASSETS'],
+];
 
 export function readSavedLayout(fallback) {
   try {
@@ -13,6 +105,45 @@ export function readSavedLayout(fallback) {
   }
 }
 
+function geometryFromTriangles(triangles) {
+  const positions = [];
+  for (const [a, b, c] of triangles) positions.push(...a, ...b, ...c);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** 1×1×1 right wedge: vertical back face, slope descending toward +Z. */
+function wedgeGeometry() {
+  const A = [-0.5, -0.5, -0.5];
+  const B = [0.5, -0.5, -0.5];
+  const C = [0.5, -0.5, 0.5];
+  const D = [-0.5, -0.5, 0.5];
+  const E = [-0.5, 0.5, -0.5];
+  const F = [0.5, 0.5, -0.5];
+  return geometryFromTriangles([
+    [A, B, C], [A, C, D],
+    [A, F, B], [A, E, F],
+    [E, C, F], [E, D, C],
+    [A, D, E],
+    [B, F, C],
+  ]);
+}
+
+/** 1×1×1 corner wedge: square base, apex above one corner. */
+function cornerWedgeGeometry() {
+  const A = [-0.5, -0.5, -0.5];
+  const B = [0.5, -0.5, -0.5];
+  const C = [0.5, -0.5, 0.5];
+  const D = [-0.5, -0.5, 0.5];
+  const T = [-0.5, 0.5, -0.5];
+  return geometryFromTriangles([
+    [A, B, C], [A, C, D],
+    [A, T, B], [B, T, C], [C, T, D], [D, T, A],
+  ]);
+}
+
 export function createPrimitiveObject(type) {
   const root = new THREE.Group();
   root.name = type;
@@ -21,34 +152,85 @@ export function createPrimitiveObject(type) {
   if (type === 'sphere') geometry = new THREE.SphereGeometry(0.5, 24, 16);
   else if (type === 'cylinder') geometry = new THREE.CylinderGeometry(0.5, 0.5, 1, 24);
   else if (type === 'cone') geometry = new THREE.ConeGeometry(0.5, 1, 24);
+  else if (type === 'wedge') geometry = wedgeGeometry();
+  else if (type === 'cornerWedge') geometry = cornerWedgeGeometry();
   else if (type === 'plane') geometry = new THREE.BoxGeometry(1, 0.08, 1);
   else geometry = new THREE.BoxGeometry(1, 1, 1);
 
   const material = new THREE.MeshStandardMaterial({
-    color: type === 'plane' ? 0x7d9b78 : 0xb8c5ce,
+    color: DEFAULT_COLORS[type] ?? DEFAULT_COLORS.cube,
     roughness: 0.78,
     metalness: 0.04,
   });
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.y = type === 'sphere' ? 0.5 : type === 'plane' ? 0.04 : 0.5;
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   root.add(mesh);
   return root;
 }
 
+function ownMaterial(mesh) {
+  if (!mesh.userData.editorMaterial) {
+    const material = Array.isArray(mesh.material)
+      ? mesh.material.map((entry) => entry.clone())
+      : mesh.material.clone();
+    mesh.userData.editorMaterial = material;
+    mesh.material = material;
+  }
+  return mesh.userData.editorMaterial;
+}
+
+/** Applies Color3-style tint and transparency to every mesh under the placement root. */
+export function applyAppearance(root, placement) {
+  if (!root) return;
+  const fallback = placement.primitiveType ? DEFAULT_COLORS[placement.primitiveType] : DEFAULT_COLORS.gltf;
+  const color = new THREE.Color(placement.color || fallback);
+  const opacity = 1 - THREE.MathUtils.clamp(placement.transparency ?? 0, 0, 1);
+  // Decals keep their alpha channel even when the transparency slider is at 0.
+  const decal = placement.assetKind === 'decal';
+
+  root.traverse((object) => {
+    if (!object.isMesh) return;
+    const material = ownMaterial(object);
+    const apply = (entry) => {
+      entry.color.copy(color);
+      entry.opacity = opacity;
+      entry.transparent = opacity < 1 || decal;
+      entry.depthWrite = !decal && opacity > 0.98;
+      entry.needsUpdate = true;
+    };
+    if (Array.isArray(material)) material.forEach(apply);
+    else apply(material);
+  });
+}
+
+function uniqueNameList(names, base) {
+  const used = new Set(names);
+  if (!used.has(base)) return base;
+  let index = 2;
+  while (used.has(`${base} ${index}`)) index += 1;
+  return `${base} ${index}`;
+}
+
 export class WorldEditor {
-  constructor({ scene, camera, canvas, player, placements }) {
+  constructor({ scene, camera, canvas, player, placements, assetLibrary, assetFactory }) {
     this.scene = scene;
     this.camera = camera;
     this.canvas = canvas;
     this.player = player;
     this.placements = placements;
+    this.assetLibrary = assetLibrary ?? null;
+    this.assetFactory = assetFactory ?? null;
     this.enabled = false;
+
+    /** Ordered selection; the last entry is the primary (gizmo) subject. */
+    this.selection = [];
     this.selected = null;
+    this.hovered = null;
+
     this.selectToolMode = false;
     this.step = 1;
-    this.primitiveCount = 0;
+    this.rotateStep = 15;
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
     this.cameraTarget = new THREE.Vector3(0, 0, 0);
@@ -58,28 +240,54 @@ export class WorldEditor {
     this.shiftDown = false;
     this.cameraMoveSpeed = 8;
     this.cameraSpherical = new THREE.Spherical();
+    this.undoStack = [];
+    this.redoStack = [];
+    this.clipboard = null;
+    this.fieldBefore = null;
+    this.dragBefore = null;
+    this.dragItems = null;
+    this.dragProxyStart = null;
+    this.scaleDrag = null;
+    this.pointerClient = null;
+    this.pointerDown = null;
+    this.marquee = null;
+    this.collapsed = new Set();
+    this.contextMenu = null;
+    this.ribbonTab = 'home';
+    this.primitiveSerial = 0;
     this.camera.position.set(0, 5, 12);
     this.camera.lookAt(this.cameraTarget);
     this.cameraSpherical.setFromVector3(this.camera.position.clone().sub(this.cameraTarget));
 
-    this.helper = new THREE.BoxHelper(new THREE.Group(), 0xffc857);
-    this.helper.visible = false;
-    this.scene.add(this.helper);
+    this.helpers = [];
+    this.hoverHelper = new THREE.BoxHelper(new THREE.Object3D(), HOVER_COLOR);
+    this.hoverHelper.visible = false;
+    this.scene.add(this.hoverHelper);
+
+    this.proxy = new THREE.Object3D();
+    this.proxy.name = 'editor-selection-proxy';
+    this.scene.add(this.proxy);
 
     this.transformControls = new TransformControls(this.camera, this.canvas);
     this.transformControls.setMode('translate');
     this.transformControls.setSpace('world');
     this.transformControls.setSize(0.85);
+    this.transformControls.setTranslationSnap(this.step);
+    this.transformControls.setRotationSnap(THREE.MathUtils.degToRad(this.rotateStep));
+    this.transformControls.setScaleSnap(0.1);
     this.scene.add(this.transformControls.getHelper());
 
     this.createInterface();
-    this.onCanvasPointerDown = (event) => this.selectFromPointer(event);
+
+    this.onCanvasPointerDown = (event) => this.handleCanvasPointerDown(event);
+    this.onCanvasLeave = () => this.setHovered(null);
     this.canvas.addEventListener('pointerdown', this.onCanvasPointerDown);
+    this.canvas.addEventListener('pointerleave', this.onCanvasLeave);
     this.onKeyDown = (event) => this.handleKeyDown(event);
     this.onKeyUp = (event) => this.cameraKeys.delete(event.code);
     this.onMouseDown = (event) => this.handleMouseDown(event);
     this.onMouseMove = (event) => this.handleMouseMove(event);
-    this.onMouseUp = () => { this.cameraPointerMode = null; };
+    this.onMouseUp = (event) => this.handleMouseUp(event);
     this.onWheel = (event) => {
       if (!this.enabled) return;
       event.preventDefault();
@@ -89,96 +297,1139 @@ export class WorldEditor {
     };
     this.onContextMenu = (event) => { if (this.enabled) event.preventDefault(); };
     this.onShift = (event) => { this.shiftDown = event.shiftKey; };
+    this.onGlobalPointerDown = (event) => {
+      if (this.contextMenu && !this.contextMenu.contains(event.target)) this.closeContextMenu();
+    };
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
     window.addEventListener('keydown', this.onShift);
     window.addEventListener('keyup', this.onShift);
+    window.addEventListener('pointerdown', this.onGlobalPointerDown, true);
     this.canvas.addEventListener('mousedown', this.onMouseDown);
     window.addEventListener('mousemove', this.onMouseMove);
     window.addEventListener('mouseup', this.onMouseUp);
     this.canvas.addEventListener('wheel', this.onWheel, { passive: false });
     this.canvas.addEventListener('contextmenu', this.onContextMenu);
+
+    // Inventory cards are dragged onto the viewport as an asset id.
+    this.onCanvasDragOver = (event) => {
+      if (!this.enabled) return;
+      const types = [...(event.dataTransfer?.types ?? [])].map((type) => type.toLowerCase());
+      if (!types.includes('application/x-asset-id')) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'copy';
+      this.canvas.style.cursor = 'copy';
+    };
+    this.onCanvasDragLeave = () => { this.canvas.style.cursor = ''; };
+    this.onCanvasDrop = async (event) => {
+      this.canvas.style.cursor = '';
+      if (!this.enabled) return;
+      const assetId = event.dataTransfer?.getData('application/x-asset-id');
+      if (!assetId) return;
+      event.preventDefault();
+      const record = this.assetRecord(assetId);
+      if (!record) return;
+      await this.placeAsset(record, this.dropPoint(event));
+    };
+    this.onWindowDragOver = (event) => {
+      if (!this.enabled) return;
+      if ([...(event.dataTransfer?.types ?? [])].includes('Files')) event.preventDefault();
+    };
+    this.onWindowDrop = (event) => {
+      if (!this.enabled || event.defaultPrevented) return;
+      if (!event.dataTransfer?.files?.length) return;
+      event.preventDefault();
+      this.assetPanel?.openWithFiles(event.dataTransfer.files);
+    };
+    this.canvas.addEventListener('dragover', this.onCanvasDragOver);
+    this.canvas.addEventListener('dragleave', this.onCanvasDragLeave);
+    this.canvas.addEventListener('drop', this.onCanvasDrop);
+    window.addEventListener('dragover', this.onWindowDragOver);
+    window.addEventListener('drop', this.onWindowDrop);
+
     this.transformControls.addEventListener('dragging-changed', (event) => {
-      if (event.value) this.player.setEnabled(false);
+      if (event.value) this.beginDrag();
+      else this.endDrag();
     });
-    this.transformControls.addEventListener('objectChange', () => this.syncSelectedTransform());
+    this.transformControls.addEventListener('objectChange', () => this.handleTransformChange());
+
+    this.refreshExplorer();
+    this.syncProperties();
+    this.refreshToolbar();
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Interface                                                           */
+  /* ------------------------------------------------------------------ */
+
   createInterface() {
+    const modeButtons = [
+      ['select', 'SELECT', 'Select tool (1)'],
+      ['translate', 'MOVE', 'Move tool (2)'],
+      ['scale', 'SCALE', 'Scale tool (3)'],
+      ['rotate', 'ROTATE', 'Rotate tool (4)'],
+    ].map(([mode, label, title]) => `
+      <button class="ribbon-btn${mode === 'translate' ? ' active' : ''}" data-mode="${mode}" title="${title}">
+        ${TOOL_ICONS[mode]}<span>${label}</span>
+      </button>`).join('');
+
+    const partButtons = Object.keys(PRIMITIVE_LABELS).map((type) => `
+      <button class="ribbon-btn part" data-shape="${type}" title="Insert ${PRIMITIVE_LABELS[type]}">
+        ${PART_ICONS[type]}<span>${RIBBON_LABELS[type]}</span>
+      </button>`).join('');
+
+    const modelButtons = [
+      ['group', 'GROUP', 'Group selection into a Model (Ctrl+G)', ACTION_ICONS.group],
+      ['ungroup', 'UNGROUP', 'Ungroup selected Models (Ctrl+U)', ACTION_ICONS.ungroup],
+      ['select-all', 'ALL', 'Select all objects (Ctrl+A)', ACTION_ICONS.selectAll],
+      ['select-children', 'CHILDREN', 'Select the children of the selected Model', ACTION_ICONS.children],
+      ['invert', 'INVERT', 'Invert the current selection', ACTION_ICONS.invert],
+      ['rename', 'RENAME', 'Rename selection (F2)', ACTION_ICONS.rename],
+      ['zoom', 'ZOOM TO', 'Fly the camera to the selection (F)', ACTION_ICONS.zoom],
+    ].map(([command, label, title, icon]) => `
+      <button class="ribbon-btn" data-command="${command}" title="${title}">${icon}<span>${label}</span></button>`).join('');
+
+    const tabs = RIBBON_TABS.map(([id, label]) => `
+      <button class="ribbon-tab${id === this.ribbonTab ? ' active' : ''}" data-tab="${id}">${label}</button>`).join('');
+
     this.root = document.createElement('div');
     this.root.id = 'world-editor';
     this.root.innerHTML = `
       <section class="world-menu">
         <div class="world-menu-card">
-          <span class="editor-eyebrow">THREE.JS WORLD BUILDER</span>
-          <h1>Choose your world</h1>
-          <p>Play your current map or create a new one in the live editor.</p>
+          <span class="editor-eyebrow">WORLD BUILDER</span>
+          <h1>Untitled place</h1>
+          <p>Open the current map in the editor, play it, or start a fresh one.</p>
+          <button data-action="edit" class="menu-edit">EDIT MAP</button>
           <button data-action="play" class="menu-play">PLAY</button>
-          <button data-action="new-map" class="menu-edit">EDIT / CREATE NEW MAP</button>
+          <button data-action="new-map" class="menu-create">CREATE NEW MAP</button>
         </div>
       </section>
 
-      <div class="editor-toolbar">
-        <button data-action="menu">MENU</button>
-        <span class="editor-live">● LIVE EDITOR</span>
+      <div class="editor-ribbon">
+        <div class="ribbon-brand">
+          <button class="ribbon-icon-btn" data-action="menu" title="Back to menu">${ACTION_ICONS.menu}</button>
+          <div class="ribbon-title">
+            <span>WORLD BUILDER</span>
+            <strong>Untitled place</strong>
+          </div>
+          <button class="ribbon-icon-btn play" data-action="play" title="Play map">${ACTION_ICONS.play}</button>
+        </div>
+
+        <div class="ribbon-body">
+          <div class="ribbon-tabs">${tabs}</div>
+          <div class="ribbon-panels">
+            <div class="ribbon-panel active" data-panel="home">
+              <div class="ribbon-group">
+                <span class="ribbon-label">Tool</span>
+                <div class="ribbon-buttons">${modeButtons}</div>
+              </div>
+
+              <div class="ribbon-group">
+                <span class="ribbon-label">Insert Part</span>
+                <div class="ribbon-buttons ribbon-parts">${partButtons}</div>
+              </div>
+
+              <div class="ribbon-group">
+                <span class="ribbon-label">Snap</span>
+                <div class="snap-rows">
+                  <div class="snap-row">
+                    <span>MOVE</span>
+                    <button class="snap-btn" data-step="0.1">.1</button>
+                    <button class="snap-btn" data-step="0.5">.5</button>
+                    <button class="snap-btn active" data-step="1">1</button>
+                    <button class="snap-btn" data-step="5">5</button>
+                  </div>
+                  <div class="snap-row">
+                    <span>ROT</span>
+                    <button class="snap-btn" data-rotstep="0">OFF</button>
+                    <button class="snap-btn active" data-rotstep="15">15°</button>
+                    <button class="snap-btn" data-rotstep="45">45°</button>
+                    <button class="snap-btn" data-rotstep="90">90°</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ribbon-group">
+                <span class="ribbon-label">Edit</span>
+                <div class="ribbon-buttons">
+                  <button class="ribbon-btn" data-action="undo" title="Undo (Ctrl+Z)">${ACTION_ICONS.undo}<span>UNDO</span></button>
+                  <button class="ribbon-btn" data-action="redo" title="Redo (Ctrl+Y)">${ACTION_ICONS.redo}<span>REDO</span></button>
+                  <button class="ribbon-btn" data-action="clone" title="Duplicate (Ctrl+D)">${ACTION_ICONS.clone}<span>CLONE</span></button>
+                  <button class="ribbon-btn danger" data-action="delete" title="Delete (Del)">${ACTION_ICONS.delete}<span>DELETE</span></button>
+                </div>
+              </div>
+
+              <div class="ribbon-group">
+                <span class="ribbon-label">Assets</span>
+                <div class="ribbon-buttons">
+                  <button class="ribbon-btn" data-action="import-files" title="Import meshes, OBJ or images">${ACTION_ICONS.import}<span>IMPORT</span></button>
+                  <button class="ribbon-btn" data-action="toggle-assets" title="Show or hide the asset inventory">${ACTION_ICONS.assets}<span>ASSETS</span></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ribbon-panel" data-panel="model">
+              <div class="ribbon-group">
+                <span class="ribbon-label">Model</span>
+                <div class="ribbon-buttons">
+                  <button class="ribbon-btn" data-command="group" title="Group selection into a Model (Ctrl+G)">${ACTION_ICONS.group}<span>GROUP</span></button>
+                  <button class="ribbon-btn" data-command="ungroup" title="Ungroup selected Models (Ctrl+U)">${ACTION_ICONS.ungroup}<span>UNGROUP</span></button>
+                </div>
+              </div>
+
+              <div class="ribbon-group">
+                <span class="ribbon-label">Select</span>
+                <div class="ribbon-buttons">
+                  <button class="ribbon-btn" data-command="select-all" title="Select all objects (Ctrl+A)">${ACTION_ICONS.selectAll}<span>ALL</span></button>
+                  <button class="ribbon-btn" data-command="select-children" title="Select children of the selected Model">${ACTION_ICONS.children}<span>CHILDREN</span></button>
+                  <button class="ribbon-btn" data-command="invert" title="Invert the current selection">${ACTION_ICONS.invert}<span>INVERT</span></button>
+                </div>
+              </div>
+
+              <div class="ribbon-group">
+                <span class="ribbon-label">Object</span>
+                <div class="ribbon-buttons">
+                  <button class="ribbon-btn" data-command="rename" title="Rename (F2)">${ACTION_ICONS.rename}<span>RENAME</span></button>
+                  <button class="ribbon-btn" data-command="zoom" title="Zoom to selection (F)">${ACTION_ICONS.zoom}<span>ZOOM TO</span></button>
+                  <button class="ribbon-btn" data-action="clone" title="Duplicate (Ctrl+D)">${ACTION_ICONS.clone}<span>CLONE</span></button>
+                  <button class="ribbon-btn danger" data-action="delete" title="Delete (Del)">${ACTION_ICONS.delete}<span>DELETE</span></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ribbon-panel" data-panel="assets">
+              <div class="ribbon-group">
+                <span class="ribbon-label">Import</span>
+                <div class="ribbon-buttons">
+                  <button class="ribbon-btn" data-action="import-files" title="Import .glb, .gltf, .obj or images">${ACTION_ICONS.import}<span>FILES</span></button>
+                  <button class="ribbon-btn" data-action="import-folder" title="Import a folder of exported meshes">${ACTION_ICONS.folder}<span>FOLDER</span></button>
+                </div>
+              </div>
+
+              <div class="ribbon-group">
+                <span class="ribbon-label">Inventory</span>
+                <div class="ribbon-buttons">
+                  <button class="ribbon-btn" data-action="toggle-assets" title="Show or hide the asset inventory">${ACTION_ICONS.assets}<span>INVENTORY</span></button>
+                </div>
+              </div>
+
+              <div class="ribbon-group">
+                <span class="ribbon-label">How it works</span>
+                <p class="ribbon-hint">Drop a model or image anywhere to import it.<br>Drag a card onto the world to place it.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="ribbon-save editor-save" data-action="save" title="Save layout (Ctrl+S)">
+          ${ACTION_ICONS.save}<span>SAVE</span>
+        </button>
       </div>
 
-      <section class="editor-panel">
-        <header><div><small>WORLD BUILDER</small><strong>Scene editor</strong></div><span class="editor-status">LIVE</span></header>
-        <p class="editor-instruction">Click to select. Right-drag: orbit + WASD/QE: fly · Middle-drag: pan · Wheel: zoom.</p>
-        <div class="editor-selected">Nothing selected</div>
-        <label class="editor-label">CREATE SHAPE</label>
-        <div class="editor-shapes">
-          <button data-shape="cube">＋ CUBE</button>
-          <button data-shape="sphere">＋ SPHERE</button>
-          <button data-shape="cylinder">＋ CYLINDER</button>
-          <button data-shape="cone">＋ CONE</button>
-          <button data-shape="plane">＋ PLANE</button>
-        </div>
-        <label class="editor-label">GIZMO MODE</label>
-        <div class="editor-modes">
-          <button data-mode="translate" class="active">MOVE</button>
-          <button data-mode="rotate">ROTATE</button>
-          <button data-mode="scale">SCALE</button>
-        </div>
-        <label class="editor-label">MOVE STEP</label>
-        <div class="editor-steps">
-          <button data-step="0.1">0.1</button><button data-step="0.5">0.5</button>
-          <button data-step="1" class="active">1</button><button data-step="5">5</button>
-        </div>
-        <div class="editor-actions">
-          <button data-action="clone">CLONE</button>
-          <button data-action="delete" class="danger">DELETE</button>
-        </div>
-        <button data-action="save" class="editor-save">SAVE LAYOUT</button>
-        <p class="editor-footnote">DEL delete · Ctrl+D duplicate · F focus · 1 select · 2 move · 3 scale · 4 rotate · Shift slower camera.</p>
-      </section>
+      <aside class="editor-sidebar">
+        <section class="panel explorer-panel">
+          <header class="panel-header"><span>EXPLORER</span><span class="explorer-count">0</span></header>
+          <div class="panel-toolbar">
+            <input class="explorer-search" type="text" placeholder="Filter parts…" spellcheck="false">
+          </div>
+          <div class="explorer-list"></div>
+        </section>
+
+        <section class="panel properties-panel">
+          <header class="panel-header"><span>PROPERTIES</span><span class="panel-subject">Nothing selected</span></header>
+          <div class="properties-body">
+            <div class="prop-line">
+              <span class="prop-key">Name</span>
+              <input class="prop-name prop-input" type="text" spellcheck="false" placeholder="Part">
+            </div>
+
+            <details class="prop-group" open>
+              <summary>Transform</summary>
+              <div class="prop-line">
+                <span class="prop-key">Position</span>
+                <div class="prop-grid" data-prop="position">
+                  <label><span>X</span><input type="number" step="0.1"></label>
+                  <label><span>Y</span><input type="number" step="0.1"></label>
+                  <label><span>Z</span><input type="number" step="0.1"></label>
+                </div>
+              </div>
+              <div class="prop-line">
+                <span class="prop-key">Rotation</span>
+                <div class="prop-grid" data-prop="rotation">
+                  <label><span>X</span><input type="number" step="15"></label>
+                  <label><span>Y</span><input type="number" step="15"></label>
+                  <label><span>Z</span><input type="number" step="15"></label>
+                </div>
+              </div>
+              <div class="prop-line">
+                <span class="prop-key">Size</span>
+                <div class="prop-grid" data-prop="scale">
+                  <label><span>X</span><input type="number" step="0.1"></label>
+                  <label><span>Y</span><input type="number" step="0.1"></label>
+                  <label><span>Z</span><input type="number" step="0.1"></label>
+                </div>
+              </div>
+            </details>
+
+            <details class="prop-group">
+              <summary>Appearance</summary>
+              <div class="prop-line">
+                <span class="prop-key">Color</span>
+                <div class="color-row">
+                  <input class="prop-color" type="color" value="#b8c5ce">
+                  <span class="prop-color-value">#b8c5ce</span>
+                </div>
+              </div>
+              <div class="editor-swatches"></div>
+              <div class="prop-line">
+                <span class="prop-key">Opacity</span>
+                <input class="prop-transparency" type="range" min="0" max="100" step="1" value="0">
+                <span class="prop-transparency-value">0%</span>
+              </div>
+            </details>
+
+            <details class="prop-group">
+              <summary>Shortcuts</summary>
+              <p class="editor-footnote">
+                1 select · 2 move · 3 scale · 4 rotate · F focus<br>
+                Shift/Ctrl+click add to selection · Alt+click select Model<br>
+                Drag empty space to box select · Ctrl+G group · Ctrl+U ungroup<br>
+                Ctrl+A select all · F2 rename · Del delete · Ctrl+D duplicate<br>
+                Ctrl+C/V copy &amp; paste · Ctrl+Z undo · Ctrl+Y redo · Ctrl+S save
+              </p>
+            </details>
+          </div>
+        </section>
+      </aside>
+
+      <div class="editor-marquee" hidden></div>
     `;
     this.root.classList.add('menu-open');
     document.body.appendChild(this.root);
 
-    this.root.addEventListener('click', (event) => {
-      const button = event.target.closest('button');
-      if (!button) return;
-      if (button.dataset.action === 'play') this.enterPlay();
-      if (button.dataset.action === 'new-map') this.createNewMap();
-      if (button.dataset.action === 'menu') this.showMenu();
-      if (button.dataset.action === 'clone') this.cloneSelected();
-      if (button.dataset.action === 'delete') this.deleteSelected();
-      if (button.dataset.action === 'save') this.save();
-      if (button.dataset.shape) this.addPrimitive(button.dataset.shape);
-      if (button.dataset.mode) this.setMode(button.dataset.mode);
-      if (button.dataset.step) this.setStep(Number(button.dataset.step));
+    if (this.assetLibrary && this.assetFactory) {
+      this.assetPanel = new AssetPanel({
+        library: this.assetLibrary,
+        factory: this.assetFactory,
+        importer: new AssetImporter({ library: this.assetLibrary, factory: this.assetFactory }),
+        onPlace: (record) => this.placeAsset(record),
+        onAssetsReplaced: (id) => this.reloadAssetPlacements(id),
+        onAssetDeleted: (id) => this.removeAssetPlacements(id),
+        countUses: (id) => this.placements.filter((item) => item.assetId === id).length,
+      });
+      this.assetPanel.mount(this.root);
+    }
+
+    this.explorerList = this.root.querySelector('.explorer-list');
+    this.explorerCount = this.root.querySelector('.explorer-count');
+    this.explorerSearch = this.root.querySelector('.explorer-search');
+    this.selectedLabel = this.root.querySelector('.panel-subject');
+    this.nameInput = this.root.querySelector('.prop-name');
+    this.colorInput = this.root.querySelector('.prop-color');
+    this.colorValue = this.root.querySelector('.prop-color-value');
+    this.transparencyInput = this.root.querySelector('.prop-transparency');
+    this.transparencyValue = this.root.querySelector('.prop-transparency-value');
+    this.undoButton = this.root.querySelector('[data-action="undo"]');
+    this.redoButton = this.root.querySelector('[data-action="redo"]');
+    this.marqueeElement = this.root.querySelector('.editor-marquee');
+    this.propInputs = {};
+    for (const group of ['position', 'rotation', 'scale']) {
+      this.propInputs[group] = [...this.root.querySelectorAll(`[data-prop="${group}"] input`)];
+    }
+
+    const swatches = this.root.querySelector('.editor-swatches');
+    for (const color of BRICK_COLORS) {
+      const swatch = document.createElement('button');
+      swatch.dataset.color = color;
+      swatch.style.background = color;
+      swatch.title = color;
+      swatches.appendChild(swatch);
+    }
+
+    this.root.addEventListener('click', (event) => this.handleButtonClick(event));
+
+    this.explorerList.addEventListener('click', (event) => this.handleExplorerClick(event));
+    this.explorerList.addEventListener('dblclick', (event) => {
+      const name = event.target.closest('.explorer-name');
+      if (!name) return;
+      this.beginRename(name, event.target.closest('.explorer-row'));
+    });
+    this.explorerList.addEventListener('contextmenu', (event) => {
+      const row = event.target.closest('.explorer-row');
+      event.preventDefault();
+      const placement = row ? this.placementById(row.dataset.placementId) : null;
+      this.openExplorerMenu(placement, event.clientX, event.clientY);
+    });
+    this.explorerSearch.addEventListener('input', () => this.refreshExplorer());
+
+    this.nameInput.addEventListener('focus', () => this.beginFieldEdit());
+    this.nameInput.addEventListener('change', () => this.commitName());
+    this.nameInput.addEventListener('blur', () => this.commitName());
+
+    this.propInputs.position.concat(this.propInputs.rotation, this.propInputs.scale)
+      .forEach((input) => {
+        const group = input.closest('[data-prop]').dataset.prop;
+        const axis = this.propInputs[group].indexOf(input);
+        input.addEventListener('focus', () => this.beginFieldEdit());
+        input.addEventListener('change', () => {
+          this.beginFieldEdit();
+          const value = Number(input.value);
+          if (!Number.isFinite(value) || !this.selection.length) {
+            this.syncProperties();
+            return;
+          }
+          this.applyPropertyInput(group, axis, value);
+          this.updateHelpers();
+          this.endFieldEdit();
+        });
+      });
+
+    this.colorInput.addEventListener('focus', () => this.beginFieldEdit());
+    this.colorInput.addEventListener('input', () => {
+      this.beginFieldEdit();
+      this.applyColor(this.colorInput.value);
+    });
+    this.colorInput.addEventListener('change', () => this.endFieldEdit());
+
+    this.transparencyInput.addEventListener('focus', () => this.beginFieldEdit());
+    this.transparencyInput.addEventListener('input', () => {
+      this.beginFieldEdit();
+      this.applyTransparency(Number(this.transparencyInput.value) / 100);
+    });
+    this.transparencyInput.addEventListener('change', () => this.endFieldEdit());
+  }
+
+  handleButtonClick(event) {
+    const button = event.target.closest('button');
+    if (!button || !this.root.contains(button)) return;
+
+    if (button.dataset.tab) { this.setRibbonTab(button.dataset.tab); return; }
+    if (button.dataset.shape) { this.addPrimitive(button.dataset.shape); return; }
+    if (button.dataset.mode) { this.setMode(button.dataset.mode); return; }
+    if (button.dataset.step) { this.setStep(Number(button.dataset.step)); return; }
+    if (button.dataset.rotstep) { this.setRotateStep(Number(button.dataset.rotstep)); return; }
+    if (button.dataset.color) {
+      this.beginFieldEdit();
+      this.applyColor(button.dataset.color);
+      this.endFieldEdit();
+      return;
+    }
+    if (button.dataset.command) { this.runCommand(button.dataset.command); return; }
+
+    if (button.dataset.action === 'play') this.enterPlay();
+    if (button.dataset.action === 'edit') this.enterEdit();
+    if (button.dataset.action === 'new-map') this.createNewMap();
+    if (button.dataset.action === 'menu') this.showMenu();
+    if (button.dataset.action === 'clone') this.cloneSelected();
+    if (button.dataset.action === 'delete') this.deleteSelected();
+    if (button.dataset.action === 'save') this.save();
+    if (button.dataset.action === 'undo') this.performUndo();
+    if (button.dataset.action === 'redo') this.performRedo();
+    if (button.dataset.action === 'import-files') {
+      this.assetPanel?.openDialog();
+      this.assetPanel?.fileInput.click();
+    }
+    if (button.dataset.action === 'import-folder') {
+      this.assetPanel?.openDialog();
+      this.assetPanel?.folderInput.click();
+    }
+    if (button.dataset.action === 'toggle-assets') this.assetPanel?.toggle();
+  }
+
+  runCommand(command) {
+    if (command === 'group') this.groupSelection();
+    else if (command === 'ungroup') this.ungroupSelection();
+    else if (command === 'select-all') this.selectAll();
+    else if (command === 'select-children') this.selectChildren();
+    else if (command === 'invert') this.invertSelection();
+    else if (command === 'rename') this.renameSelected();
+    else if (command === 'zoom') this.focusSelected();
+    else if (command === 'copy') this.copySelected();
+    else if (command === 'paste') this.pasteClipboard();
+    else if (command === 'duplicate') this.cloneSelected();
+    else if (command === 'delete') this.deleteSelected();
+    else if (command === 'select-model') this.selectModelOfSelection();
+  }
+
+  setRibbonTab(tab) {
+    this.ribbonTab = tab;
+    this.root.querySelectorAll('[data-tab]').forEach((button) => {
+      button.classList.toggle('active', button.dataset.tab === tab);
+    });
+    this.root.querySelectorAll('[data-panel]').forEach((panel) => {
+      panel.classList.toggle('active', panel.dataset.panel === tab);
     });
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Lookups                                                             */
+  /* ------------------------------------------------------------------ */
+
+  placementById(id) {
+    return this.placements.find((item) => item.id === id) ?? null;
+  }
+
+  displayName(placement) {
+    if (!placement) return '';
+    if (placement.isModel) return placement.name || 'Model';
+    return placement.name || PRIMITIVE_LABELS[placement.primitiveType] || placement.assetId || placement.id;
+  }
+
+  uniqueName(base) {
+    return uniqueNameList(this.placements.map((item) => this.displayName(item)), base);
+  }
+
+  uniqueId(base) {
+    const taken = new Set(this.placements.map((item) => item.id));
+    let id = base;
+    while (taken.has(id)) {
+      this.primitiveSerial += 1;
+      id = `${base}-${this.primitiveSerial}`;
+    }
+    return id;
+  }
+
+  rootsOf(placement) {
+    const list = [];
+    let node = placement;
+    while (node) {
+      list.unshift(node);
+      node = node.parent;
+    }
+    return list;
+  }
+
+  descendants(placement) {
+    if (!placement?.children?.length) return [];
+    return placement.children.flatMap((child) => [child, ...this.descendants(child)]);
+  }
+
+  topLevel() {
+    return this.placements.filter((item) => !item.parent);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Explorer                                                           */
+  /* ------------------------------------------------------------------ */
+
+  refreshExplorer() {
+    if (!this.explorerList) return;
+    const filter = this.explorerSearch ? this.explorerSearch.value.trim().toLowerCase() : '';
+    const rows = [];
+
+    const walk = (placement, depth) => {
+      if (filter) {
+        const matches = this.displayName(placement).toLowerCase().includes(filter)
+          || this.descendants(placement).some((child) => this.displayName(child).toLowerCase().includes(filter));
+        if (!matches) return;
+      }
+      rows.push(this.createExplorerRow(placement, depth));
+      if (placement.isModel && !this.collapsed.has(placement.id)) {
+        for (const child of placement.children) walk(child, depth + 1);
+      }
+    };
+
+    for (const placement of this.topLevel()) walk(placement, 0);
+    this.explorerList.replaceChildren(...rows);
+    if (this.explorerCount) this.explorerCount.textContent = String(this.placements.length);
+  }
+
+  createExplorerRow(placement, depth = 0) {
+    const row = document.createElement('div');
+    row.className = 'explorer-row';
+    if (this.selection.includes(placement)) row.classList.add('active');
+    if (placement === this.selected) row.classList.add('primary');
+    if (placement === this.hovered) row.classList.add('hovered');
+    row.dataset.placementId = placement.id;
+    row.style.setProperty('--depth', String(depth));
+
+    const expand = document.createElement('span');
+    expand.className = 'explorer-expand';
+    if (placement.isModel && placement.children.length) {
+      expand.dataset.toggle = placement.id;
+      expand.textContent = this.collapsed.has(placement.id) ? '▸' : '▾';
+    } else {
+      expand.classList.add('empty');
+    }
+
+    const icon = document.createElement('span');
+    icon.className = 'explorer-type';
+    icon.innerHTML = placement.isModel ? MODEL_ICON : (PART_ICONS[placement.primitiveType] ?? MODEL_ICON);
+
+    const name = document.createElement('span');
+    name.className = 'explorer-name';
+    name.textContent = this.displayName(placement);
+
+    row.append(expand, icon, name);
+    return row;
+  }
+
+  handleExplorerClick(event) {
+    const toggle = event.target.closest('.explorer-expand');
+    if (toggle && toggle.dataset.toggle) {
+      const id = toggle.dataset.toggle;
+      if (this.collapsed.has(id)) this.collapsed.delete(id);
+      else this.collapsed.add(id);
+      this.refreshExplorer();
+      return;
+    }
+
+    const row = event.target.closest('.explorer-row');
+    if (!row) {
+      if (!event.shiftKey && !event.ctrlKey && !event.metaKey) this.select(null);
+      return;
+    }
+    const placement = this.placementById(row.dataset.placementId);
+    if (!placement) return;
+    if (event.shiftKey || event.ctrlKey || event.metaKey) this.toggleSelection(placement);
+    else this.select(placement);
+  }
+
+  openExplorerMenu(placement, clientX, clientY) {
+    this.closeContextMenu();
+    if (placement && !this.selection.includes(placement)) this.select(placement);
+    if (!placement && !this.selection.length) return;
+
+    const hasSelection = this.selection.length > 0;
+    const hasModel = this.selection.some((item) => item.isModel);
+    const hasChildren = this.selection.some((item) => item.children.length);
+
+    const items = [
+      ['rename', 'Rename', 'F2', hasSelection],
+      ['duplicate', 'Duplicate', 'Ctrl+D', hasSelection],
+      ['copy', 'Copy', 'Ctrl+C', hasSelection],
+      ['paste', 'Paste Into', 'Ctrl+V', Boolean(this.clipboard)],
+      ['separator'],
+      ['group', 'Group', 'Ctrl+G', hasSelection],
+      ['ungroup', 'Ungroup', 'Ctrl+U', hasModel],
+      ['select-children', 'Select Children', '', hasChildren],
+      ['zoom', 'Zoom To', 'F', hasSelection],
+      ['separator'],
+      ['delete', 'Delete', 'Del', hasSelection],
+    ];
+
+    const menu = document.createElement('div');
+    menu.className = 'explorer-menu';
+    for (const entry of items) {
+      if (entry[0] === 'separator') {
+        const separator = document.createElement('div');
+        separator.className = 'menu-sep';
+        menu.appendChild(separator);
+        continue;
+      }
+      const [command, label, hint, enabled] = entry;
+      const button = document.createElement('button');
+      button.dataset.command = command;
+      button.disabled = !enabled;
+      button.innerHTML = `<span>${label}</span><kbd>${hint}</kbd>`;
+      button.addEventListener('click', () => {
+        this.closeContextMenu();
+        this.runCommand(command);
+      });
+      menu.appendChild(button);
+    }
+
+    this.root.appendChild(menu);
+    const width = menu.offsetWidth || 176;
+    const height = menu.offsetHeight || 240;
+    menu.style.left = `${Math.max(6, Math.min(clientX, window.innerWidth - width - 6))}px`;
+    menu.style.top = `${Math.max(6, Math.min(clientY, window.innerHeight - height - 6))}px`;
+    this.contextMenu = menu;
+  }
+
+  closeContextMenu() {
+    if (!this.contextMenu) return;
+    this.contextMenu.remove();
+    this.contextMenu = null;
+  }
+
+  renameSelected() {
+    const placement = this.selected;
+    if (!placement) return;
+    this.refreshExplorer();
+    const row = [...this.explorerList.querySelectorAll('.explorer-row')]
+      .find((item) => item.dataset.placementId === placement.id);
+    const name = row?.querySelector('.explorer-name');
+    if (name && row) {
+      this.beginRename(name, row);
+      return;
+    }
+    if (this.nameInput) {
+      this.nameInput.focus();
+      this.nameInput.select();
+    }
+  }
+
+  beginRename(nameElement, row) {
+    if (!row || nameElement.isContentEditable) return;
+    const placement = this.placementById(row.dataset.placementId);
+    if (!placement) return;
+    if (!this.selection.includes(placement)) this.select(placement);
+    const original = this.displayName(placement);
+    nameElement.contentEditable = 'true';
+    nameElement.textContent = original;
+    nameElement.focus();
+    const range = document.createRange();
+    range.selectNodeContents(nameElement);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+
+    const finish = (commit) => {
+      nameElement.contentEditable = 'false';
+      nameElement.removeEventListener('keydown', onKey);
+      nameElement.removeEventListener('blur', onBlur);
+      if (!commit) {
+        this.refreshExplorer();
+        return;
+      }
+      const next = nameElement.textContent.trim();
+      if (!next || next === original) {
+        this.refreshExplorer();
+        return;
+      }
+      const before = this.snapshot(placement);
+      placement.name = next;
+      this.commitStates([{ placement, before }]);
+      this.refreshExplorer();
+      this.syncProperties();
+    };
+    const onKey = (event) => {
+      if (event.key === 'Enter') { event.preventDefault(); finish(true); }
+      if (event.key === 'Escape') { event.preventDefault(); finish(false); }
+      event.stopPropagation();
+    };
+    const onBlur = () => finish(true);
+    nameElement.addEventListener('keydown', onKey);
+    nameElement.addEventListener('blur', onBlur);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Selection                                                          */
+  /* ------------------------------------------------------------------ */
+
+  select(placement) {
+    this.setSelection(placement ? [placement] : [], placement ?? null);
+  }
+
+  setSelection(list, primary = null) {
+    const unique = [...new Set(list.filter(Boolean))];
+    this.selection = unique;
+    this.selected = primary && unique.includes(primary) ? primary : (unique[unique.length - 1] ?? null);
+    this.attachGizmo();
+    this.updateHelpers();
+    this.syncProperties();
+    this.refreshExplorer();
+  }
+
+  toggleSelection(placement) {
+    if (this.selection.includes(placement)) {
+      this.setSelection(this.selection.filter((item) => item !== placement), this.selected === placement ? null : this.selected);
+      return;
+    }
+    this.setSelection([...this.selection, placement], placement);
+  }
+
+  selectAll() {
+    this.setSelection(this.topLevel());
+  }
+
+  selectChildren() {
+    const models = this.selection.filter((item) => item.children.length);
+    if (!models.length) return;
+    this.setSelection(models.flatMap((model) => model.children));
+  }
+
+  invertSelection() {
+    const current = new Set(this.selection);
+    this.setSelection(this.topLevel().filter((item) => !current.has(item)));
+  }
+
+  selectModelOfSelection() {
+    const placement = this.selected;
+    if (!placement) return;
+    const root = this.rootsOf(placement)[0];
+    this.select(root);
+  }
+
+  attachGizmo() {
+    if (!this.selected || this.selection.length === 0 || this.selectToolMode) {
+      this.transformControls.detach();
+      return;
+    }
+    if (this.selection.length > 1) {
+      const bounds = new THREE.Box3();
+      for (const placement of this.selection) bounds.expandByObject(placement.root);
+      const center = bounds.isEmpty() ? new THREE.Vector3() : bounds.getCenter(new THREE.Vector3());
+      this.proxy.position.copy(center);
+      this.proxy.quaternion.identity();
+      this.proxy.scale.set(1, 1, 1);
+      this.proxy.updateMatrixWorld(true);
+      this.transformControls.attach(this.proxy);
+      return;
+    }
+    this.transformControls.attach(this.selected.root);
+  }
+
+  setHovered(placement) {
+    if (this.hovered === placement) return;
+    this.hovered = placement;
+    this.hoverHelper.visible = Boolean(placement) && this.enabled;
+    if (placement) this.hoverHelper.setFromObject(placement.root);
+    this.canvas.style.cursor = placement ? 'pointer' : '';
+    this.refreshExplorer();
+  }
+
+  pickPlacement(event) {
+    const rect = this.canvas.getBoundingClientRect();
+    this.pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    this.pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    const roots = this.topLevel().map((item) => item.root).filter(Boolean);
+    const hits = this.raycaster.intersectObjects(roots, true);
+    if (!hits.length) return null;
+    let object = hits[0].object;
+    while (object && !object.userData.editorPlacement) object = object.parent;
+    return object?.userData.editorPlacement ?? null;
+  }
+
+  /** Alt+click selects the outermost Model, like Studio. */
+  resolveSelectionTarget(placement, alt) {
+    if (!placement) return null;
+    if (!alt) return placement;
+    const root = this.rootsOf(placement)[0];
+    return root ?? placement;
+  }
+
+  handleCanvasPointerDown(event) {
+    if (!this.enabled) return;
+    this.pointerClient = { x: event.clientX, y: event.clientY };
+    if (event.button !== 0) return;
+    if (this.transformControls.dragging || this.transformControls.axis) return;
+    this.closeContextMenu();
+    this.pointerDown = {
+      x: event.clientX,
+      y: event.clientY,
+      additive: event.shiftKey || event.ctrlKey || event.metaKey,
+      alt: event.altKey,
+      dragging: false,
+    };
+  }
+
+  handlePointerMove(event) {
+    if (!this.pointerDown) return;
+    const dx = event.clientX - this.pointerDown.x;
+    const dy = event.clientY - this.pointerDown.y;
+    if (!this.pointerDown.dragging && Math.hypot(dx, dy) < 5) return;
+    this.pointerDown.dragging = true;
+    const left = Math.min(this.pointerDown.x, event.clientX);
+    const top = Math.min(this.pointerDown.y, event.clientY);
+    const box = this.marqueeElement;
+    if (!box) return;
+    box.hidden = false;
+    box.style.left = `${left}px`;
+    box.style.top = `${top}px`;
+    box.style.width = `${Math.abs(dx)}px`;
+    box.style.height = `${Math.abs(dy)}px`;
+  }
+
+  finishPointerInteraction(event) {
+    if (!this.pointerDown) return;
+    const state = this.pointerDown;
+    this.pointerDown = null;
+    if (this.marqueeElement) this.marqueeElement.hidden = true;
+
+    if (state.dragging) {
+      const left = Math.min(state.x, event.clientX);
+      const top = Math.min(state.y, event.clientY);
+      const right = Math.max(state.x, event.clientX);
+      const bottom = Math.max(state.y, event.clientY);
+      const inside = this.placementsInRect({ left, top, right, bottom });
+      if (state.additive) this.setSelection([...new Set([...this.selection, ...inside])]);
+      else this.setSelection(inside);
+      return;
+    }
+
+    const hit = this.pickPlacement(event);
+    const target = this.resolveSelectionTarget(hit, state.alt);
+    if (!target) {
+      if (!state.additive) this.select(null);
+      return;
+    }
+    if (state.additive) this.toggleSelection(target);
+    else this.select(target);
+  }
+
+  /** Screen-space box selection over every top-level object. */
+  placementsInRect(rect) {
+    const canvasRect = this.canvas.getBoundingClientRect();
+    const corner = new THREE.Vector3();
+    const box = new THREE.Box3();
+    const picked = [];
+
+    for (const placement of this.topLevel()) {
+      box.setFromObject(placement.root);
+      if (box.isEmpty()) continue;
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (let index = 0; index < 8; index += 1) {
+        corner.set(
+          index & 1 ? box.max.x : box.min.x,
+          index & 2 ? box.max.y : box.min.y,
+          index & 4 ? box.max.z : box.min.z,
+        ).project(this.camera);
+        const x = canvasRect.left + ((corner.x + 1) / 2) * canvasRect.width;
+        const y = canvasRect.top + ((1 - corner.y) / 2) * canvasRect.height;
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+      }
+      if (maxX < rect.left || minX > rect.right || maxY < rect.top || minY > rect.bottom) continue;
+      picked.push(placement);
+    }
+    return picked;
+  }
+
+  updateHelpers() {
+    while (this.helpers.length < Math.max(this.selection.length, 1)) {
+      const helper = new THREE.BoxHelper(new THREE.Object3D(), SELECTION_COLOR);
+      helper.visible = false;
+      this.scene.add(helper);
+      this.helpers.push(helper);
+    }
+    this.helpers.forEach((helper, index) => {
+      const placement = this.selection[index];
+      helper.visible = Boolean(placement) && this.enabled;
+      if (placement) helper.setFromObject(placement.root);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Properties                                                         */
+  /* ------------------------------------------------------------------ */
+
+  beginFieldEdit() {
+    if (!this.selection.length) return;
+    if (!this.fieldBefore) this.fieldBefore = this.captureSelection();
+  }
+
+  endFieldEdit() {
+    if (!this.fieldBefore) return;
+    const before = this.fieldBefore;
+    this.fieldBefore = null;
+    this.commitStates(before);
+  }
+
+  commitName() {
+    const placement = this.selected;
+    if (!placement || !this.nameInput) return;
+    if (this.selection.length > 1) { this.syncProperties(); return; }
+    const next = this.nameInput.value.trim();
+    if (!next || next === this.displayName(placement)) return;
+    const before = this.fieldBefore ?? this.snapshot(placement);
+    this.fieldBefore = null;
+    placement.name = next;
+    this.commitStates([{ placement, before }]);
+    this.refreshExplorer();
+  }
+
+  applyColor(hex) {
+    if (!this.selection.length) return;
+    for (const placement of this.selection) {
+      if (placement.isModel) continue;
+      placement.color = hex;
+      applyAppearance(placement.root, placement);
+    }
+    if (this.colorValue) this.colorValue.textContent = hex;
+  }
+
+  applyTransparency(value) {
+    if (!this.selection.length) return;
+    const clamped = THREE.MathUtils.clamp(value, 0, 1);
+    for (const placement of this.selection) {
+      if (placement.isModel) continue;
+      placement.transparency = clamped;
+      applyAppearance(placement.root, placement);
+    }
+    if (this.transparencyValue) this.transparencyValue.textContent = `${Math.round(clamped * 100)}%`;
+  }
+
+  applyPropertyInput(group, axis, value) {
+    for (const placement of this.selection) {
+      if (group === 'position') placement.position[axis] = value;
+      else if (group === 'rotation') placement.rotation[axis] = THREE.MathUtils.degToRad(value);
+      else if (group === 'scale') placement.scale[axis] = Math.max(0.05, value);
+
+      placement.root.position.fromArray(placement.position);
+      placement.root.rotation.fromArray(placement.rotation);
+      placement.root.scale.fromArray(placement.scale);
+    }
+    this.refreshExplorer();
+  }
+
+  syncProperties() {
+    const placement = this.selected;
+    const count = this.selection.length;
+    const disabled = !placement;
+
+    if (this.selectedLabel) {
+      if (count > 1) this.selectedLabel.textContent = `${count} objects selected`;
+      else this.selectedLabel.textContent = placement ? this.displayName(placement) : 'Nothing selected';
+    }
+
+    const set = (input, value) => {
+      if (!input) return;
+      input.disabled = disabled;
+      if (document.activeElement === input) return;
+      input.value = value;
+    };
+    const format = (value) => String(Math.round(value * 1000) / 1000);
+
+    set(this.nameInput, placement ? this.displayName(placement) : '');
+    if (this.nameInput) this.nameInput.disabled = disabled || count > 1;
+
+    if (placement) {
+      this.propInputs.position.forEach((input, axis) => set(input, format(placement.position[axis])));
+      this.propInputs.rotation.forEach((input, axis) => set(input, format(THREE.MathUtils.radToDeg(placement.rotation[axis]))));
+      this.propInputs.scale.forEach((input, axis) => set(input, format(placement.scale[axis])));
+    } else {
+      for (const group of Object.values(this.propInputs)) group.forEach((input) => set(input, ''));
+    }
+
+    const color = placement ? (placement.color || this.defaultColor(placement)) : '#b8c5ce';
+    if (this.colorInput) {
+      this.colorInput.disabled = disabled;
+      if (document.activeElement !== this.colorInput) this.colorInput.value = color;
+    }
+    if (this.colorValue) this.colorValue.textContent = color;
+
+    const transparency = placement ? Math.round((placement.transparency ?? 0) * 100) : 0;
+    if (this.transparencyInput) {
+      this.transparencyInput.disabled = disabled;
+      if (document.activeElement !== this.transparencyInput) this.transparencyInput.value = String(transparency);
+    }
+    if (this.transparencyValue) this.transparencyValue.textContent = `${transparency}%`;
+  }
+
+  defaultColor(placement) {
+    if (placement.isModel) return DEFAULT_COLORS.cube;
+    return placement.primitiveType ? DEFAULT_COLORS[placement.primitiveType] : DEFAULT_COLORS.gltf;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* History                                                            */
+  /* ------------------------------------------------------------------ */
+
+  captureSelection(list = this.selection) {
+    return list.map((placement) => ({ placement, snapshot: this.snapshot(placement) }));
+  }
+
+  snapshot(placement) {
+    return {
+      name: placement.name ?? null,
+      color: placement.color ?? null,
+      transparency: placement.transparency ?? 0,
+      position: [...placement.position],
+      rotation: [...placement.rotation],
+      scale: [...placement.scale],
+    };
+  }
+
+  applySnapshot(placement, snap) {
+    placement.name = snap.name;
+    placement.color = snap.color;
+    placement.transparency = snap.transparency;
+    placement.position = [...snap.position];
+    placement.rotation = [...snap.rotation];
+    placement.scale = [...snap.scale];
+    placement.root.position.fromArray(placement.position);
+    placement.root.rotation.fromArray(placement.rotation);
+    placement.root.scale.fromArray(placement.scale);
+    applyAppearance(placement.root, placement);
+  }
+
+  commitStates(entries) {
+    const items = entries
+      .map((entry) => ({
+        placement: entry.placement,
+        before: entry.snapshot ?? entry.before,
+        after: this.snapshot(entry.placement),
+      }))
+      .filter((entry) => entry.before && JSON.stringify(entry.before) !== JSON.stringify(entry.after));
+    if (!items.length) return;
+    this.pushHistory({ type: 'states', items });
+    this.persist();
+    this.syncProperties();
+    this.refreshExplorer();
+  }
+
+  commitState(placement, before) {
+    if (!placement || !before) return;
+    this.commitStates([{ placement, before }]);
+  }
+
+  pushHistory(entry) {
+    this.undoStack.push(entry);
+    if (this.undoStack.length > MAX_HISTORY) this.undoStack.shift();
+    this.redoStack.length = 0;
+    this.refreshToolbar();
+  }
+
+  performUndo() {
+    const entry = this.undoStack.pop();
+    if (!entry) return;
+    if (entry.type === 'states') {
+      for (const item of entry.items) this.applySnapshot(item.placement, item.before);
+      this.persist();
+      this.updateHelpers();
+      this.syncProperties();
+      this.refreshExplorer();
+    } else {
+      entry.undo();
+    }
+    this.redoStack.push(entry);
+    this.refreshToolbar();
+  }
+
+  performRedo() {
+    const entry = this.redoStack.pop();
+    if (!entry) return;
+    if (entry.type === 'states') {
+      for (const item of entry.items) this.applySnapshot(item.placement, item.after);
+      this.persist();
+      this.updateHelpers();
+      this.syncProperties();
+      this.refreshExplorer();
+    } else {
+      entry.redo();
+    }
+    this.undoStack.push(entry);
+    this.refreshToolbar();
+  }
+
+  refreshToolbar() {
+    if (this.undoButton) this.undoButton.disabled = this.undoStack.length === 0;
+    if (this.redoButton) this.redoButton.disabled = this.redoStack.length === 0;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Modes                                                              */
+  /* ------------------------------------------------------------------ */
+
   showMenu() {
     this.enabled = false;
+    this.closeContextMenu();
     this.root.classList.remove('editing');
     this.root.classList.add('menu-open');
     document.body.classList.remove('editing-world', 'playing');
     this.player.setEnabled(false);
     this.select(null);
+    this.setHovered(null);
+    this.updateHelpers();
   }
 
   enterPlay() {
@@ -186,36 +1437,70 @@ export class WorldEditor {
     document.body.classList.remove('editing-world');
     document.body.classList.add('playing');
     this.enabled = false;
+    this.closeContextMenu();
+    this.select(null);
+    this.setHovered(null);
+    this.updateHelpers();
     this.player.setEnabled(true);
     const startMessage = document.querySelector('#start-message');
     if (startMessage) startMessage.classList.remove('hidden');
   }
 
-  createNewMap() {
-    for (const placement of [...this.placements]) this.scene.remove(placement.root);
-    this.placements.length = 0;
-    localStorage.removeItem(STORAGE_KEY);
+  enterEdit() {
     this.enabled = true;
     this.root.classList.remove('menu-open');
     this.root.classList.add('editing');
     document.body.classList.add('editing-world');
     document.body.classList.remove('playing');
     this.player.setEnabled(false);
-    this.addPrimitive('cube', [0, 0, -4]);
+    this.select(null);
+    this.updateHelpers();
+    this.refreshExplorer();
   }
 
+  createNewMap() {
+    if (this.placements.length && !window.confirm('Clear the current map and start a new one?')) return;
+    for (const placement of [...this.placements]) this.scene.remove(placement.root);
+    this.placements.length = 0;
+    this.undoStack.length = 0;
+    this.redoStack.length = 0;
+    this.clipboard = null;
+    this.selection = [];
+    this.selected = null;
+    localStorage.removeItem(STORAGE_KEY);
+    this.enterEdit();
+    this.addPrimitive('cube', [0, 0.5, -4]);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Input                                                              */
+  /* ------------------------------------------------------------------ */
 
   handleKeyDown(event) {
-    if (!this.enabled || (event.target instanceof HTMLElement && (event.target.isContentEditable || ['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName)))) return;
-    if (['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE'].includes(event.code)) {
+    if (!this.enabled || (event.target instanceof HTMLElement && (event.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)))) return;
+
+    const modifier = event.ctrlKey || event.metaKey;
+    if (modifier) {
+      if (event.code === 'KeyZ' && !event.shiftKey) { event.preventDefault(); this.performUndo(); return; }
+      if ((event.code === 'KeyY') || (event.code === 'KeyZ' && event.shiftKey)) { event.preventDefault(); this.performRedo(); return; }
+      if (event.code === 'KeyC') { event.preventDefault(); this.copySelected(); return; }
+      if (event.code === 'KeyV') { event.preventDefault(); this.pasteClipboard(); return; }
+      if (event.code === 'KeyD') { event.preventDefault(); this.cloneSelected(); return; }
+      if (event.code === 'KeyS') { event.preventDefault(); this.save(); return; }
+      if (event.code === 'KeyA') { event.preventDefault(); this.selectAll(); return; }
+      if (event.code === 'KeyG') { event.preventDefault(); this.groupSelection(); return; }
+      if (event.code === 'KeyU') { event.preventDefault(); this.ungroupSelection(); return; }
+    }
+
+    if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE'].includes(event.code)) {
       this.cameraKeys.add(event.code); event.preventDefault(); return;
     }
+    if (event.code === 'F2') { event.preventDefault(); this.renameSelected(); return; }
     if (event.code === 'Delete' || event.code === 'Backspace') { event.preventDefault(); this.deleteSelected(); return; }
-    if ((event.ctrlKey || event.metaKey) && event.code === 'KeyD') { event.preventDefault(); this.cloneSelected(); return; }
-    if (event.code === 'Escape') { this.select(null); return; }
+    if (event.code === 'Escape') { this.closeContextMenu(); this.select(null); return; }
     if (event.code === 'KeyF') { this.focusSelected(); return; }
     if (!event.ctrlKey && !event.metaKey && !event.altKey) {
-      if (event.code === 'Digit1') this.selectTool();
+      if (event.code === 'Digit1') this.setMode('select');
       if (event.code === 'Digit2') this.setMode('translate');
       if (event.code === 'Digit3') this.setMode('scale');
       if (event.code === 'Digit4') this.setMode('rotate');
@@ -224,12 +1509,6 @@ export class WorldEditor {
       if (event.code === 'PageUp') this.orbitCamera(0, -0.08);
       if (event.code === 'PageDown') this.orbitCamera(0, 0.08);
     }
-  }
-
-  selectTool() {
-    this.selectToolMode = true;
-    this.transformControls.detach();
-    this.root.querySelectorAll('[data-mode]').forEach((button) => button.classList.remove('active'));
   }
 
   handleMouseDown(event) {
@@ -242,18 +1521,39 @@ export class WorldEditor {
   }
 
   handleMouseMove(event) {
-    if (!this.enabled || !this.cameraPointerMode) return;
-    const dx = event.clientX - this.lastPointer.x, dy = event.clientY - this.lastPointer.y;
-    this.lastPointer.set(event.clientX, event.clientY);
-    // Mouse movement and camera rotation should follow the same direction on both axes.
-    if (this.cameraPointerMode === 'look') this.orbitCamera(dx * 0.004, -dy * 0.004);
-    else {
-      const amount = this.camera.position.distanceTo(this.cameraTarget) * 0.0015;
-      const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 0);
-      const up = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 1);
-      const offset = right.multiplyScalar(-dx * amount).add(up.multiplyScalar(dy * amount));
-      this.camera.position.add(offset); this.cameraTarget.add(offset); this.updateCameraOrbitFromPosition();
+    if (!this.enabled) return;
+    this.pointerClient = { x: event.clientX, y: event.clientY };
+
+    if (this.pointerDown) this.handlePointerMove(event);
+
+    if (this.cameraPointerMode) {
+      const dx = event.clientX - this.lastPointer.x;
+      const dy = event.clientY - this.lastPointer.y;
+      this.lastPointer.set(event.clientX, event.clientY);
+      if (this.cameraPointerMode === 'look') this.orbitCamera(dx * 0.004, -dy * 0.004);
+      else {
+        const amount = this.camera.position.distanceTo(this.cameraTarget) * 0.0015;
+        const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 0);
+        const up = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 1);
+        const offset = right.multiplyScalar(-dx * amount).add(up.multiplyScalar(dy * amount));
+        this.camera.position.add(offset);
+        this.cameraTarget.add(offset);
+        this.updateCameraOrbitFromPosition();
+      }
+      this.setHovered(null);
+      return;
     }
+
+    if (event.target === this.canvas) {
+      const placement = this.pickPlacement(event);
+      this.setHovered(placement);
+    }
+  }
+
+  handleMouseUp(event) {
+    this.cameraPointerMode = null;
+    if (event.button !== 0) return;
+    this.finishPointerInteraction(event);
   }
 
   orbitCamera(theta, phi) {
@@ -275,8 +1575,9 @@ export class WorldEditor {
   }
 
   focusSelected() {
-    if (!this.selected) return;
-    const bounds = new THREE.Box3().setFromObject(this.selected.root);
+    if (!this.selection.length) return;
+    const bounds = new THREE.Box3();
+    for (const placement of this.selection) bounds.expandByObject(placement.root);
     if (bounds.isEmpty()) return;
     this.cameraTarget.copy(bounds.getCenter(new THREE.Vector3()));
     this.cameraSpherical.radius = Math.max(bounds.getSize(new THREE.Vector3()).length() * 2.2, 3);
@@ -286,9 +1587,13 @@ export class WorldEditor {
   updateCameraMovement(delta) {
     // Keep keyboard flight available while right-dragging to look around; middle-drag stays pan-only.
     if (!this.enabled || this.cameraPointerMode === 'pan' || !this.cameraKeys.size) return;
-    const forward = this.camera.getWorldDirection(new THREE.Vector3()); forward.y = 0;
-    if (forward.lengthSq()) forward.normalize();
-    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0,1,0)).normalize();
+    // W/S fly along the real view direction (pitch included), so looking up and holding W
+    // climbs the same way the Studio camera does. A/D strafe on the horizontal plane and
+    // Q/E stay dedicated straight down/up controls.
+    const forward = this.camera.getWorldDirection(new THREE.Vector3());
+    const horizontal = new THREE.Vector3(forward.x, 0, forward.z);
+    if (horizontal.lengthSq() > 0) horizontal.normalize();
+    const right = new THREE.Vector3().crossVectors(horizontal, new THREE.Vector3(0, 1, 0));
     const move = new THREE.Vector3();
     if (this.cameraKeys.has('KeyW')) move.add(forward);
     if (this.cameraKeys.has('KeyS')) move.sub(forward);
@@ -299,74 +1604,20 @@ export class WorldEditor {
     if (!move.lengthSq()) return;
     // Shift is a precision/slower movement modifier, not a speed boost.
     move.normalize().multiplyScalar(delta * this.cameraMoveSpeed * (this.shiftDown ? 0.35 : 1));
-    this.camera.position.add(move); this.cameraTarget.add(move); this.updateCameraOrbitFromPosition();
-  }
-
-  selectFromPointer(event) {
-    if (!this.enabled || event.button !== 0 || this.transformControls.dragging || this.transformControls.axis) return;
-    const rect = this.canvas.getBoundingClientRect();
-    this.pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    this.pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-    this.raycaster.setFromCamera(this.pointer, this.camera);
-    const roots = this.placements.map((item) => item.root).filter(Boolean);
-    const hits = this.raycaster.intersectObjects(roots, true);
-    if (!hits.length) {
-      this.select(null);
-      return;
-    }
-    let object = hits[0].object;
-    while (object && !object.userData.editorPlacement) object = object.parent;
-    this.select(object?.userData.editorPlacement ?? null);
-  }
-
-  select(placement) {
-    this.selected = placement;
-    this.helper.visible = Boolean(placement);
-    if (placement) {
-      this.helper.setFromObject(placement.root);
-      if (!this.selectToolMode) this.transformControls.attach(placement.root);
-    } else {
-      this.transformControls.detach();
-    }
-    const label = this.root.querySelector('.editor-selected');
-    if (label) label.textContent = placement ? placement.id : 'Nothing selected';
-  }
-
-  addPrimitive(type, position = null) {
-    const id = `${type}-${++this.primitiveCount}`;
-    const root = createPrimitiveObject(type);
-    const spawnPosition = position ?? (this.selected
-      ? [this.selected.position[0] + 1.5, this.selected.position[1], this.selected.position[2]]
-      : [this.camera.position.x, 0, this.camera.position.z - 4]);
-    root.position.set(...spawnPosition);
-    const placement = {
-      id,
-      assetId: null,
-      primitiveType: type,
-      position: [...spawnPosition],
-      rotation: [0, 0, 0],
-      scale: [1, 1, 1],
-      root,
-    };
-    root.userData.editorPlacement = placement;
-    this.scene.add(root);
-    this.placements.push(placement);
-    this.select(placement);
-    this.persist();
-  }
-
-  syncSelectedTransform() {
-    if (!this.selected) return;
-    this.selected.position = this.selected.root.position.toArray();
-    this.selected.rotation = this.selected.root.rotation.toArray().slice(0, 3);
-    this.selected.scale = this.selected.root.scale.toArray();
-    this.helper.setFromObject(this.selected.root);
-    this.persist();
+    this.camera.position.add(move);
+    this.cameraTarget.add(move);
+    this.updateCameraOrbitFromPosition();
   }
 
   setMode(mode) {
-    this.selectToolMode = false;
-    this.transformControls.setMode(mode);
+    this.selectToolMode = mode === 'select';
+    if (this.selectToolMode) {
+      this.transformControls.detach();
+    } else {
+      this.transformControls.setMode(mode);
+      this.transformControls.setSpace(mode === 'translate' ? 'world' : 'local');
+      this.attachGizmo();
+    }
     this.root.querySelectorAll('[data-mode]').forEach((button) => {
       button.classList.toggle('active', button.dataset.mode === mode);
     });
@@ -380,43 +1631,697 @@ export class WorldEditor {
     });
   }
 
-  cloneSelected() {
-    if (!this.selected) return;
-    const source = this.selected;
-    // Avoid cloning the circular editor reference stored on userData.
-    const sourcePlacement = source.root.userData.editorPlacement;
-    delete source.root.userData.editorPlacement;
-    const clone = source.root.clone(true);
-    source.root.userData.editorPlacement = sourcePlacement;
-    const copy = {
-      id: `${source.id}-copy-${Date.now().toString(36)}`,
-      assetId: source.assetId,
-      primitiveType: source.primitiveType ?? null,
-      position: [...source.position],
-      rotation: [...source.rotation],
-      scale: [...source.scale],
-      root: clone,
+  setRotateStep(degrees) {
+    this.rotateStep = degrees;
+    this.transformControls.setRotationSnap(degrees ? THREE.MathUtils.degToRad(degrees) : null);
+    this.root.querySelectorAll('[data-rotstep]').forEach((button) => {
+      button.classList.toggle('active', Number(button.dataset.rotstep) === degrees);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Transforms                                                         */
+  /* ------------------------------------------------------------------ */
+
+  beginDrag() {
+    if (!this.selection.length) return;
+    this.dragBefore = this.captureSelection();
+    // Single parts scale from the face opposite the handle you pull. Models and
+    // multi-selections keep scaling around their pivot; the centre handle does too.
+    this.scaleDrag = null;
+    const scaleAxis = this.transformControls.axis || '';
+    if (this.transformControls.mode === 'scale' && this.selection.length === 1 && !this.selected?.isModel && scaleAxis && scaleAxis !== 'XYZ') {
+      const root = this.selected.root;
+      root.updateMatrixWorld(true);
+      this.scaleDrag = {
+        axis: scaleAxis,
+        scale: root.scale.clone(),
+        position: root.position.clone(),
+        quaternion: root.quaternion.clone(),
+        box: this.localBounds(root),
+        // The handle side is fixed where the drag starts, so pulling inward
+        // shrinks toward the handle you grabbed instead of flipping the anchor.
+        signs: this.scaleHandleSigns(root, scaleAxis),
+      };
+    }
+    if (this.selection.length > 1) {
+      this.proxy.updateMatrixWorld(true);
+      this.dragProxyStart = new THREE.Matrix4().copy(this.proxy.matrixWorld).invert();
+      this.selection.forEach((placement) => placement.root.updateMatrixWorld(true));
+      this.dragItems = this.selection.map((placement) => ({
+        placement,
+        world: placement.root.matrixWorld.clone(),
+      }));
+    } else {
+      this.dragProxyStart = null;
+      this.dragItems = null;
+    }
+    this.player.setEnabled(false);
+  }
+
+  handleTransformChange() {
+    if (!this.selection.length) return;
+    if (this.selection.length > 1 && this.dragProxyStart && this.dragItems) {
+      this.proxy.updateMatrixWorld(true);
+      const delta = new THREE.Matrix4().multiplyMatrices(this.proxy.matrixWorld, this.dragProxyStart);
+      const world = new THREE.Matrix4();
+      const local = new THREE.Matrix4();
+      const euler = new THREE.Euler();
+      for (const item of this.dragItems) {
+        world.multiplyMatrices(delta, item.world);
+        const parent = item.placement.root.parent;
+        if (parent) {
+          parent.updateMatrixWorld(true);
+          local.copy(parent.matrixWorld).invert().multiply(world);
+        } else {
+          local.copy(world);
+        }
+        local.decompose(item.placement.root.position, item.placement.root.quaternion, item.placement.root.scale);
+        euler.setFromQuaternion(item.placement.root.quaternion);
+        item.placement.position = item.placement.root.position.toArray();
+        item.placement.rotation = [euler.x, euler.y, euler.z];
+        item.placement.scale = item.placement.root.scale.toArray();
+      }
+    } else if (this.selected) {
+      if (this.scaleDrag) this.applyAnchoredScale();
+      this.writePlacementTransform(this.selected);
+    }
+    this.updateHelpers();
+    this.syncProperties();
+  }
+
+  /** Bounds of a part in unscaled local space, so scaling can anchor real geometry. */
+  localBounds(root) {
+    root.updateMatrixWorld(true);
+    const inverse = new THREE.Matrix4().copy(root.matrixWorld).invert();
+    const matrix = new THREE.Matrix4();
+    const local = new THREE.Box3();
+    const box = new THREE.Box3();
+    root.traverse((child) => {
+      if (!child.isMesh || !child.geometry) return;
+      if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
+      local.copy(child.geometry.boundingBox);
+      matrix.multiplyMatrices(inverse, child.matrixWorld);
+      local.applyMatrix4(matrix);
+      box.union(local);
+    });
+    return box;
+  }
+
+  /**
+   * Keeps the face opposite the pulled handle in place: the part grows on the
+   * side you drag instead of expanding evenly around its centre.
+   */
+  applyAnchoredScale() {
+    const drag = this.scaleDrag;
+    const placement = this.selected;
+    if (!drag || !placement || !drag.axis) return;
+    const box = drag.box;
+    if (!box || box.isEmpty()) return;
+
+    const root = placement.root;
+    const offset = new THREE.Vector3();
+    for (const letter of ['x', 'y', 'z']) {
+      if (!drag.axis.includes(letter.toUpperCase())) continue;
+      const sign = drag.signs[letter] ?? 1;
+      const anchor = sign > 0 ? box.min[letter] : box.max[letter];
+      offset[letter] = (drag.scale[letter] - root.scale[letter]) * anchor;
+    }
+
+    offset.applyQuaternion(drag.quaternion);
+    root.position.copy(drag.position).add(offset);
+  }
+
+  /**
+   * Which side of the part each grabbed handle sits on (+1 = positive axis).
+   * Sampled from the pointer where the drag starts, once per drag.
+   */
+  scaleHandleSigns(root, axis) {
+    const signs = {};
+    if (!axis || !this.pointerClient) return signs;
+    const rect = this.canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return signs;
+
+    root.updateMatrixWorld(true);
+    const worldOrigin = new THREE.Vector3().setFromMatrixPosition(root.matrixWorld);
+    const start = worldOrigin.clone().project(this.camera);
+    const pointer = new THREE.Vector2(
+      ((this.pointerClient.x - rect.left) / rect.width) * 2 - 1,
+      -((this.pointerClient.y - rect.top) / rect.height) * 2 + 1,
+    );
+    const toPointer = new THREE.Vector2(pointer.x - start.x, pointer.y - start.y);
+
+    for (const [index, letter] of ['x', 'y', 'z'].entries()) {
+      if (!axis.includes(letter.toUpperCase())) continue;
+      const direction = new THREE.Vector3().setFromMatrixColumn(root.matrixWorld, index);
+      if (direction.lengthSq() < 1e-9) continue;
+      const end = worldOrigin.clone().add(direction.normalize()).project(this.camera);
+      const screen = new THREE.Vector2(end.x - start.x, end.y - start.y);
+      if (screen.lengthSq() < 1e-9) continue;
+      const side = toPointer.dot(screen);
+      if (Math.abs(side) < 1e-9) continue;
+      signs[letter] = side > 0 ? 1 : -1;
+    }
+    return signs;
+  }
+
+  writePlacementTransform(placement) {
+    placement.position = placement.root.position.toArray();
+    placement.rotation = placement.root.rotation.toArray().slice(0, 3);
+    placement.scale = placement.root.scale.toArray();
+  }
+
+  endDrag() {
+    if (!this.dragBefore) return;
+    const before = this.dragBefore;
+    this.dragBefore = null;
+    this.dragItems = null;
+    this.dragProxyStart = null;
+    this.scaleDrag = null;
+    this.commitStates(before);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Structure                                                          */
+  /* ------------------------------------------------------------------ */
+
+  insertPlacement(placement) {
+    placement.root.userData.editorPlacement = placement;
+    if (placement.parent) {
+      placement.parent.children.push(placement);
+      placement.parent.root.add(placement.root);
+    } else {
+      this.scene.add(placement.root);
+    }
+    if (!this.placements.includes(placement)) this.placements.push(placement);
+  }
+
+  removePlacement(placement) {
+    if (!placement) return;
+    if (placement.parent) {
+      const siblings = placement.parent.children;
+      const index = siblings.indexOf(placement);
+      if (index >= 0) siblings.splice(index, 1);
+    }
+    placement.root.removeFromParent();
+    const index = this.placements.indexOf(placement);
+    if (index >= 0) this.placements.splice(index, 1);
+    this.selection = this.selection.filter((item) => item !== placement);
+    if (this.selected === placement) this.selected = this.selection[this.selection.length - 1] ?? null;
+    if (this.hovered === placement) this.setHovered(null);
+  }
+
+  reparent(placement, parent) {
+    const target = parent ? parent.root : this.scene;
+    target.updateMatrixWorld(true);
+    // Object3D.attach keeps the world transform while moving the root.
+    target.attach(placement.root);
+
+    if (placement.parent) {
+      const siblings = placement.parent.children;
+      const index = siblings.indexOf(placement);
+      if (index >= 0) siblings.splice(index, 1);
+    }
+    placement.parent = parent ?? null;
+    placement.parentId = parent ? parent.id : null;
+    if (parent && !parent.children.includes(placement)) parent.children.push(placement);
+  }
+
+  makeModel(position, name = 'Model') {
+    const root = new THREE.Group();
+    const placement = {
+      id: this.uniqueId(`model-${++this.primitiveSerial}`),
+      name: this.uniqueName(name),
+      assetId: null,
+      primitiveType: null,
+      isModel: true,
+      position: [...position],
+      rotation: [0, 0, 0],
+      scale: [1, 1, 1],
+      color: null,
+      transparency: 0,
+      parent: null,
+      parentId: null,
+      children: [],
+      root,
     };
-    copy.position[0] += this.step;
-    clone.position.set(...copy.position);
-    clone.userData.editorPlacement = copy;
-    this.scene.add(clone);
-    this.placements.push(copy);
-    this.select(copy);
+    root.name = placement.name;
+    root.position.fromArray(placement.position);
+    this.insertPlacement(placement);
+    return placement;
+  }
+
+  captureHierarchy(list) {
+    return list.map((placement) => ({
+      placement,
+      parent: placement.parent,
+      position: [...placement.position],
+      rotation: [...placement.rotation],
+      scale: [...placement.scale],
+    }));
+  }
+
+  restoreHierarchy(list) {
+    for (const entry of list) {
+      this.reparent(entry.placement, entry.parent);
+      entry.placement.root.position.fromArray(entry.position);
+      entry.placement.root.rotation.fromArray(entry.rotation);
+      entry.placement.root.scale.fromArray(entry.scale);
+      this.writePlacementTransform(entry.placement);
+    }
+  }
+
+  groupSelection() {
+    const items = this.selection.filter((item) => item);
+    if (!items.length) return;
+    const parent = items.every((item) => item.parent === items[0].parent) ? items[0].parent : null;
+
+    const bounds = new THREE.Box3();
+    for (const item of items) bounds.expandByObject(item.root);
+    const center = bounds.isEmpty() ? new THREE.Vector3() : bounds.getCenter(new THREE.Vector3());
+
+    const before = this.captureHierarchy(items);
+    const model = this.makeModel(center.toArray());
+    if (parent) this.reparent(model, parent);
+    for (const item of items) this.reparent(item, model);
+    for (const item of items) this.writePlacementTransform(item);
+
+    this.setSelection([model]);
     this.persist();
+    this.pushHistory({
+      type: 'structure',
+      undo: () => {
+        this.restoreHierarchy(before);
+        this.removePlacement(model);
+        this.persist();
+        this.attachGizmo();
+        this.updateHelpers();
+        this.syncProperties();
+        this.refreshExplorer();
+      },
+      redo: () => {
+        this.insertPlacement(model);
+        if (parent) this.reparent(model, parent);
+        for (const item of items) this.reparent(item, model);
+        this.setSelection([model]);
+        this.persist();
+        this.refreshExplorer();
+      },
+    });
+  }
+
+  ungroupSelection() {
+    const models = this.selection.filter((item) => item.isModel);
+    if (!models.length) return;
+
+    const affected = models.flatMap((model) => [model, ...this.descendants(model)]);
+    const before = this.captureHierarchy(affected);
+    const parentOf = new Map(models.map((model) => [model, model.parent]));
+
+    const dissolve = () => {
+      for (const model of models) {
+        const parent = parentOf.get(model);
+        for (const child of [...model.children]) this.reparent(child, parent);
+        this.removePlacement(model);
+      }
+      this.setSelection(affected.filter((item) => !models.includes(item)));
+      this.persist();
+      this.refreshExplorer();
+    };
+
+    dissolve();
+    this.pushHistory({
+      type: 'structure',
+      undo: () => {
+        for (const model of models) this.insertPlacement(model);
+        // restoreHierarchy reparents each entry (parents were captured before their children)
+        // and puts the original local transforms back.
+        this.restoreHierarchy(before);
+        this.setSelection(models);
+        this.persist();
+        this.refreshExplorer();
+      },
+      redo: dissolve,
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Objects                                                            */
+  /* ------------------------------------------------------------------ */
+
+  addPrimitive(type, position = null) {
+    const root = createPrimitiveObject(type);
+    const reference = this.selected;
+    const spawnPosition = position ?? (reference
+      ? [reference.position[0] + 1.5, reference.position[1], reference.position[2]]
+      : [this.camera.position.x, type === 'plane' ? 0.04 : 0.5, this.camera.position.z - 4]);
+
+    root.position.set(...spawnPosition);
+    const placement = {
+      id: this.uniqueId(`${type}-${++this.primitiveSerial}`),
+      name: this.uniqueName(PRIMITIVE_LABELS[type] ?? type),
+      assetId: null,
+      primitiveType: type,
+      isModel: false,
+      position: [...spawnPosition],
+      rotation: [0, 0, 0],
+      scale: [1, 1, 1],
+      color: null,
+      transparency: 0,
+      parent: null,
+      parentId: null,
+      children: [],
+      root,
+    };
+    applyAppearance(root, placement);
+    this.insertPlacement(placement);
+    this.select(placement);
+    this.persist();
+    this.refreshExplorer();
+    this.pushHistory({
+      type: 'structure',
+      undo: () => {
+        this.removePlacement(placement);
+        this.persist();
+        this.refreshExplorer();
+        this.syncProperties();
+      },
+      redo: () => {
+        this.insertPlacement(placement);
+        this.select(placement);
+        this.persist();
+        this.refreshExplorer();
+      },
+    });
+  }
+
+  /** Deep clone that tolerates the circular editor reference and other instance materials. */
+  cloneRootObject(root) {
+    const savedMaterials = [];
+    root.traverse((object) => {
+      if (object.userData.editorPlacement) savedMaterials.push([object, 'placement', object.userData.editorPlacement]);
+      if (object.isMesh && object.userData.editorMaterial) savedMaterials.push([object, 'material', object.userData.editorMaterial]);
+    });
+    for (const [object, key] of savedMaterials) delete object.userData[key === 'material' ? 'editorMaterial' : 'editorPlacement'];
+
+    const clone = root.clone(true);
+
+    for (const [object, key, value] of savedMaterials) object.userData[key === 'material' ? 'editorMaterial' : 'editorPlacement'] = value;
+    return clone;
+  }
+
+  /** Serialises a placement (and its children) into a clipboard-friendly tree. */
+  captureTree(placement) {
+    const data = {
+      name: this.displayName(placement),
+      assetId: placement.assetId,
+      assetKind: placement.assetKind ?? null,
+      primitiveType: placement.primitiveType,
+      isModel: Boolean(placement.isModel),
+      ...this.snapshot(placement),
+    };
+    if (placement.isModel) {
+      return { data, root: new THREE.Group(), children: placement.children.map((child) => this.captureTree(child)) };
+    }
+    return { data, root: this.cloneRootObject(placement.root), children: [] };
+  }
+
+  instantiateTree(tree, parent, offsetX) {
+    const data = tree.data;
+    const position = [...data.position];
+    position[0] += offsetX;
+    const root = this.cloneRootObject(tree.root);
+    const placement = {
+      id: this.uniqueId(`${data.primitiveType ?? (data.isModel ? 'model' : data.assetId) ?? 'part'}-${++this.primitiveSerial}`),
+      name: this.uniqueName(data.name),
+      assetId: data.assetId ?? null,
+      assetKind: data.assetKind ?? null,
+      primitiveType: data.primitiveType ?? null,
+      isModel: Boolean(data.isModel),
+      position,
+      rotation: [...data.rotation],
+      scale: [...data.scale],
+      color: data.color,
+      transparency: data.transparency ?? 0,
+      parent: parent ?? null,
+      parentId: parent ? parent.id : null,
+      children: [],
+      root,
+    };
+    root.position.fromArray(placement.position);
+    root.rotation.fromArray(placement.rotation);
+    root.scale.fromArray(placement.scale);
+    if (placement.isModel) root.name = placement.name;
+    else applyAppearance(root, placement);
+    this.insertPlacement(placement);
+    for (const childTree of tree.children) this.instantiateTree(childTree, placement, 0);
+    return placement;
+  }
+
+  cloneSelected() {
+    if (!this.selection.length) return;
+    const trees = this.selection.map((placement) => this.captureTree(placement));
+    const created = trees.map((tree) => this.instantiateTree(tree, null, this.step));
+    this.setSelection(created);
+    this.persist();
+    this.refreshExplorer();
+    this.pushHistory({
+      type: 'structure',
+      undo: () => {
+        for (const placement of created) this.removePlacement(placement);
+        this.persist();
+        this.attachGizmo();
+        this.updateHelpers();
+        this.refreshExplorer();
+        this.syncProperties();
+      },
+      redo: () => {
+        for (const placement of created) this.insertPlacement(placement);
+        this.setSelection(created);
+        this.persist();
+        this.refreshExplorer();
+      },
+    });
+  }
+
+  copySelected() {
+    if (!this.selection.length) return;
+    this.clipboard = this.selection.map((placement) => this.captureTree(placement));
+  }
+
+  pasteClipboard() {
+    if (!this.clipboard?.length) return;
+    const created = this.clipboard.map((tree) => this.instantiateTree(tree, null, this.step));
+    this.setSelection(created);
+    this.persist();
+    this.refreshExplorer();
+    this.pushHistory({
+      type: 'structure',
+      undo: () => {
+        for (const placement of created) this.removePlacement(placement);
+        this.persist();
+        this.attachGizmo();
+        this.updateHelpers();
+        this.refreshExplorer();
+        this.syncProperties();
+      },
+      redo: () => {
+        for (const placement of created) this.insertPlacement(placement);
+        this.setSelection(created);
+        this.persist();
+        this.refreshExplorer();
+      },
+    });
   }
 
   deleteSelected() {
-    if (!this.selected) return;
-    this.scene.remove(this.selected.root);
-    this.placements.splice(this.placements.indexOf(this.selected), 1);
-    this.select(null);
-    this.persist();
+    if (!this.selection.length) return;
+    const removed = this.selection.flatMap((placement) => [placement, ...this.descendants(placement)]);
+    const before = this.captureHierarchy(removed);
+    const selectionBefore = [...this.selection];
+
+    const erase = () => {
+      for (const placement of [...removed].reverse()) this.removePlacement(placement);
+      this.select(null);
+      this.persist();
+      this.refreshExplorer();
+    };
+
+    erase();
+    this.pushHistory({
+      type: 'structure',
+      undo: () => {
+        // Parents were captured before their children, so re-inserting in order rebuilds the tree.
+        for (const entry of before) this.insertPlacement(entry.placement);
+        for (const entry of before) {
+          entry.placement.root.position.fromArray(entry.position);
+          entry.placement.root.rotation.fromArray(entry.rotation);
+          entry.placement.root.scale.fromArray(entry.scale);
+          this.writePlacementTransform(entry.placement);
+        }
+        this.setSelection(selectionBefore.filter((item) => this.placements.includes(item)));
+        this.persist();
+        this.refreshExplorer();
+      },
+      redo: erase,
+    });
   }
 
+  syncSelectedTransform() {
+    if (this.selected) this.writePlacementTransform(this.selected);
+    this.updateHelpers();
+    this.syncProperties();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Assets                                                             */
+  /* ------------------------------------------------------------------ */
+
+  assetRecord(id) {
+    return this.assetLibrary ? this.assetLibrary.get(id) : null;
+  }
+
+  defaultAssetSpawn() {
+    const direction = this.camera.getWorldDirection(new THREE.Vector3());
+    const point = this.camera.position.clone().add(direction.multiplyScalar(7));
+    const snap = (value) => (this.step ? Math.round(value / this.step) * this.step : value);
+    return [snap(point.x), 0, snap(point.z)];
+  }
+
+  /** Instantiates an inventory asset as a placement, with undo support. */
+  async placeAsset(record, point = null) {
+    if (!record || !this.enabled || !this.assetFactory) return null;
+    let root;
+    try {
+      root = await this.assetFactory.instantiate(record);
+    } catch (error) {
+      console.error(`[Editor] Could not build asset "${record.name}"`, error);
+      return null;
+    }
+
+    const snap = (value) => (this.step ? Math.round(value / this.step) * this.step : value);
+    const spawn = point
+      ? [snap(point[0]), Math.max(0, point[1]), snap(point[2])]
+      : this.defaultAssetSpawn();
+
+    const placement = {
+      id: this.uniqueId(`${record.kind === 'decal' ? 'decal' : 'asset'}-${++this.primitiveSerial}`),
+      name: this.uniqueName(record.name || 'Asset'),
+      assetId: record.id,
+      assetKind: record.kind,
+      primitiveType: null,
+      isModel: false,
+      position: [...spawn],
+      rotation: [0, 0, 0],
+      scale: [1, 1, 1],
+      color: null,
+      transparency: 0,
+      parent: null,
+      parentId: null,
+      children: [],
+      root,
+    };
+    root.name = placement.name;
+    root.position.fromArray(placement.position);
+    applyAppearance(root, placement);
+
+    this.insertPlacement(placement);
+    this.select(placement);
+    this.persist();
+    this.refreshExplorer();
+    this.pushHistory({
+      type: 'structure',
+      undo: () => {
+        this.removePlacement(placement);
+        this.persist();
+        this.refreshExplorer();
+        this.syncProperties();
+      },
+      redo: () => {
+        this.insertPlacement(placement);
+        this.select(placement);
+        this.persist();
+        this.refreshExplorer();
+      },
+    });
+    return placement;
+  }
+
+  /** World-space point under the pointer, used when dropping an inventory card. */
+  dropPoint(event) {
+    const rect = this.canvas.getBoundingClientRect();
+    this.pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    this.pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    const hits = this.raycaster.intersectObjects(this.topLevel().map((item) => item.root).filter(Boolean), true);
+    if (hits.length) return hits[0].point.toArray();
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const point = new THREE.Vector3();
+    if (this.raycaster.ray.intersectPlane(plane, point)) return [point.x, 0, point.z];
+    return null;
+  }
+
+  /** Rebuilds live placements after an inventory asset was overwritten. */
+  async reloadAssetPlacements(assetId) {
+    const record = this.assetRecord(assetId);
+    const affected = this.placements.filter((item) => item.assetId === assetId);
+    if (!record || !affected.length || !this.assetFactory) return;
+
+    for (const placement of affected) {
+      try {
+        const root = await this.assetFactory.instantiate(record);
+        const previous = placement.root;
+        root.position.fromArray(placement.position);
+        root.rotation.fromArray(placement.rotation);
+        root.scale.fromArray(placement.scale);
+        root.userData.editorPlacement = placement;
+        if (previous.parent) {
+          previous.parent.add(root);
+          previous.removeFromParent();
+        } else {
+          this.scene.add(root);
+        }
+        placement.root = root;
+        placement.assetKind = record.kind;
+        applyAppearance(root, placement);
+      } catch (error) {
+        console.error(`[Editor] Could not refresh "${placement.name}"`, error);
+      }
+    }
+    this.attachGizmo();
+    this.updateHelpers();
+  }
+
+  /** The inventory asset was deleted: remove the parts that referenced it. */
+  removeAssetPlacements(assetId) {
+    const affected = this.placements.filter((item) => item.assetId === assetId);
+    if (!affected.length) return;
+    const removed = affected.flatMap((item) => [item, ...this.descendants(item)]);
+    for (const placement of [...removed].reverse()) this.removePlacement(placement);
+    this.select(null);
+    this.persist();
+    this.refreshExplorer();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Persistence                                                        */
+  /* ------------------------------------------------------------------ */
+
   getLayout() {
-    return this.placements.map(({ id, assetId, primitiveType, position, rotation, scale }) => ({
-      id, assetId, primitiveType, position: [...position], rotation: [...rotation], scale: [...scale],
+    return this.placements.map((placement) => ({
+      id: placement.id,
+      name: placement.name ?? null,
+      parentId: placement.parent ? placement.parent.id : null,
+      assetId: placement.assetId ?? null,
+      assetKind: placement.assetKind ?? null,
+      primitiveType: placement.primitiveType ?? null,
+      type: placement.isModel ? 'model' : placement.assetKind ? 'asset' : 'part',
+      position: [...placement.position],
+      rotation: [...placement.rotation],
+      scale: [...placement.scale],
+      color: placement.color ?? null,
+      transparency: placement.transparency ?? 0,
+      centered: true,
     }));
   }
 
@@ -439,24 +2344,50 @@ export class WorldEditor {
     link.click();
     URL.revokeObjectURL(url);
     const button = this.root.querySelector('.editor-save');
-    button.textContent = 'SAVED ✓';
-    setTimeout(() => { if (button) button.textContent = 'SAVE LAYOUT'; }, 1400);
+    if (button) {
+      button.classList.add('saved');
+      const label = button.querySelector('span');
+      const original = label ? label.textContent : null;
+      if (label) label.textContent = 'SAVED';
+      setTimeout(() => {
+        if (!label) return;
+        label.textContent = original;
+        button.classList.remove('saved');
+      }, 1400);
+    }
   }
 
   update(delta = 1 / 60) {
     this.updateCameraMovement(delta);
-    if (this.enabled && this.selected) this.helper.setFromObject(this.selected.root);
+    if (!this.enabled) return;
+    this.helpers.forEach((helper, index) => {
+      const placement = this.selection[index];
+      if (placement) helper.setFromObject(placement.root);
+    });
   }
 
   dispose() {
     this.canvas.removeEventListener('pointerdown', this.onCanvasPointerDown);
-    window.removeEventListener('keydown', this.onKeyDown); window.removeEventListener('keyup', this.onKeyUp);
-    window.removeEventListener('keydown', this.onShift); window.removeEventListener('keyup', this.onShift);
-    this.canvas.removeEventListener('mousedown', this.onMouseDown); window.removeEventListener('mousemove', this.onMouseMove);
-    window.removeEventListener('mouseup', this.onMouseUp); this.canvas.removeEventListener('wheel', this.onWheel);
+    this.canvas.removeEventListener('pointerleave', this.onCanvasLeave);
+    window.removeEventListener('keydown', this.onKeyDown);
+    window.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('keydown', this.onShift);
+    window.removeEventListener('keyup', this.onShift);
+    window.removeEventListener('pointerdown', this.onGlobalPointerDown, true);
+    this.canvas.removeEventListener('mousedown', this.onMouseDown);
+    window.removeEventListener('mousemove', this.onMouseMove);
+    window.removeEventListener('mouseup', this.onMouseUp);
+    this.canvas.removeEventListener('wheel', this.onWheel);
     this.canvas.removeEventListener('contextmenu', this.onContextMenu);
+    this.canvas.removeEventListener('dragover', this.onCanvasDragOver);
+    this.canvas.removeEventListener('dragleave', this.onCanvasDragLeave);
+    this.canvas.removeEventListener('drop', this.onCanvasDrop);
+    window.removeEventListener('dragover', this.onWindowDragOver);
+    window.removeEventListener('drop', this.onWindowDrop);
     this.root.remove();
-    this.scene.remove(this.helper);
+    this.scene.remove(this.hoverHelper);
+    for (const helper of this.helpers) this.scene.remove(helper);
+    this.scene.remove(this.proxy);
     this.scene.remove(this.transformControls.getHelper());
     this.transformControls.dispose();
   }

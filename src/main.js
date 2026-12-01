@@ -1,4 +1,5 @@
 import './style.css';
+import './asset-panel.css';
 import { Game } from './game/Game.js';
 
 const gameRoot = document.querySelector('#game');

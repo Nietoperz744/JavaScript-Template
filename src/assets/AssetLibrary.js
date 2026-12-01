@@ -1,0 +1,158 @@
+/**
+ * Persistent asset inventory.
+ *
+ * Records are stored in IndexedDB so imported meshes, textures and decals
+ * survive a page reload. Each record keeps the raw files as Blobs, which means
+ * a single inventory entry can rebuild itself later without the original files.
+ */
+
+const DB_NAME = 'browser-game-asset-library';
+const DB_VERSION = 1;
+const STORE = 'assets';
+
+export function createAssetId() {
+  return `asset-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function digest(buffer) {
+  try {
+    const hash = await crypto.subtle.digest('SHA-256', buffer);
+    return [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  } catch (error) {
+    // crypto.subtle is unavailable outside a secure context; size still gives
+    // us a stable (if weaker) identity for the session.
+    return `size-${buffer.byteLength}`;
+  }
+}
+
+/** Content-only hash: importing the same export twice from different folders collides. */
+export async function hashAssetFiles(files) {
+  const digests = [];
+  for (const file of files) {
+    const buffer = await file.blob.arrayBuffer();
+    digests.push(await digest(buffer));
+  }
+  digests.sort();
+  return digests.join(':');
+}
+
+export class AssetLibrary {
+  constructor() {
+    this.items = [];
+    this.listeners = new Set();
+    this.db = null;
+  }
+
+  async init() {
+    try {
+      this.db = await openDatabase();
+      this.items = await new Promise((resolve, reject) => {
+        const tx = this.db.transaction(STORE, 'readonly');
+        const request = tx.objectStore(STORE).getAll();
+        request.onsuccess = () => resolve(request.result ?? []);
+        request.onerror = () => reject(request.error);
+      });
+    } catch (error) {
+      console.warn('[Assets] IndexedDB is unavailable. The inventory will only last this session.', error);
+      this.db = null;
+      this.items = [];
+    }
+    this.items.sort((a, b) => a.createdAt - b.createdAt);
+    return this;
+  }
+
+  onChange(listener) {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  notify(detail = {}) {
+    for (const listener of this.listeners) {
+      try {
+        listener(detail);
+      } catch (error) {
+        console.warn('[Assets] Inventory listener failed', error);
+      }
+    }
+  }
+
+  all() {
+    return [...this.items];
+  }
+
+  get(id) {
+    return this.items.find((item) => item.id === id) ?? null;
+  }
+
+  byHash(hash) {
+    if (!hash) return null;
+    return this.items.find((item) => item.hash === hash) ?? null;
+  }
+
+  byName(name) {
+    const needle = String(name ?? '').toLowerCase();
+    if (!needle) return null;
+    return this.items.find((item) => item.name.toLowerCase() === needle) ?? null;
+  }
+
+  uniqueName(base) {
+    const cleaned = String(base ?? '').trim() || 'Asset';
+    const used = new Set(this.items.map((item) => item.name.toLowerCase()));
+    if (!used.has(cleaned.toLowerCase())) return cleaned;
+    let index = 2;
+    while (used.has(`${cleaned} ${index}`.toLowerCase())) index += 1;
+    return `${cleaned} ${index}`;
+  }
+
+  async save(record) {
+    const entry = { ...record, updatedAt: record.updatedAt ?? Date.now() };
+    if (this.db) {
+      try {
+        await new Promise((resolve, reject) => {
+          const tx = this.db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put(entry);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (error) {
+        console.error(`[Assets] Could not persist "${entry.name}"`, error);
+        throw error;
+      }
+    }
+    const index = this.items.findIndex((item) => item.id === entry.id);
+    if (index >= 0) this.items[index] = entry;
+    else this.items.push(entry);
+    this.notify({ type: 'save', record: entry });
+    return entry;
+  }
+
+  async remove(id) {
+    if (this.db) {
+      try {
+        await new Promise((resolve, reject) => {
+          const tx = this.db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (error) {
+        console.error('[Assets] Could not delete asset', error);
+        throw error;
+      }
+    }
+    this.items = this.items.filter((item) => item.id !== id);
+    this.notify({ type: 'remove', id });
+  }
+}

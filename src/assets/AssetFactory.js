@@ -1,0 +1,174 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
+
+export const MODEL_FORMATS = ['glb', 'gltf', 'obj'];
+export const IMAGE_FORMATS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'];
+
+export function formatOf(name = '') {
+  const index = name.lastIndexOf('.');
+  return index === -1 ? '' : name.slice(index + 1).toLowerCase();
+}
+
+export const isModelFormat = (name) => MODEL_FORMATS.includes(formatOf(name));
+export const isImageFormat = (name) => IMAGE_FORMATS.includes(formatOf(name));
+
+/**
+ * Recentre an imported model on its bottom-center so the editor can place it
+ * like a Part. Roblox exports keep their own scale.
+ */
+export function normalizeModel(model) {
+  model.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(model);
+  if (!bounds.isEmpty()) {
+    const center = bounds.getCenter(new THREE.Vector3());
+    model.position.set(-center.x, -bounds.min.y, -center.z);
+  }
+  model.traverse((object) => {
+    if (!object.isMesh) return;
+    object.castShadow = true;
+    object.receiveShadow = true;
+  });
+  return model;
+}
+
+function objectUrlsFor(files) {
+  const urls = new Map();
+  const created = [];
+  for (const file of files) {
+    const url = URL.createObjectURL(file.blob);
+    created.push(url);
+    const full = String(file.path || file.name).toLowerCase().replace(/\\/g, '/');
+    urls.set(full, url);
+    urls.set(full.split('/').pop(), url);
+  }
+  return { urls, created };
+}
+
+function createManager(urls) {
+  const manager = new THREE.LoadingManager();
+  manager.setURLModifier((url) => {
+    if (!url || url.startsWith('blob:') || url.startsWith('data:')) return url;
+    const clean = decodeURIComponent(url.split('?')[0]).replace(/\\/g, '/').toLowerCase();
+    return urls.get(clean) || urls.get(clean.split('/').pop()) || url;
+  });
+  return manager;
+}
+
+export class AssetFactory {
+  constructor() {
+    /** Parsed templates keyed by `assetId:updatedAt`, cloned per placement. */
+    this.templates = new Map();
+  }
+
+  invalidate(assetId) {
+    for (const key of [...this.templates.keys()]) {
+      if (key.startsWith(`${assetId}:`)) this.templates.delete(key);
+    }
+  }
+
+  async getTemplate(record) {
+    const key = `${record.id}:${record.updatedAt ?? 0}`;
+    const cached = this.templates.get(key);
+    if (cached) return cached;
+    const template = record.kind === 'decal'
+      ? await this.buildDecal(record)
+      : await this.buildModel(record);
+    this.templates.set(key, template);
+    return template;
+  }
+
+  /** A fresh placement root: position is bottom-center, children are the asset. */
+  async instantiate(record) {
+    const template = await this.getTemplate(record);
+    const root = new THREE.Group();
+    root.name = record.name || record.id;
+    root.add(template.root.clone(true));
+    return root;
+  }
+
+  async buildModel(record) {
+    const { urls, created } = objectUrlsFor(record.files);
+    const manager = createManager(urls);
+    const entry = record.files.find((file) => file.path === record.entry || file.name === record.entry)
+      ?? record.files[0];
+    const format = formatOf(entry.name);
+
+    if (format !== 'glb' && format !== 'gltf' && format !== 'obj') {
+      throw new Error(`Unsupported model format ".${format}"`);
+    }
+
+    let model;
+    if (format === 'glb' || format === 'gltf') {
+      const loader = new GLTFLoader(manager);
+      const data = format === 'glb' ? await entry.blob.arrayBuffer() : await entry.blob.text();
+      const gltf = await loader.parseAsync(data, '');
+      model = gltf.scene;
+    } else {
+      const loader = new OBJLoader(manager);
+      const mtl = record.files.find((file) => formatOf(file.name) === 'mtl');
+      if (mtl) {
+        try {
+          const mtlLoader = new MTLLoader(manager);
+          mtlLoader.setMaterialOptions({ side: THREE.DoubleSide });
+          const materials = mtlLoader.parse(await mtl.blob.text(), '');
+          materials.preload();
+          loader.setMaterials(materials);
+        } catch (error) {
+          console.warn(`[Assets] Could not read MTL for "${record.name}"`, error);
+        }
+      }
+      model = loader.parse(await entry.blob.text());
+    }
+
+    if (!model) throw new Error('The file did not contain any geometry.');
+    normalizeModel(model);
+
+    const root = new THREE.Group();
+    root.name = record.name || record.id;
+    root.add(model);
+
+    // Textures are decoded by the time the loaders resolve; release the URLs later
+    // so any late async texture still has a chance to finish.
+    setTimeout(() => created.forEach((url) => URL.revokeObjectURL(url)), 8000);
+    return { root };
+  }
+
+  async buildDecal(record) {
+    const file = record.files[0];
+    if (!file) throw new Error('The decal has no image file.');
+    const url = URL.createObjectURL(file.blob);
+    const texture = await new THREE.TextureLoader().loadAsync(url);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+
+    const image = texture.image;
+    const aspect = image?.width && image?.height ? image.width / image.height : 1;
+    const width = aspect >= 1 ? 2 : 2 * aspect;
+    const height = aspect >= 1 ? 2 / aspect : 2;
+
+    const geometry = new THREE.PlaneGeometry(width, height);
+    // Anchor the decal on its bottom edge, matching Part placement.
+    geometry.translate(0, height / 2, 0);
+    const material = new THREE.MeshStandardMaterial({
+      map: texture,
+      color: 0xffffff,
+      transparent: true,
+      side: THREE.DoubleSide,
+      roughness: 0.9,
+      metalness: 0,
+      alphaTest: 0.01,
+    });
+    material.userData.decal = true;
+
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.receiveShadow = true;
+    const root = new THREE.Group();
+    root.name = record.name || record.id;
+    root.add(mesh);
+
+    setTimeout(() => URL.revokeObjectURL(url), 8000);
+    return { root };
+  }
+}

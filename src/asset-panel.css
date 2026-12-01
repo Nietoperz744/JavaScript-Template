@@ -1,0 +1,155 @@
+/* ---------- Asset inventory ---------- */
+#world-editor .asset-dock {
+  display: none; position: absolute; top: 98px; left: 0; bottom: 0; width: 264px;
+  flex-direction: column; background: #212326; border-right: 1px solid #0e1013;
+  pointer-events: auto; z-index: 22;
+}
+#world-editor.editing .asset-dock { display: flex; }
+#world-editor.editing .asset-dock.collapsed { display: none; }
+
+#world-editor .asset-file-input,
+#world-editor .asset-folder-input,
+#world-editor .asset-replace-input { display: none; }
+
+#world-editor .asset-toolbar { display: flex; gap: 4px; padding: 6px; border-bottom: 1px solid #2c2f33; }
+#world-editor .asset-btn {
+  flex: 1; height: 24px; padding: 0 8px;
+  border: 1px solid #4a4e52; background: #2f3236;
+  color: #d0cdc6; font-size: 9px; letter-spacing: .03em;
+}
+#world-editor .asset-btn:hover { background: #3a3e42; color: #fff; }
+#world-editor .asset-btn.primary { flex: 1.4; background: #3a6188; border-color: #4d7fae; color: #fff; }
+#world-editor .asset-btn.primary:hover { background: #43709c; }
+
+#world-editor .asset-filters { display: flex; gap: 3px; padding: 0 6px 6px; }
+#world-editor .asset-filter {
+  height: 19px; padding: 0 7px;
+  border: 1px solid #45494d; background: #26292c;
+  color: #8d8a83; font-size: 8px; letter-spacing: .04em;
+}
+#world-editor .asset-filter:hover { color: #e6e3dc; border-color: #5a5e62; }
+#world-editor .asset-filter.active { background: #3a6188; border-color: #4d7fae; color: #fff; }
+
+#world-editor .asset-grid {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 6px;
+}
+#world-editor .asset-card {
+  position: relative; display: flex; flex-direction: column; gap: 4px;
+  padding: 5px; border: 1px solid #33373b;
+  background: #26292c; color: #cbc8c1; text-align: left; cursor: grab;
+  overflow: hidden;
+}
+#world-editor .asset-card:hover { border-color: #6f7478; background: #2c3033; }
+#world-editor .asset-card:active { cursor: grabbing; }
+#world-editor .asset-thumb {
+  display: flex; align-items: center; justify-content: center;
+  aspect-ratio: 1; background: #17191b; overflow: hidden; color: #5f6a75;
+  border: 1px solid #1b1d20;
+}
+#world-editor .asset-thumb img { width: 100%; height: 100%; object-fit: contain; }
+#world-editor .asset-thumb svg { width: 26px; height: 26px; }
+#world-editor .asset-name {
+  font-size: 10px; line-height: 1.2;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#world-editor .asset-badge {
+  position: absolute; top: 7px; right: 7px; padding: 1px 4px;
+  background: #101214e6; color: #a9b8c4; font-size: 7px; letter-spacing: .04em;
+}
+
+#world-editor .asset-empty {
+  padding: 4px 12px 10px; color: #85837d; font-size: 10px; line-height: 1.6; text-align: center;
+}
+#world-editor .asset-empty[hidden] { display: none; }
+#world-editor .asset-dropzone {
+  flex: none; margin: 0 6px 6px; padding: 12px 6px;
+  border: 1px dashed #4a4e52;
+  color: #85837d; font-size: 8px; letter-spacing: .05em; text-align: center;
+}
+#world-editor .asset-dropzone.active { border-color: #7fa9cf; background: #2f4a63; color: #dce8f3; }
+
+#world-editor .asset-menu button.menu-danger:hover { background: #603136; color: #ffe1e1; }
+
+/* ---------- Import dialog ---------- */
+#world-editor .asset-dialog {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: #07090bcc; pointer-events: auto;
+}
+#world-editor .asset-dialog[hidden] { display: none; }
+#world-editor .asset-dialog-card {
+  display: flex; flex-direction: column; width: min(580px, 100%); max-height: 84vh;
+  background: #24262a; border: 1px solid #4a4e52;
+  box-shadow: 5px 5px 0 #00000073; overflow: hidden;
+}
+#world-editor .asset-dialog-close {
+  width: 20px; height: 20px; color: #a09d95; font-size: 11px;
+}
+#world-editor .asset-dialog-close:hover { background: #3a3e42; color: #fff; }
+#world-editor .asset-dialog-drop {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  margin: 10px; padding: 22px 16px; border: 1px dashed #4a4e52;
+  color: #a09d95; font-size: 10px; text-align: center;
+}
+#world-editor .asset-dialog-drop.active { border-color: #7fa9cf; background: #2f4a63; color: #dce8f3; }
+#world-editor .asset-dialog-actions { display: flex; gap: 6px; }
+#world-editor .asset-dialog-actions .asset-btn { flex: none; height: 26px; padding: 0 14px; }
+
+#world-editor .asset-queue { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 10px; }
+#world-editor .asset-row {
+  display: flex; align-items: center; gap: 9px;
+  padding: 6px 0; border-top: 1px solid #303337;
+}
+#world-editor .asset-row-thumb {
+  flex: none; width: 42px; height: 42px; background: #17191b; border: 1px solid #1b1d20;
+  display: flex; align-items: center; justify-content: center; overflow: hidden; color: #5f6a75;
+}
+#world-editor .asset-row-thumb img { width: 100%; height: 100%; object-fit: contain; }
+#world-editor .asset-row-thumb svg { width: 20px; height: 20px; }
+#world-editor .asset-row-thumb.loading { animation: asset-pulse 1s ease-in-out infinite; }
+@keyframes asset-pulse { 0%, 100% { opacity: .35; } 50% { opacity: .8; } }
+#world-editor .asset-row-body { display: grid; gap: 2px; flex: 1; min-width: 0; }
+#world-editor .asset-row-name {
+  width: 100%; height: 22px; padding: 0 6px;
+  border: 1px solid #45494d; background: #191b1e;
+  color: #dcd9d2; font: inherit; font-size: 11px;
+}
+#world-editor .asset-row-name:focus { outline: none; border-color: #6f7478; }
+#world-editor .asset-row-meta { color: #8d8a83; font-size: 9px; }
+#world-editor .asset-row-note { color: #c9a469; font-size: 9px; }
+#world-editor .asset-row-choice {
+  flex: none; height: 24px; padding: 0 4px;
+  border: 1px solid #4a4e52; background: #2f3236;
+  color: #d6d3cc; font: inherit; font-size: 9px;
+}
+#world-editor .asset-row-tag {
+  flex: none; padding: 2px 5px; background: #3a3e42;
+  color: #a09d95; font-size: 8px; letter-spacing: .04em;
+}
+#world-editor .asset-row.error { display: block; }
+#world-editor .asset-row-error { color: #d99a9a; font-size: 10px; line-height: 1.5; }
+
+#world-editor .asset-dialog-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 10px; border-top: 1px solid #303337; background: #1f2124;
+}
+#world-editor .asset-dialog-status { color: #8d8a83; font-size: 10px; }
+#world-editor .asset-dialog-commit {
+  height: 28px; padding: 0 18px;
+  border: 1px solid #4d7fae; background: #3a6188; color: #fff;
+  font-size: 10px; letter-spacing: .04em;
+}
+#world-editor .asset-dialog-commit:hover:not(:disabled) { background: #43709c; }
+
+#world-editor .ribbon-hint {
+  margin: 0; max-width: 214px; color: #8d8a83; font-size: 9px; line-height: 1.6;
+}
+
+@media (max-width: 1100px) {
+  #world-editor .asset-dock { width: 228px; }
+}
+
+@media (max-width: 860px) {
+  #world-editor .asset-dock { top: 92px; width: 200px; }
+  #world-editor .ribbon-hint { display: none; }
+}
