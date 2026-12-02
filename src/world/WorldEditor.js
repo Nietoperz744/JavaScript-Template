@@ -612,13 +612,28 @@ export class WorldEditor {
     this.root.id = 'world-editor';
     this.root.innerHTML = `
       <section class="world-menu">
-        <div class="world-menu-card">
-          <span class="editor-eyebrow">WORLD BUILDER</span>
-          <h1>Untitled place</h1>
-          <p>Open the current map in the editor, play it, or start a fresh one.</p>
-          <button data-action="edit" class="menu-edit">EDIT MAP</button>
-          <button data-action="play" class="menu-play">PLAY</button>
-          <button data-action="new-map" class="menu-create">CREATE NEW MAP</button>
+        <div class="world-menu-backdrop" aria-hidden="true"></div>
+        <div class="world-menu-content">
+          <div class="world-menu-brand"><span class="brand-mark">W</span><span>WORLD<br>BUILDER</span></div>
+          <div class="world-menu-copy">
+            <span class="editor-eyebrow">YOUR CREATIVE SPACE</span>
+            <h1>Build something<br><em>extraordinary.</em></h1>
+            <p>A browser-based world editor. Create a place, shape it, then jump straight in.</p>
+          </div>
+          <nav class="world-menu-actions" aria-label="Main menu">
+            <button data-action="play" class="menu-play"><span class="menu-number">01</span><span><strong>PLAY</strong><small>Explore the current world</small></span><b>↗</b></button>
+            <button data-action="edit" class="menu-edit"><span class="menu-number">02</span><span><strong>EDIT MAP</strong><small>Open the world editor</small></span><b>↗</b></button>
+            <button data-action="new-map" class="menu-create"><span class="menu-number">03</span><span><strong>CREATE MAP</strong><small>Start with a blank canvas</small></span><b>↗</b></button>
+          </nav>
+          <div class="world-menu-footer"><span>THREE.JS&nbsp; / &nbsp;RAPIER</span><span>WORLD BUILDER&nbsp; · &nbsp;BROWSER EDITION</span></div>
+        </div>
+        <div class="world-loading" aria-live="polite">
+          <div class="loading-mark">W</div>
+          <span class="editor-eyebrow">PREPARING YOUR WORLD</span>
+          <h2 class="loading-title">Loading experience</h2>
+          <p class="loading-detail">Preparing materials and scene previews…</p>
+          <div class="loading-track"><span></span></div>
+          <span class="loading-caption">PLEASE WAIT</span>
         </div>
       </section>
 
@@ -1581,9 +1596,10 @@ export class WorldEditor {
     if (button.dataset.action === 'material-manager') { this.openMaterialManager(); return; }
     if (button.dataset.action === 'open-textures') { this.openTexturePicker(); return; }
 
-    if (button.dataset.action === 'play') this.enterPlay();
-    if (button.dataset.action === 'edit') this.enterEdit();
-    if (button.dataset.action === 'new-map') this.createNewMap();
+    if (['play', 'edit', 'new-map'].includes(button.dataset.action)) {
+      this.loadMenuDestination(button.dataset.action);
+      return;
+    }
     if (button.dataset.action === 'menu') this.showMenu();
     if (button.dataset.action === 'clone') this.cloneSelected();
     if (button.dataset.action === 'delete') this.deleteSelected();
@@ -2755,6 +2771,30 @@ export class WorldEditor {
   /* ------------------------------------------------------------------ */
   /* Modes                                                              */
   /* ------------------------------------------------------------------ */
+
+  async loadMenuDestination(destination) {
+    const menu = this.root.querySelector('.world-menu');
+    const loading = this.root.querySelector('.world-loading');
+    if (!menu || !loading) return;
+    menu.classList.add('loading');
+    const title = loading.querySelector('.loading-title');
+    const detail = loading.querySelector('.loading-detail');
+    const copy = {
+      play: ['Loading world', 'Preparing the scene for play…'],
+      edit: ['Opening studio', 'Preparing editor tools and material previews…'],
+      'new-map': ['Creating new world', 'Setting up a fresh workspace…'],
+    }[destination];
+    title.textContent = copy[0];
+    detail.textContent = copy[1];
+    // Let the overlay paint before switching modes; keep the transition visible
+    // even when the scene is already cached and ready.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await new Promise((resolve) => window.setTimeout(resolve, 520));
+    menu.classList.remove('loading');
+    if (destination === 'play') this.enterPlay();
+    else if (destination === 'edit') this.enterEdit();
+    else this.createNewMap();
+  }
 
   showMenu() {
     this.enabled = false;
