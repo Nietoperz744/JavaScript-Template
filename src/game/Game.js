@@ -54,14 +54,16 @@ export class Game {
 
     for (const placementData of layout) {
       const isModel = placementData.type === 'model';
+      const isFolder = placementData.type === 'folder';
+      const isContainer = isModel || isFolder;
       const isInventoryAsset = placementData.type === 'asset';
       const inventoryRecord = isInventoryAsset ? this.assetLibrary.get(placementData.assetId) : null;
-      const assetDefinition = placementData.primitiveType || isModel || isInventoryAsset ? null : ASSET_CATALOG[placementData.assetId];
+      const assetDefinition = placementData.primitiveType || isContainer || isInventoryAsset ? null : ASSET_CATALOG[placementData.assetId];
       if (isInventoryAsset && !inventoryRecord) {
         console.error(`[World] Placement "${placementData.id}" needs inventory asset "${placementData.assetId}", which is not imported. Re-import it to restore this part.`);
         continue;
       }
-      if (!placementData.primitiveType && !isModel && !isInventoryAsset && !assetDefinition) {
+      if (!placementData.primitiveType && !isContainer && !isInventoryAsset && !assetDefinition) {
         console.error(`[World] Unknown asset "${placementData.assetId}" for placement "${placementData.id}". Add it to src/assets/sceneAssets.js.`);
         continue;
       }
@@ -73,6 +75,7 @@ export class Game {
           assetId: placementData.assetId ?? null,
           primitiveType: placementData.primitiveType ?? null,
           isModel,
+          isFolder,
           position: [...(placementData.position ?? [0, 0, 0])],
           rotation: [...(placementData.rotation ?? [0, 0, 0])],
           scale: [...(placementData.scale ?? [1, 1, 1])],
@@ -91,9 +94,9 @@ export class Game {
           placement.root.rotation.set(...placement.rotation);
           placement.root.scale.set(...placement.scale);
           applyAppearance(placement.root, placement);
-        } else if (isModel) {
+        } else if (isContainer) {
           placement.root = new THREE.Group();
-          placement.root.name = placement.name ?? 'Model';
+          placement.root.name = placement.name ?? (isFolder ? 'Folder' : 'Model');
           placement.root.position.set(...placement.position);
           placement.root.rotation.set(...placement.rotation);
           placement.root.scale.set(...placement.scale);

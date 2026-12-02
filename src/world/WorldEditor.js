@@ -62,6 +62,10 @@ export const PART_ICONS = {
 
 const MODEL_ICON = svg(`<path d="M12 3.2 20 12l-8 8.8L4 12z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`);
 
+const FOLDER_ICON = svg(`<path d="M2.8 6.6h6.3l2 2.2h10.1v9.6H2.8z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M2.8 6.6V4.8h5.6l1.5 1.5" ${stroke}/>`);
+
+const DEFAULT_FOLDER_COLOR = '#d9b45c';
+
 const TOOL_ICONS = {
   select: svg(`<path d="M6.4 3.4 19 11.6l-5.7 1.6-2.1 5.4z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`),
   translate: svg(`<path d="M12 3.4v17.2M3.4 12h17.2" ${stroke}/><path d="m9.4 6.4 2.6-2.6 2.6 2.6M9.4 17.6l2.6 2.6 2.6-2.6M6.4 9.4 3.8 12l2.6 2.6M17.6 9.4 20.2 12l-2.6 2.6" ${stroke}/>`),
@@ -86,6 +90,9 @@ const ACTION_ICONS = {
   zoom: svg(`<circle cx="11" cy="11" r="6.4" ${stroke}/><path d="m15.8 15.8 4 4M11 8.4v5.2M8.4 11h5.2" ${stroke}/>`),
   import: svg(`<path d="M12 3.6v10.4M8.4 10.4 12 14l3.6-3.6" ${stroke}/><path d="M4.6 15.6v3.2a1.6 1.6 0 0 0 1.6 1.6h11.6a1.6 1.6 0 0 0 1.6-1.6v-3.2" ${stroke}/>`),
   folder: svg(`<path d="M3.4 6.6h6.2l1.8 2.2h9.2v9.4H3.4z" ${stroke}/><path d="M3.4 6.6V5.2h5.4l1.4 1.4" ${stroke} stroke-opacity=".5"/>`),
+  insert: svg(`<path d="M12 4.6v14.8M4.6 12h14.8" ${stroke}/>`),
+  copy: svg(`<rect x="3.6" y="3.6" width="11" height="11" ${stroke}/><path d="M9.4 9.4h11v11h-11z" ${stroke}/>`),
+  paste: svg(`<path d="M8.6 5.2H5.4v15.2h13.2V5.2h-3.2" ${stroke}/><rect x="8.6" y="3" width="6.8" height="4" ${stroke}/>`),
   assets: svg(`<rect x="3.4" y="3.4" width="7.4" height="7.4" rx="1.2" ${stroke}/><rect x="13.2" y="3.4" width="7.4" height="7.4" rx="1.2" ${stroke}/><rect x="3.4" y="13.2" width="7.4" height="7.4" rx="1.2" ${stroke}/><rect x="13.2" y="13.2" width="7.4" height="7.4" rx="1.2" ${stroke}/>`),
 };
 
@@ -248,6 +255,10 @@ export class WorldEditor {
     this.dragItems = null;
     this.dragProxyStart = null;
     this.scaleDrag = null;
+    this.modelScaleDrag = null;
+    this.dragPlacementSet = null;
+    this.explorerDropTarget = null;
+    this.insertMenu = null;
     this.pointerClient = null;
     this.pointerDown = null;
     this.marquee = null;
@@ -298,7 +309,9 @@ export class WorldEditor {
     this.onContextMenu = (event) => { if (this.enabled) event.preventDefault(); };
     this.onShift = (event) => { this.shiftDown = event.shiftKey; };
     this.onGlobalPointerDown = (event) => {
-      if (this.contextMenu && !this.contextMenu.contains(event.target)) this.closeContextMenu();
+      if (!this.contextMenu) return;
+      if (this.contextMenu.contains(event.target) || this.insertMenu?.contains(event.target)) return;
+      this.closeContextMenu();
     };
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
@@ -595,6 +608,7 @@ export class WorldEditor {
                 1 select · 2 move · 3 scale · 4 rotate · F focus<br>
                 Shift/Ctrl+click add to selection · Alt+click select Model<br>
                 Drag empty space to box select · Ctrl+G group · Ctrl+U ungroup<br>
+                Ctrl+Shift+F folder · Drag rows in Explorer to re-parent<br>
                 Ctrl+A select all · F2 rename · Del delete · Ctrl+D duplicate<br>
                 Ctrl+C/V copy &amp; paste · Ctrl+Z undo · Ctrl+Y redo · Ctrl+S save
               </p>
@@ -660,6 +674,14 @@ export class WorldEditor {
       event.preventDefault();
       const placement = row ? this.placementById(row.dataset.placementId) : null;
       this.openExplorerMenu(placement, event.clientX, event.clientY);
+    });
+    this.explorerList.addEventListener('dragstart', (event) => this.handleExplorerDragStart(event));
+    this.explorerList.addEventListener('dragover', (event) => this.handleExplorerDragOver(event));
+    this.explorerList.addEventListener('dragleave', (event) => this.handleExplorerDragLeave(event));
+    this.explorerList.addEventListener('drop', (event) => this.handleExplorerDrop(event));
+    this.explorerList.addEventListener('dragend', () => {
+      this.dragPlacementSet = null;
+      this.clearExplorerDrop();
     });
     this.explorerSearch.addEventListener('input', () => this.refreshExplorer());
 
@@ -750,6 +772,9 @@ export class WorldEditor {
     else if (command === 'duplicate') this.cloneSelected();
     else if (command === 'delete') this.deleteSelected();
     else if (command === 'select-model') this.selectModelOfSelection();
+    else if (command === 'insert-folder') this.addContainer('folder');
+    else if (command === 'insert-model') this.addContainer('model');
+    else if (command.startsWith('insert-part:')) this.addPrimitive(command.slice('insert-part:'.length));
   }
 
   setRibbonTab(tab) {
@@ -809,6 +834,19 @@ export class WorldEditor {
     return this.placements.filter((item) => !item.parent);
   }
 
+  /** Models and Folders hold children in the Explorer; parts do not. */
+  isContainer(placement) {
+    return Boolean(placement && (placement.isModel || placement.isFolder));
+  }
+
+  /** New objects go inside the selected container, otherwise beside the selection. */
+  insertionParent() {
+    const placement = this.selected;
+    if (!placement) return null;
+    if (this.isContainer(placement)) return placement;
+    return placement.parent ?? null;
+  }
+
   /* ------------------------------------------------------------------ */
   /* Explorer                                                           */
   /* ------------------------------------------------------------------ */
@@ -825,7 +863,7 @@ export class WorldEditor {
         if (!matches) return;
       }
       rows.push(this.createExplorerRow(placement, depth));
-      if (placement.isModel && !this.collapsed.has(placement.id)) {
+      if (this.isContainer(placement) && !this.collapsed.has(placement.id)) {
         for (const child of placement.children) walk(child, depth + 1);
       }
     };
@@ -844,9 +882,12 @@ export class WorldEditor {
     row.dataset.placementId = placement.id;
     row.style.setProperty('--depth', String(depth));
 
+    if (placement.isFolder) row.classList.add('folder');
+    row.draggable = true;
+
     const expand = document.createElement('span');
     expand.className = 'explorer-expand';
-    if (placement.isModel && placement.children.length) {
+    if (this.isContainer(placement) && placement.children.length) {
       expand.dataset.toggle = placement.id;
       expand.textContent = this.collapsed.has(placement.id) ? '▸' : '▾';
     } else {
@@ -855,7 +896,14 @@ export class WorldEditor {
 
     const icon = document.createElement('span');
     icon.className = 'explorer-type';
-    icon.innerHTML = placement.isModel ? MODEL_ICON : (PART_ICONS[placement.primitiveType] ?? MODEL_ICON);
+    if (placement.isFolder) {
+      icon.innerHTML = FOLDER_ICON;
+      icon.style.color = placement.color || DEFAULT_FOLDER_COLOR;
+    } else if (placement.isModel) {
+      icon.innerHTML = MODEL_ICON;
+    } else {
+      icon.innerHTML = PART_ICONS[placement.primitiveType] ?? MODEL_ICON;
+    }
 
     const name = document.createElement('span');
     name.className = 'explorer-name';
@@ -889,28 +937,33 @@ export class WorldEditor {
   openExplorerMenu(placement, clientX, clientY) {
     this.closeContextMenu();
     if (placement && !this.selection.includes(placement)) this.select(placement);
-    if (!placement && !this.selection.length) return;
 
     const hasSelection = this.selection.length > 0;
     const hasModel = this.selection.some((item) => item.isModel);
     const hasChildren = this.selection.some((item) => item.children.length);
 
     const items = [
-      ['rename', 'Rename', 'F2', hasSelection],
-      ['duplicate', 'Duplicate', 'Ctrl+D', hasSelection],
-      ['copy', 'Copy', 'Ctrl+C', hasSelection],
-      ['paste', 'Paste Into', 'Ctrl+V', Boolean(this.clipboard)],
+      ['insert', 'Insert', '', true, ACTION_ICONS.insert],
       ['separator'],
-      ['group', 'Group', 'Ctrl+G', hasSelection],
-      ['ungroup', 'Ungroup', 'Ctrl+U', hasModel],
-      ['select-children', 'Select Children', '', hasChildren],
-      ['zoom', 'Zoom To', 'F', hasSelection],
+      ['rename', 'Rename', 'F2', hasSelection, ACTION_ICONS.rename],
+      ['duplicate', 'Duplicate', 'Ctrl+D', hasSelection, ACTION_ICONS.clone],
+      ['copy', 'Copy', 'Ctrl+C', hasSelection, ACTION_ICONS.copy],
+      ['paste', 'Paste Into', 'Ctrl+V', Boolean(this.clipboard), ACTION_ICONS.paste],
       ['separator'],
-      ['delete', 'Delete', 'Del', hasSelection],
+      ['group', 'Group', 'Ctrl+G', hasSelection, ACTION_ICONS.group],
+      ['ungroup', 'Ungroup', 'Ctrl+U', hasModel, ACTION_ICONS.ungroup],
+      ['select-children', 'Select Children', '', hasChildren, ACTION_ICONS.children],
+      ['zoom', 'Zoom To', 'F', hasSelection, ACTION_ICONS.zoom],
+      ['separator'],
+      ['delete', 'Delete', 'Del', hasSelection, ACTION_ICONS.delete],
     ];
 
     const menu = document.createElement('div');
     menu.className = 'explorer-menu';
+    menu.addEventListener('mouseover', (event) => {
+      const button = event.target.closest('button');
+      if (button && !button.classList.contains('has-submenu')) this.closeInsertMenu();
+    });
     for (const entry of items) {
       if (entry[0] === 'separator') {
         const separator = document.createElement('div');
@@ -918,30 +971,195 @@ export class WorldEditor {
         menu.appendChild(separator);
         continue;
       }
-      const [command, label, hint, enabled] = entry;
+      const [command, label, hint, enabled, icon] = entry;
       const button = document.createElement('button');
       button.dataset.command = command;
       button.disabled = !enabled;
-      button.innerHTML = `<span>${label}</span><kbd>${hint}</kbd>`;
+      button.innerHTML = `<span class="menu-icon">${icon ?? ''}</span><span class="menu-label">${label}</span><kbd>${hint}</kbd>`;
+      if (command === 'insert') {
+        button.classList.add('has-submenu');
+        button.addEventListener('mouseenter', () => this.openInsertMenu(button));
+        button.addEventListener('click', (event) => {
+          event.stopPropagation();
+          if (this.insertMenu) this.closeInsertMenu();
+          else this.openInsertMenu(button);
+        });
+      } else {
+        button.addEventListener('click', () => {
+          this.closeContextMenu();
+          this.runCommand(command);
+        });
+      }
+      menu.appendChild(button);
+    }
+
+    this.root.appendChild(menu);
+    const width = menu.offsetWidth || 190;
+    const height = menu.offsetHeight || 300;
+    menu.style.left = `${Math.max(6, Math.min(clientX, window.innerWidth - width - 6))}px`;
+    menu.style.top = `${Math.max(6, Math.min(clientY, window.innerHeight - height - 6))}px`;
+    this.contextMenu = menu;
+  }
+
+  /** Studio-style Insert submenu: containers first, then the primitives, all with icons. */
+  openInsertMenu(anchor) {
+    this.closeInsertMenu();
+    const entries = [
+      ['insert-folder', 'Folder', 'Ctrl+Shift+F', ACTION_ICONS.folder],
+      ['insert-model', 'Model', '', MODEL_ICON],
+      ...Object.keys(PRIMITIVE_LABELS).map((type) => [`insert-part:${type}`, PRIMITIVE_LABELS[type], '', PART_ICONS[type]]),
+    ];
+    const menu = document.createElement('div');
+    menu.className = 'explorer-menu explorer-submenu';
+    menu.addEventListener('mouseleave', (event) => {
+      if (!menu.contains(event.relatedTarget)) this.closeInsertMenu();
+    });
+    for (const [command, label, hint, icon] of entries) {
+      const button = document.createElement('button');
+      button.dataset.command = command;
+      button.innerHTML = `<span class="menu-icon">${icon}</span><span class="menu-label">${label}</span><kbd>${hint}</kbd>`;
       button.addEventListener('click', () => {
         this.closeContextMenu();
         this.runCommand(command);
       });
       menu.appendChild(button);
     }
-
     this.root.appendChild(menu);
-    const width = menu.offsetWidth || 176;
-    const height = menu.offsetHeight || 240;
-    menu.style.left = `${Math.max(6, Math.min(clientX, window.innerWidth - width - 6))}px`;
-    menu.style.top = `${Math.max(6, Math.min(clientY, window.innerHeight - height - 6))}px`;
-    this.contextMenu = menu;
+    const rect = anchor.getBoundingClientRect();
+    const width = menu.offsetWidth || 190;
+    const height = menu.offsetHeight || 320;
+    menu.style.left = `${Math.max(6, Math.min(rect.right - 3, window.innerWidth - width - 6))}px`;
+    menu.style.top = `${Math.max(6, Math.min(rect.top - 4, window.innerHeight - height - 6))}px`;
+    this.insertMenu = menu;
+  }
+
+  closeInsertMenu() {
+    if (!this.insertMenu) return;
+    this.insertMenu.remove();
+    this.insertMenu = null;
   }
 
   closeContextMenu() {
+    this.closeInsertMenu();
     if (!this.contextMenu) return;
     this.contextMenu.remove();
     this.contextMenu = null;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Explorer drag & drop                                               */
+  /* ------------------------------------------------------------------ */
+
+  handleExplorerDragStart(event) {
+    const row = event.target.closest?.('.explorer-row');
+    const dragged = row ? this.placementById(row.dataset.placementId) : null;
+    if (!dragged || event.target.closest?.('[contenteditable="true"]')) {
+      event.preventDefault();
+      return;
+    }
+    this.dragPlacementSet = this.selection.includes(dragged) ? [...this.selection] : [dragged];
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('application/x-placement-id', dragged.id);
+    for (const item of this.explorerList.querySelectorAll('.explorer-row')) {
+      if (this.dragPlacementSet.some((placement) => placement.id === item.dataset.placementId)) item.classList.add('dragging');
+    }
+  }
+
+  /** Target container under the pointer, plus whether that drop is legal. */
+  explorerDropTargetFor(event) {
+    const types = [...(event.dataTransfer?.types ?? [])].map((type) => type.toLowerCase());
+    if (!types.includes('application/x-placement-id')) return null;
+    const row = event.target.closest?.('.explorer-row');
+    const hovered = row ? this.placementById(row.dataset.placementId) : null;
+    // Dropping on a plain part is not a move; dropping below the rows pops out to the top level.
+    const target = hovered && this.isContainer(hovered) ? hovered : null;
+    // Dropping on a plain part is not a move; dropping below the rows pops out to the top level.
+    const valid = row ? Boolean(target) && this.canDropInto(target) : this.canDropInto(null);
+    return { target, valid, row };
+  }
+
+  canDropInto(target) {
+    const items = this.dragPlacementSet?.length ? this.dragPlacementSet : (this.selected ? [this.selected] : []);
+    if (!items.length) return false;
+    if (!target) return items.some((item) => item.parent);
+    return items.every((item) => item !== target
+      && !this.descendants(item).includes(target)
+      && item.parent !== target);
+  }
+
+  handleExplorerDragOver(event) {
+    const info = this.explorerDropTargetFor(event);
+    if (!info) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = info.valid ? 'move' : 'none';
+    this.clearExplorerDrop();
+    if (!info.valid) return;
+    this.explorerDropTarget = info.target;
+    if (info.target) {
+      const row = [...this.explorerList.querySelectorAll('.explorer-row')]
+        .find((item) => item.dataset.placementId === info.target.id);
+      row?.classList.add('drop-into');
+    } else if (!info.row) {
+      this.explorerList.classList.add('drop-root');
+    }
+  }
+
+  handleExplorerDragLeave(event) {
+    if (!this.explorerList.contains(event.relatedTarget)) this.clearExplorerDrop();
+  }
+
+  clearExplorerDrop() {
+    this.explorerDropTarget = null;
+    if (!this.explorerList) return;
+    for (const row of this.explorerList.querySelectorAll('.explorer-row')) {
+      row.classList.remove('drop-into', 'dragging');
+    }
+    this.explorerList.classList.remove('drop-root');
+  }
+
+  handleExplorerDrop(event) {
+    const info = this.explorerDropTargetFor(event);
+    if (!info) return;
+    event.preventDefault();
+    const target = info.target;
+    const items = this.dragPlacementSet?.length ? [...this.dragPlacementSet] : (this.selected ? [this.selected] : []);
+    this.dragPlacementSet = null;
+    this.clearExplorerDrop();
+    if (!info.valid) return;
+
+    const moves = items.filter((item) => item.parent !== target
+      && item !== target
+      && !this.descendants(item).includes(target));
+    if (!moves.length) return;
+
+    const before = this.captureHierarchy(moves);
+    for (const item of moves) this.reparent(item, target);
+    if (target) this.collapsed.delete(target.id);
+    this.persist();
+    this.refreshExplorer();
+    this.attachGizmo();
+    this.updateHelpers();
+    this.syncProperties();
+    this.pushHistory({
+      type: 'structure',
+      undo: () => {
+        this.restoreHierarchy(before);
+        this.persist();
+        this.refreshExplorer();
+        this.attachGizmo();
+        this.updateHelpers();
+        this.syncProperties();
+      },
+      redo: () => {
+        for (const item of moves) this.reparent(item, target);
+        if (target) this.collapsed.delete(target.id);
+        this.persist();
+        this.refreshExplorer();
+        this.attachGizmo();
+        this.updateHelpers();
+        this.syncProperties();
+      },
+    });
   }
 
   renameSelected() {
@@ -1054,7 +1272,7 @@ export class WorldEditor {
   }
 
   attachGizmo() {
-    if (!this.selected || this.selection.length === 0 || this.selectToolMode) {
+    if (!this.selected || this.selection.length === 0 || this.selectToolMode || this.selected.isFolder) {
       this.transformControls.detach();
       return;
     }
@@ -1203,8 +1421,8 @@ export class WorldEditor {
     }
     this.helpers.forEach((helper, index) => {
       const placement = this.selection[index];
-      helper.visible = Boolean(placement) && this.enabled;
-      if (placement) helper.setFromObject(placement.root);
+      helper.visible = Boolean(placement) && this.enabled && !placement.isFolder;
+      if (placement && !placement.isFolder) helper.setFromObject(placement.root);
     });
   }
 
@@ -1242,8 +1460,11 @@ export class WorldEditor {
     for (const placement of this.selection) {
       if (placement.isModel) continue;
       placement.color = hex;
+      // Folder colour only tints its Explorer icon.
+      if (placement.isFolder) continue;
       applyAppearance(placement.root, placement);
     }
+    this.refreshExplorer();
     if (this.colorValue) this.colorValue.textContent = hex;
   }
 
@@ -1251,7 +1472,7 @@ export class WorldEditor {
     if (!this.selection.length) return;
     const clamped = THREE.MathUtils.clamp(value, 0, 1);
     for (const placement of this.selection) {
-      if (placement.isModel) continue;
+      if (placement.isModel || placement.isFolder) continue;
       placement.transparency = clamped;
       applyAppearance(placement.root, placement);
     }
@@ -1281,9 +1502,11 @@ export class WorldEditor {
       else this.selectedLabel.textContent = placement ? this.displayName(placement) : 'Nothing selected';
     }
 
-    const set = (input, value) => {
+    // Folders are pure containers: only their name and icon colour are editable.
+    const isFolder = Boolean(placement?.isFolder);
+    const set = (input, value, extraDisabled = false) => {
       if (!input) return;
-      input.disabled = disabled;
+      input.disabled = disabled || extraDisabled;
       if (document.activeElement === input) return;
       input.value = value;
     };
@@ -1293,9 +1516,9 @@ export class WorldEditor {
     if (this.nameInput) this.nameInput.disabled = disabled || count > 1;
 
     if (placement) {
-      this.propInputs.position.forEach((input, axis) => set(input, format(placement.position[axis])));
-      this.propInputs.rotation.forEach((input, axis) => set(input, format(THREE.MathUtils.radToDeg(placement.rotation[axis]))));
-      this.propInputs.scale.forEach((input, axis) => set(input, format(placement.scale[axis])));
+      this.propInputs.position.forEach((input, axis) => set(input, format(placement.position[axis]), isFolder));
+      this.propInputs.rotation.forEach((input, axis) => set(input, format(THREE.MathUtils.radToDeg(placement.rotation[axis])), isFolder));
+      this.propInputs.scale.forEach((input, axis) => set(input, format(placement.scale[axis]), isFolder));
     } else {
       for (const group of Object.values(this.propInputs)) group.forEach((input) => set(input, ''));
     }
@@ -1309,13 +1532,14 @@ export class WorldEditor {
 
     const transparency = placement ? Math.round((placement.transparency ?? 0) * 100) : 0;
     if (this.transparencyInput) {
-      this.transparencyInput.disabled = disabled;
+      this.transparencyInput.disabled = disabled || isFolder;
       if (document.activeElement !== this.transparencyInput) this.transparencyInput.value = String(transparency);
     }
     if (this.transparencyValue) this.transparencyValue.textContent = `${transparency}%`;
   }
 
   defaultColor(placement) {
+    if (placement.isFolder) return DEFAULT_FOLDER_COLOR;
     if (placement.isModel) return DEFAULT_COLORS.cube;
     return placement.primitiveType ? DEFAULT_COLORS[placement.primitiveType] : DEFAULT_COLORS.gltf;
   }
@@ -1349,7 +1573,7 @@ export class WorldEditor {
     placement.root.position.fromArray(placement.position);
     placement.root.rotation.fromArray(placement.rotation);
     placement.root.scale.fromArray(placement.scale);
-    applyAppearance(placement.root, placement);
+    if (!placement.isFolder) applyAppearance(placement.root, placement);
   }
 
   commitStates(entries) {
@@ -1490,6 +1714,7 @@ export class WorldEditor {
       if (event.code === 'KeyA') { event.preventDefault(); this.selectAll(); return; }
       if (event.code === 'KeyG') { event.preventDefault(); this.groupSelection(); return; }
       if (event.code === 'KeyU') { event.preventDefault(); this.ungroupSelection(); return; }
+      if (event.code === 'KeyF' && event.shiftKey) { event.preventDefault(); this.addContainer('folder'); return; }
     }
 
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE'].includes(event.code)) {
@@ -1646,8 +1871,16 @@ export class WorldEditor {
   beginDrag() {
     if (!this.selection.length) return;
     this.dragBefore = this.captureSelection();
-    // Single parts scale from the face opposite the handle you pull. Models and
-    // multi-selections keep scaling around their pivot; the centre handle does too.
+    // Single parts scale from the face opposite the handle you pull. Models scale
+    // uniformly from their pivot; multi-selections and the centre handle keep the
+    // default around-the-pivot behaviour.
+    this.modelScaleDrag = null;
+    if (this.transformControls.mode === 'scale' && this.selection.length === 1 && this.selected?.isModel) {
+      this.modelScaleDrag = {
+        axis: this.transformControls.axis || '',
+        scale: this.selected.root.scale.clone(),
+      };
+    }
     this.scaleDrag = null;
     const scaleAxis = this.transformControls.axis || '';
     if (this.transformControls.mode === 'scale' && this.selection.length === 1 && !this.selected?.isModel && scaleAxis && scaleAxis !== 'XYZ') {
@@ -1704,6 +1937,7 @@ export class WorldEditor {
       }
     } else if (this.selected) {
       if (this.scaleDrag) this.applyAnchoredScale();
+      else if (this.modelScaleDrag) this.applyUniformModelScale();
       this.writePlacementTransform(this.selected);
     }
     this.updateHelpers();
@@ -1752,6 +1986,30 @@ export class WorldEditor {
     root.position.copy(drag.position).add(offset);
   }
 
+  /** Any scale handle on a Model multiplies all three axes by the same factor. */
+  applyUniformModelScale() {
+    const drag = this.modelScaleDrag;
+    const placement = this.selected;
+    if (!drag || !placement) return;
+    const root = placement.root;
+    const axis = drag.axis || '';
+    if (!axis || axis === 'XYZ') return;
+    let ratio = 1;
+    let strongest = 0;
+    for (const letter of ['x', 'y', 'z']) {
+      if (!axis.includes(letter.toUpperCase())) continue;
+      const start = drag.scale[letter];
+      if (Math.abs(start) < 1e-6) continue;
+      const factor = root.scale[letter] / start;
+      if (Math.abs(factor - 1) > strongest) {
+        strongest = Math.abs(factor - 1);
+        ratio = factor;
+      }
+    }
+    if (strongest < 1e-4) return;
+    root.scale.set(drag.scale.x * ratio, drag.scale.y * ratio, drag.scale.z * ratio);
+  }
+
   /**
    * Which side of the part each grabbed handle sits on (+1 = positive axis).
    * Sampled from the pointer where the drag starts, once per drag.
@@ -1798,6 +2056,7 @@ export class WorldEditor {
     this.dragItems = null;
     this.dragProxyStart = null;
     this.scaleDrag = null;
+    this.modelScaleDrag = null;
     this.commitStates(before);
   }
 
@@ -1847,14 +2106,16 @@ export class WorldEditor {
     if (parent && !parent.children.includes(placement)) parent.children.push(placement);
   }
 
-  makeModel(position, name = 'Model') {
+  makeContainer(kind, position, name) {
     const root = new THREE.Group();
+    const isFolder = kind === 'folder';
     const placement = {
-      id: this.uniqueId(`model-${++this.primitiveSerial}`),
-      name: this.uniqueName(name),
+      id: this.uniqueId(`${kind}-${++this.primitiveSerial}`),
+      name: this.uniqueName(name ?? (isFolder ? 'Folder' : 'Model')),
       assetId: null,
       primitiveType: null,
-      isModel: true,
+      isModel: !isFolder,
+      isFolder,
       position: [...position],
       rotation: [0, 0, 0],
       scale: [1, 1, 1],
@@ -1868,6 +2129,40 @@ export class WorldEditor {
     root.name = placement.name;
     root.position.fromArray(placement.position);
     this.insertPlacement(placement);
+    return placement;
+  }
+
+  makeModel(position, name = 'Model') {
+    return this.makeContainer('model', position, name);
+  }
+
+  /** Insert → Folder / Model. Containers hold children in the Explorer and have no geometry. */
+  addContainer(kind) {
+    const parent = this.insertionParent();
+    const isFolder = kind === 'folder';
+    const placement = this.makeContainer(kind, isFolder ? [0, 0, 0] : this.defaultAssetSpawn());
+    if (parent) {
+      this.reparent(placement, parent);
+      this.collapsed.delete(parent.id);
+    }
+    this.select(placement);
+    this.persist();
+    this.refreshExplorer();
+    this.pushHistory({
+      type: 'structure',
+      undo: () => {
+        this.removePlacement(placement);
+        this.persist();
+        this.refreshExplorer();
+        this.syncProperties();
+      },
+      redo: () => {
+        this.insertPlacement(placement);
+        this.select(placement);
+        this.persist();
+        this.refreshExplorer();
+      },
+    });
     return placement;
   }
 
@@ -1977,6 +2272,7 @@ export class WorldEditor {
       : [this.camera.position.x, type === 'plane' ? 0.04 : 0.5, this.camera.position.z - 4]);
 
     root.position.set(...spawnPosition);
+    const parent = this.insertionParent();
     const placement = {
       id: this.uniqueId(`${type}-${++this.primitiveSerial}`),
       name: this.uniqueName(PRIMITIVE_LABELS[type] ?? type),
@@ -1995,6 +2291,10 @@ export class WorldEditor {
     };
     applyAppearance(root, placement);
     this.insertPlacement(placement);
+    if (parent) {
+      this.reparent(placement, parent);
+      this.collapsed.delete(parent.id);
+    }
     this.select(placement);
     this.persist();
     this.refreshExplorer();
@@ -2038,9 +2338,10 @@ export class WorldEditor {
       assetKind: placement.assetKind ?? null,
       primitiveType: placement.primitiveType,
       isModel: Boolean(placement.isModel),
+      isFolder: Boolean(placement.isFolder),
       ...this.snapshot(placement),
     };
-    if (placement.isModel) {
+    if (placement.isModel || placement.isFolder) {
       return { data, root: new THREE.Group(), children: placement.children.map((child) => this.captureTree(child)) };
     }
     return { data, root: this.cloneRootObject(placement.root), children: [] };
@@ -2052,12 +2353,13 @@ export class WorldEditor {
     position[0] += offsetX;
     const root = this.cloneRootObject(tree.root);
     const placement = {
-      id: this.uniqueId(`${data.primitiveType ?? (data.isModel ? 'model' : data.assetId) ?? 'part'}-${++this.primitiveSerial}`),
+      id: this.uniqueId(`${data.primitiveType ?? (data.isModel ? 'model' : data.isFolder ? 'folder' : data.assetId) ?? 'part'}-${++this.primitiveSerial}`),
       name: this.uniqueName(data.name),
       assetId: data.assetId ?? null,
       assetKind: data.assetKind ?? null,
       primitiveType: data.primitiveType ?? null,
       isModel: Boolean(data.isModel),
+      isFolder: Boolean(data.isFolder),
       position,
       rotation: [...data.rotation],
       scale: [...data.scale],
@@ -2071,7 +2373,7 @@ export class WorldEditor {
     root.position.fromArray(placement.position);
     root.rotation.fromArray(placement.rotation);
     root.scale.fromArray(placement.scale);
-    if (placement.isModel) root.name = placement.name;
+    if (placement.isModel || placement.isFolder) root.name = placement.name;
     else applyAppearance(root, placement);
     this.insertPlacement(placement);
     for (const childTree of tree.children) this.instantiateTree(childTree, placement, 0);
@@ -2315,7 +2617,7 @@ export class WorldEditor {
       assetId: placement.assetId ?? null,
       assetKind: placement.assetKind ?? null,
       primitiveType: placement.primitiveType ?? null,
-      type: placement.isModel ? 'model' : placement.assetKind ? 'asset' : 'part',
+      type: placement.isModel ? 'model' : placement.isFolder ? 'folder' : placement.assetKind ? 'asset' : 'part',
       position: [...placement.position],
       rotation: [...placement.rotation],
       scale: [...placement.scale],

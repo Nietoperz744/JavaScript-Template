@@ -231,6 +231,9 @@ body.menu-open #hud { display: none; }
 }
 #world-editor .explorer-row:hover { background: #2b2e32; }
 #world-editor .explorer-row.hovered:not(.active) { background: #33373b; }
+#world-editor .explorer-row.dragging { opacity: .4; }
+#world-editor .explorer-row.drop-into { background: #2c3d4d; outline: 1px solid #7fa9cf; outline-offset: -1px; }
+#world-editor .explorer-list.drop-root { box-shadow: inset 0 0 0 1px #7fa9cf; }
 #world-editor .explorer-row.active { background: #3a6188; color: #f2f0ea; }
 #world-editor .explorer-row.active.primary { background: var(--accent); color: #fff; }
 #world-editor .explorer-expand {
@@ -255,7 +258,7 @@ body.menu-open #hud { display: none; }
   box-shadow: 3px 3px 0 #00000073; pointer-events: auto;
 }
 #world-editor .explorer-menu button {
-  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  display: flex; align-items: center; gap: 7px;
   width: 100%; padding: 5px 8px; text-align: left;
   font-size: 11px; color: #d6d3cc;
 }
@@ -264,6 +267,15 @@ body.menu-open #hud { display: none; }
 #world-editor .explorer-menu kbd { font: inherit; font-size: 9px; color: #8d8a83; }
 #world-editor .explorer-menu button:hover:not(:disabled) kbd { color: #dce8f3; }
 #world-editor .explorer-menu .menu-sep { height: 1px; margin: 3px 0; background: #3d4145; }
+#world-editor .explorer-menu .menu-icon {
+  display: flex; flex: none; width: 15px; height: 15px; color: #9dbdd8;
+}
+#world-editor .explorer-menu .menu-icon svg { width: 15px; height: 15px; }
+#world-editor .explorer-menu .menu-label { flex: 1 1 auto; }
+#world-editor .explorer-menu button.has-submenu .menu-label::after { content: " ▸"; color: #8d8a83; }
+#world-editor .explorer-menu button.has-submenu:hover .menu-label::after { color: #e2eef8; }
+#world-editor .explorer-menu.explorer-submenu { min-width: 196px; max-height: 76vh; overflow-y: auto; }
+#world-editor .explorer-menu.explorer-submenu button { padding: 4px 8px; }
 
 /* ---------- Marquee selection ---------- */
 #world-editor .editor-marquee {
