@@ -3147,9 +3147,16 @@ export class WorldEditor {
 
     for (const [index, letter] of ['x', 'y', 'z'].entries()) {
       if (!axis.includes(letter.toUpperCase())) continue;
-      const direction = new THREE.Vector3().setFromMatrixColumn(root.matrixWorld, index);
-      if (direction.lengthSq() < 1e-9) continue;
-      const end = worldOrigin.clone().add(direction.normalize()).project(this.camera);
+      // TransformControls is explicitly in WORLD space. Do not infer the
+      // handle direction from the object's matrix columns: that makes the
+      // negative handle get classified incorrectly as soon as the part has
+      // a rotation or a transformed parent.
+      const direction = new THREE.Vector3(
+        letter === 'x' ? 1 : 0,
+        letter === 'y' ? 1 : 0,
+        letter === 'z' ? 1 : 0,
+      );
+      const end = worldOrigin.clone().add(direction).project(this.camera);
       const screen = new THREE.Vector2(end.x - start.x, end.y - start.y);
       if (screen.lengthSq() < 1e-9) continue;
       const side = toPointer.dot(screen);
