@@ -616,22 +616,22 @@ export class WorldEditor {
         <div class="world-menu-content">
           <div class="world-menu-brand"><span class="brand-mark">W</span><span>WORLD<br>BUILDER</span></div>
           <div class="world-menu-copy">
-            <span class="editor-eyebrow">YOUR CREATIVE SPACE</span>
-            <h1>Build something<br><em>extraordinary.</em></h1>
-            <p>A browser-based world editor. Create a place, shape it, then jump straight in.</p>
+            <span class="editor-eyebrow">WELCOME</span>
+            <h1>What do you<br><em>want to make?</em></h1>
+            <p>Pick up where you left off, or start with an empty world.</p>
           </div>
           <nav class="world-menu-actions" aria-label="Main menu">
-            <button data-action="play" class="menu-play"><span class="menu-number">01</span><span><strong>PLAY</strong><small>Explore the current world</small></span><b>↗</b></button>
-            <button data-action="edit" class="menu-edit"><span class="menu-number">02</span><span><strong>EDIT MAP</strong><small>Open the world editor</small></span><b>↗</b></button>
-            <button data-action="new-map" class="menu-create"><span class="menu-number">03</span><span><strong>CREATE MAP</strong><small>Start with a blank canvas</small></span><b>↗</b></button>
+            <button data-action="play" class="menu-play"><span class="menu-number">01</span><span><strong>PLAY</strong><small>Jump into your world</small></span><b>↗</b></button>
+            <button data-action="edit" class="menu-edit"><span class="menu-number">02</span><span><strong>EDIT MAP</strong><small>Make changes to your world</small></span><b>↗</b></button>
+            <button data-action="new-map" class="menu-create"><span class="menu-number">03</span><span><strong>CREATE MAP</strong><small>Start fresh</small></span><b>↗</b></button>
           </nav>
           <div class="world-menu-footer"><span>THREE.JS&nbsp; / &nbsp;RAPIER</span><span>WORLD BUILDER&nbsp; · &nbsp;BROWSER EDITION</span></div>
         </div>
         <div class="world-loading" aria-live="polite">
           <div class="loading-mark">W</div>
-          <span class="editor-eyebrow">PREPARING YOUR WORLD</span>
-          <h2 class="loading-title">Loading experience</h2>
-          <p class="loading-detail">Preparing materials and scene previews…</p>
+          <span class="editor-eyebrow">JUST A MOMENT</span>
+          <h2 class="loading-title">Getting things ready</h2>
+          <p class="loading-detail">Loading the world and its materials…</p>
           <div class="loading-track"><span></span></div>
           <span class="loading-caption">PLEASE WAIT</span>
         </div>
