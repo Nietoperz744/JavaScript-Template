@@ -25,10 +25,17 @@ async function start() {
     });
     await game.init();
     game.start();
+    requestAnimationFrame(() => document.querySelector('#boot-loader')?.classList.add('is-ready'));
     window.addEventListener('beforeunload', () => game.dispose(), { once: true });
   } catch (error) {
     console.error(error);
     status.textContent = 'FAILED TO INITIALIZE — CHECK THE CONSOLE';
+    const loader = document.querySelector('#boot-loader');
+    if (loader) {
+      loader.querySelector('strong').textContent = 'Could not load the world';
+      loader.querySelector('p').textContent = 'Check the browser console, then refresh to try again.';
+      loader.querySelector('.boot-track')?.remove();
+    }
   }
 }
 
