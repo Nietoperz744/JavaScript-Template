@@ -10,6 +10,7 @@ export class MaterialThumbnails {
     this.registry = registry;
     this.cache = new Map();
     this.pending = new Map();
+    this.renderQueue = Promise.resolve();
     this.renderer = null;
     this.scene = null;
     this.camera = null;
@@ -46,19 +47,24 @@ export class MaterialThumbnails {
     if (this.cache.has(key)) return this.cache.get(key);
     if (this.pending.has(key)) return this.pending.get(key);
 
-    const job = (async () => {
+    // The renderer and its single mesh are shared. Serialise jobs so a folder
+    // import cannot launch hundreds of simultaneous bitmap decodes/renders.
+    const job = this.renderQueue.then(async () => {
       this.ensureRenderer();
       const material = await this.registry.previewMaterial(id);
-      this.mesh.material = material;
-      // Different materials repeat differently; a sphere stays centred here.
-      this.renderer.setSize(size, size, false);
-      this.renderer.render(this.scene, this.camera);
-      const url = this.renderer.domElement.toDataURL('image/png');
-      material.dispose();
-      this.mesh.material = new THREE.MeshStandardMaterial();
-      this.cache.set(key, url);
-      return url;
-    })();
+      try {
+        this.mesh.material = material;
+        this.renderer.setSize(size, size, false);
+        this.renderer.render(this.scene, this.camera);
+        const url = this.renderer.domElement.toDataURL('image/png');
+        this.cache.set(key, url);
+        return url;
+      } finally {
+        material.dispose();
+        this.mesh.material = new THREE.MeshStandardMaterial();
+      }
+    });
+    this.renderQueue = job.catch(() => {});
 
     this.pending.set(key, job);
     try {
