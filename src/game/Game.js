@@ -8,7 +8,8 @@ import { AssetLibrary } from '../assets/AssetLibrary.js';
 import { AssetFactory } from '../assets/AssetFactory.js';
 import { ASSET_CATALOG } from '../assets/sceneAssets.js';
 import { WORLD_LAYOUT } from '../world/mapLayout.js';
-import { WorldEditor, readSavedLayout, createPrimitiveObject, applyAppearance } from '../world/WorldEditor.js';
+import { WorldEditor, readSavedLayout, createPrimitiveObject, applyAppearance, setMaterialRegistry } from '../world/WorldEditor.js';
+import { MaterialRegistry } from '../world/materials.js';
 
 export class Game {
   constructor(container, callbacks = {}) {
@@ -29,6 +30,8 @@ export class Game {
 
     this.assetLibrary = await new AssetLibrary().init();
     this.assetFactory = new AssetFactory();
+    this.materialRegistry = await new MaterialRegistry().init();
+    setMaterialRegistry(this.materialRegistry);
 
     await this.loadWorld();
     this.editor = new WorldEditor({
@@ -43,6 +46,7 @@ export class Game {
       sun: this.sceneData.sun,
       hemisphere: this.sceneData.hemisphere,
       physics: this.physics,
+      materialRegistry: this.materialRegistry,
     });
     this.player.setEnabled(false);
     this.resize();

@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { AssetImporter } from '../assets/AssetImporter.js';
 import { AssetPanel } from '../ui/AssetPanel.js';
+import { MaterialManager } from '../ui/MaterialManager.js';
+import { MaterialThumbnails } from '../ui/materialThumbnails.js';
+import { PART_MATERIALS } from './materials.js';
 
 const STORAGE_KEY = 'browser-game-world-layout';
 const MAX_HISTORY = 200;
@@ -70,18 +73,7 @@ const WORKSPACE_ICON = svg(`<rect x="3.2" y="3.2" width="17.6" height="17.6" ${s
 const LIGHTING_ICON = svg(`<circle cx="12" cy="12" r="4.4" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7" ${stroke}/>`);
 const MATERIAL_ICON = svg(`<path d="M12 2.8 21 8.4 12 14 3 8.4z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 8.4v7.2L12 21.2l9-5.6V8.4M12 14v7.2" ${stroke}/>`);
 
-/** Studio-like material presets. MaterialService can tint each one and switch the profile. */
-export const PART_MATERIALS = {
-  Plastic: { roughness: 0.72, roughness2022: 0.62, metalness: 0.02, metalness2022: 0.03 },
-  SmoothPlastic: { roughness: 0.36, roughness2022: 0.3, metalness: 0.05, metalness2022: 0.06 },
-  Neon: { roughness: 0.4, roughness2022: 0.35, metalness: 0, emissive: 1.1 },
-  Metal: { roughness: 0.3, roughness2022: 0.34, metalness: 0.92, metalness2022: 0.86 },
-  Foil: { roughness: 0.18, roughness2022: 0.22, metalness: 0.76, metalness2022: 0.7 },
-  Wood: { roughness: 0.84, roughness2022: 0.8, metalness: 0 },
-  Concrete: { roughness: 0.95, roughness2022: 0.9, metalness: 0 },
-  Brick: { roughness: 0.9, roughness2022: 0.86, metalness: 0 },
-  Glass: { roughness: 0.08, roughness2022: 0.06, metalness: 0.1, opacity: 0.45 },
-};
+export { PART_MATERIALS };
 
 const SERVICE_DEFS = [
   {
@@ -119,7 +111,7 @@ const SERVICE_DEFS = [
     id: 'material',
     name: 'MaterialService',
     icon: MATERIAL_ICON,
-    hint: 'Material presets. Parts pick a Material in Properties; these colours tint them globally.',
+    hint: 'Built-in materials can be tinted here. Custom MaterialVariants with texture maps live in the Material Manager.',
     props: [
       { key: 'use2022Materials', label: 'Use2022Materials', type: 'boolean', value: true },
       ...Object.keys(PART_MATERIALS).map((name) => ({ key: `colors.${name}`, label: name, type: 'color', value: '#ffffff' })),
@@ -168,6 +160,17 @@ function readServiceSettings() {
 
 /** Shared with applyAppearance so every part follows MaterialService. */
 let materialServiceSettings = defaultServiceSettings().material;
+
+/** Set by the Game before the world loads, and by the editor on creation. */
+let materialRegistry = null;
+
+export function setMaterialRegistry(registry) {
+  materialRegistry = registry ?? null;
+}
+
+export function getMaterialRegistry() {
+  return materialRegistry;
+}
 
 export function setMaterialServiceSettings(settings) {
   materialServiceSettings = settings ?? defaultServiceSettings().material;
@@ -294,18 +297,71 @@ function ownMaterial(mesh) {
   return mesh.userData.editorMaterial;
 }
 
-/** Applies Color3-style tint and transparency to every mesh under the placement root. */
+/**
+ * Smart wrap: rebuilds UVs from each face's size so a stretched part keeps a
+ * constant texel density. Roblox does this with StudsPerTile U/V; here the same
+ * numbers drive per-face UV scaling (a 4×1×6 brick block still reads as brick).
+ */
+export function applyTextureWrap(root, placement, render = null) {
+  if (!root || !placement?.primitiveType) return;
+  const tileU = Math.max(0.05, render?.studsPerTileU ?? 3);
+  const tileV = Math.max(0.05, render?.studsPerTileV ?? 3);
+  const useTiling = Boolean(render?.map);
+  const scale = placement.scale ?? [1, 1, 1];
+  const round = placement.primitiveType === 'sphere' || placement.primitiveType === 'cylinder' || placement.primitiveType === 'cone';
+
+  root.traverse((object) => {
+    if (!object.isMesh || !object.geometry) return;
+    const uv = object.geometry.attributes.uv;
+    if (!uv) return;
+    if (!object.geometry.userData.baseUv) {
+      object.geometry.userData.baseUv = Float32Array.from(uv.array);
+    }
+    const base = object.geometry.userData.baseUv;
+    const normal = object.geometry.attributes.normal;
+    for (let index = 0; index < uv.count; index += 1) {
+      let uScale = 1;
+      let vScale = 1;
+      if (useTiling) {
+        if (round) {
+          // Round shapes already wrap around their own UV seam; scale uniformly.
+          const width = (Math.abs(scale[0]) + Math.abs(scale[2])) / 2;
+          uScale = width / tileU;
+          vScale = Math.abs(scale[1]) / tileV;
+        } else {
+          let axis = 'y';
+          if (normal) {
+            const nx = Math.abs(normal.getX(index));
+            const ny = Math.abs(normal.getY(index));
+            const nz = Math.abs(normal.getZ(index));
+            axis = nx >= ny && nx >= nz ? 'x' : (ny >= nz ? 'y' : 'z');
+          }
+          if (axis === 'x') { uScale = Math.abs(scale[2]) / tileU; vScale = Math.abs(scale[1]) / tileV; }
+          else if (axis === 'y') { uScale = Math.abs(scale[0]) / tileU; vScale = Math.abs(scale[2]) / tileV; }
+          else { uScale = Math.abs(scale[0]) / tileU; vScale = Math.abs(scale[1]) / tileV; }
+        }
+      }
+      uv.setXY(index, base[index * 2] * uScale, base[index * 2 + 1] * vScale);
+    }
+    uv.needsUpdate = true;
+  });
+}
+
+/** Applies Color3-style tint, material maps and transparency to every mesh under the placement root. */
 export function applyAppearance(root, placement) {
   if (!root) return;
   const fallback = placement.primitiveType ? DEFAULT_COLORS[placement.primitiveType] : DEFAULT_COLORS.gltf;
-  const materialName = PART_MATERIALS[placement.material] ? placement.material : 'Plastic';
   // Imported meshes keep their own PBR look until a Material is assigned to them.
-  const preset = placement.material || placement.primitiveType ? PART_MATERIALS[materialName] : null;
+  const materialId = placement.material ?? (placement.primitiveType ? 'Plastic' : null);
+  const render = materialId ? materialRegistry?.renderFor(materialId) ?? null : null;
   const use2022 = materialServiceSettings.use2022Materials !== false;
-  const tint = preset ? (materialServiceSettings[`colors.${materialName}`] ?? '#ffffff') : '#ffffff';
+  // MaterialService colours only tint built-in materials; variants own their maps.
+  const tintKey = render && !render.custom ? render.baseMaterial : null;
+  const tint = tintKey ? (materialServiceSettings[`colors.${tintKey}`] ?? '#ffffff') : '#ffffff';
   const color = new THREE.Color(placement.color || fallback).multiply(new THREE.Color(tint));
+  if (render?.baseColor) color.multiply(new THREE.Color(render.baseColor));
   const opacity = 1 - THREE.MathUtils.clamp(placement.transparency ?? 0, 0, 1);
-  const surfaceOpacity = opacity * (preset?.opacity ?? 1);
+  const surfaceOpacity = opacity * (render?.opacity ?? 1);
   // Decals keep their alpha channel even when the transparency slider is at 0.
   const decal = placement.assetKind === 'decal';
 
@@ -314,22 +370,29 @@ export function applyAppearance(root, placement) {
     const material = ownMaterial(object);
     const apply = (entry) => {
       entry.color.copy(color);
-      if (preset) {
-        entry.roughness = use2022 ? (preset.roughness2022 ?? preset.roughness) : preset.roughness;
-        entry.metalness = use2022 ? (preset.metalness2022 ?? preset.metalness) : preset.metalness;
+      if (render) {
+        entry.roughness = render.roughnessMap ? 1 : (use2022 ? render.roughness2022 : render.roughness);
+        entry.metalness = render.metalnessMap ? 1 : (use2022 ? render.metalness2022 : render.metalness);
+        entry.map = render.map ?? null;
+        entry.normalMap = render.normalMap ?? null;
+        entry.roughnessMap = render.roughnessMap ?? null;
+        entry.metalnessMap = render.metalnessMap ?? null;
+        if (entry.normalScale) entry.normalScale.set(1, 1);
         if (entry.emissive) {
-          entry.emissive.copy(preset.emissive ? color : new THREE.Color(0x000000));
-          entry.emissiveIntensity = preset.emissive ?? 1;
+          entry.emissive.copy(render.emissive ? color : new THREE.Color(0x000000));
+          entry.emissiveIntensity = render.emissive ?? 1;
         }
       }
       entry.opacity = surfaceOpacity;
-      entry.transparent = surfaceOpacity < 1 || decal || Boolean(preset?.emissive);
-      entry.depthWrite = !decal && surfaceOpacity > 0.98 && !preset?.emissive;
+      entry.transparent = surfaceOpacity < 1 || decal || Boolean(render?.emissive);
+      entry.depthWrite = !decal && surfaceOpacity > 0.98 && !render?.emissive;
       entry.needsUpdate = true;
     };
     if (Array.isArray(material)) material.forEach(apply);
     else apply(material);
   });
+
+  applyTextureWrap(root, placement, render);
 }
 
 function uniqueNameList(names, base) {
@@ -341,7 +404,7 @@ function uniqueNameList(names, base) {
 }
 
 export class WorldEditor {
-  constructor({ scene, camera, canvas, player, placements, assetLibrary, assetFactory, renderer, sun, hemisphere, physics }) {
+  constructor({ scene, camera, canvas, player, placements, assetLibrary, assetFactory, renderer, sun, hemisphere, physics, materialRegistry }) {
     this.scene = scene;
     this.camera = camera;
     this.canvas = canvas;
@@ -353,6 +416,9 @@ export class WorldEditor {
     this.sun = sun ?? null;
     this.hemisphere = hemisphere ?? null;
     this.physics = physics ?? null;
+    this.materialRegistry = materialRegistry ?? null;
+    this.materialManager = null;
+    this.materialThumbnails = materialRegistry ? new MaterialThumbnails(materialRegistry) : null;
     this.enabled = false;
 
     /** Studio-style services shown above the world tree in the Explorer. */
@@ -642,6 +708,11 @@ export class WorldEditor {
                   <button class="ribbon-btn danger" data-action="delete" title="Delete (Del)">${ACTION_ICONS.delete}<span>DELETE</span></button>
                 </div>
               </div>
+
+              <div class="ribbon-group ribbon-material-group">
+                <span class="ribbon-label">Material</span>
+                <div class="material-strip"></div>
+              </div>
             </div>
 
             <div class="ribbon-panel" data-panel="assets">
@@ -732,9 +803,15 @@ export class WorldEditor {
                 </div>
               </div>
               <div class="editor-swatches"></div>
-              <div class="prop-line">
+              <div class="prop-line material-line">
                 <span class="prop-key">Material</span>
-                <select class="prop-material prop-input"></select>
+                <div class="material-picker">
+                  <button class="material-picker-button" type="button" title="Choose a material">
+                    <img class="material-picker-thumb" alt="">
+                    <span class="material-picker-name">Plastic</span>
+                    <span class="material-picker-caret">▾</span>
+                  </button>
+                </div>
               </div>
               <div class="prop-line">
                 <span class="prop-key">Opacity</span>
@@ -760,6 +837,14 @@ export class WorldEditor {
           </div>
         </section>
       </aside>
+
+      <div class="material-picker-menu" hidden>
+        <div class="material-picker-search">
+          <input type="text" placeholder="Search materials…" spellcheck="false">
+        </div>
+        <div class="material-picker-grid"></div>
+        <button class="material-picker-manage" type="button" data-action="material-manager">MANAGE MATERIALS</button>
+      </div>
 
       <div class="editor-marquee" hidden></div>
     `;
@@ -793,7 +878,13 @@ export class WorldEditor {
     this.colorValue = this.root.querySelector('.prop-color-value');
     this.propsObject = this.root.querySelector('.props-object');
     this.serviceBody = this.root.querySelector('.props-service');
-    this.materialInput = this.root.querySelector('.prop-material');
+    this.materialPickerButton = this.root.querySelector('.material-picker-button');
+    this.materialPickerThumb = this.root.querySelector('.material-picker-thumb');
+    this.materialPickerName = this.root.querySelector('.material-picker-name');
+    this.materialPickerMenu = this.root.querySelector('.material-picker-menu');
+    this.materialPickerGrid = this.root.querySelector('.material-picker-grid');
+    this.materialPickerSearch = this.root.querySelector('.material-picker-search input');
+    this.activeMaterialId = null;
     this.transparencyInput = this.root.querySelector('.prop-transparency');
     this.transparencyValue = this.root.querySelector('.prop-transparency-value');
     this.undoButton = this.root.querySelector('[data-action="undo"]');
@@ -874,22 +965,182 @@ export class WorldEditor {
     });
     this.transparencyInput.addEventListener('change', () => this.endFieldEdit());
 
-    if (this.materialInput) {
-      for (const name of Object.keys(PART_MATERIALS)) {
-        const option = document.createElement('option');
-        option.value = name;
-        option.textContent = name;
-        this.materialInput.appendChild(option);
+    this.initMaterialPicker();
+    this.refreshMaterialStrip();
+
+    this.materialRegistry?.onChange((detail) => {
+      if (detail.type === 'texture') {
+        this.reapplyMaterials(detail.id);
+        return;
       }
-      this.materialInput.addEventListener('change', () => {
-        this.beginFieldEdit();
-        this.applyMaterial(this.materialInput.value);
-        this.endFieldEdit();
-      });
-    }
+      this.handleMaterialLibraryChange(detail.id);
+    });
 
     this.initPanelResizers();
     this.applyPanelSizes();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Materials                                                          */
+  /* ------------------------------------------------------------------ */
+
+  initMaterialPicker() {
+    if (!this.materialPickerButton) return;
+    this.materialPickerButton.addEventListener('click', () => {
+      if (this.materialPickerMenu.hidden) this.openMaterialPicker();
+      else this.closeMaterialPicker();
+    });
+    this.materialPickerSearch?.addEventListener('input', () => {
+      this.renderMaterialPicker(this.materialPickerSearch.value);
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (!this.materialPickerMenu || this.materialPickerMenu.hidden) return;
+      if (this.materialPickerMenu.contains(event.target)) return;
+      if (this.materialPickerButton.contains(event.target)) return;
+      this.closeMaterialPicker();
+    }, true);
+  }
+
+  paintMaterialThumb(img, id, size = 40) {
+    if (!img || !this.materialThumbnails) return;
+    img.dataset.materialId = id;
+    this.materialThumbnails.thumbnail(id, size).then((url) => {
+      if (img.dataset.materialId === id) img.src = url;
+    }).catch(() => {});
+  }
+
+  openMaterialPicker() {
+    if (!this.materialPickerMenu) return;
+    this.materialPickerMenu.hidden = false;
+    if (this.materialPickerSearch) this.materialPickerSearch.value = '';
+    this.renderMaterialPicker('');
+    const buttonRect = this.materialPickerButton.getBoundingClientRect();
+    const menuRect = this.materialPickerMenu.getBoundingClientRect();
+    const left = Math.max(8, Math.min(window.innerWidth - menuRect.width - 8, buttonRect.right - menuRect.width));
+    const top = Math.max(8, Math.min(window.innerHeight - menuRect.height - 8, buttonRect.bottom + 4));
+    this.materialPickerMenu.style.left = `${left}px`;
+    this.materialPickerMenu.style.top = `${top}px`;
+    this.materialPickerSearch?.focus();
+  }
+
+  closeMaterialPicker() {
+    if (this.materialPickerMenu) this.materialPickerMenu.hidden = true;
+  }
+
+  renderMaterialPicker(filter = '') {
+    if (!this.materialPickerGrid || !this.materialRegistry) return;
+    const needle = filter.trim().toLowerCase();
+    const materials = this.materialRegistry.list().filter((material) => material.name.toLowerCase().includes(needle));
+    const options = materials.map((material) => {
+      const key = material.builtIn ? material.name : material.id;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'material-picker-option';
+      button.dataset.materialId = key;
+      button.title = material.name;
+      button.innerHTML = '<img alt=""><span></span>';
+      button.querySelector('span').textContent = material.name;
+      button.classList.toggle('active', key === this.activeMaterialId);
+      this.paintMaterialThumb(button.querySelector('img'), key, 44);
+      return button;
+    });
+    if (!options.length) {
+      const empty = document.createElement('p');
+      empty.className = 'material-picker-empty';
+      empty.textContent = 'No materials match.';
+      this.materialPickerGrid.replaceChildren(empty);
+      return;
+    }
+    this.materialPickerGrid.replaceChildren(...options);
+  }
+
+  syncMaterialPicker(placement) {
+    if (!this.materialPickerButton) return;
+    const disabled = !placement || Boolean(placement.isFolder);
+    this.materialPickerButton.disabled = disabled;
+
+    let id = null;
+    let label = disabled ? '—' : 'Imported';
+    if (placement && !placement.isFolder) {
+      if (placement.isModel) {
+        const materials = [...new Set(this.descendants(placement)
+          .filter((child) => !child.isFolder && !child.isModel && child.material)
+          .map((child) => child.material))];
+        if (materials.length === 1) id = materials[0];
+        else if (materials.length > 1) { id = '__mixed'; label = 'Mixed'; }
+      } else {
+        id = placement.material ?? (placement.primitiveType ? 'Plastic' : null);
+      }
+      if (id && id !== '__mixed') {
+        const entry = this.materialRegistry?.get(id);
+        label = entry?.name ?? (String(id).startsWith('mat-') ? 'Missing material' : String(id));
+      }
+    }
+
+    this.activeMaterialId = id;
+    if (this.materialPickerName) this.materialPickerName.textContent = label;
+    if (this.materialPickerThumb) {
+      if (id && id !== '__mixed') this.paintMaterialThumb(this.materialPickerThumb, id, 28);
+      else this.materialPickerThumb.removeAttribute('src');
+    }
+    this.materialPickerGrid?.querySelectorAll('.material-picker-option').forEach((option) => {
+      option.classList.toggle('active', option.dataset.materialId === id);
+    });
+  }
+
+  refreshMaterialStrip() {
+    const strip = this.root?.querySelector('.material-strip');
+    if (!strip || !this.materialRegistry) return;
+    const materials = this.materialRegistry.list();
+    const buttons = materials.map((material) => {
+      const key = material.builtIn ? material.name : material.id;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'material-strip-btn';
+      button.dataset.materialId = key;
+      button.title = material.name;
+      button.innerHTML = '<img alt=""><span></span>';
+      button.querySelector('span').textContent = material.name;
+      this.paintMaterialThumb(button.querySelector('img'), key, 34);
+      return button;
+    });
+    const manage = document.createElement('button');
+    manage.type = 'button';
+    manage.className = 'material-strip-btn material-strip-manage';
+    manage.dataset.action = 'material-manager';
+    manage.title = 'Open the Material Manager';
+    manage.innerHTML = `${MATERIAL_ICON}<span>MANAGE</span>`;
+    strip.replaceChildren(...buttons, manage);
+  }
+
+  openMaterialManager() {
+    if (!this.materialRegistry || !this.materialThumbnails) return;
+    if (!this.materialManager) {
+      this.materialManager = new MaterialManager({
+        registry: this.materialRegistry,
+        thumbnails: this.materialThumbnails,
+      });
+      this.materialManager.mount(this.root);
+    }
+    const id = this.activeMaterialId && this.activeMaterialId !== '__mixed' ? this.activeMaterialId : null;
+    this.materialManager.open(id);
+  }
+
+  handleMaterialLibraryChange(id = null) {
+    if (id) this.materialThumbnails?.invalidate(id);
+    else this.materialThumbnails?.invalidateAll?.();
+    this.renderMaterialPicker(this.materialPickerSearch?.value ?? '');
+    this.refreshMaterialStrip();
+    this.reapplyMaterials();
+    this.syncProperties();
+  }
+
+  reapplyMaterials(materialId = null) {
+    for (const placement of this.placements) {
+      if (placement.isFolder || placement.isModel) continue;
+      if (materialId && placement.material !== materialId) continue;
+      applyAppearance(placement.root, placement);
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -987,6 +1238,14 @@ export class WorldEditor {
       return;
     }
     if (button.dataset.command) { this.runCommand(button.dataset.command); return; }
+    if (button.dataset.materialId) {
+      this.beginFieldEdit();
+      this.applyMaterial(button.dataset.materialId);
+      this.endFieldEdit();
+      this.closeMaterialPicker();
+      return;
+    }
+    if (button.dataset.action === 'material-manager') { this.openMaterialManager(); return; }
 
     if (button.dataset.action === 'play') this.enterPlay();
     if (button.dataset.action === 'edit') this.enterEdit();
@@ -1773,12 +2032,22 @@ export class WorldEditor {
   }
 
   applyMaterial(name) {
-    if (!this.selection.length || !PART_MATERIALS[name]) return;
+    if (!this.selection.length || !this.materialRegistry?.get(name)) return;
+    const targets = [];
     for (const placement of this.selection) {
-      if (placement.isModel || placement.isFolder) continue;
+      if (placement.isFolder) continue;
+      if (placement.isModel) {
+        targets.push(...this.descendants(placement).filter((child) => !child.isFolder && !child.isModel));
+        continue;
+      }
+      targets.push(placement);
+    }
+    for (const placement of targets) {
       placement.material = name;
       applyAppearance(placement.root, placement);
     }
+    this.reapplyMaterials(name);
+    this.syncMaterialPicker(this.selected);
   }
 
   applyTransparency(value) {
@@ -1801,6 +2070,9 @@ export class WorldEditor {
       placement.root.position.fromArray(placement.position);
       placement.root.rotation.fromArray(placement.rotation);
       placement.root.scale.fromArray(placement.scale);
+      if (placement.primitiveType) {
+        applyTextureWrap(placement.root, placement, this.materialRegistry?.renderFor(placement.material ?? 'Plastic') ?? null);
+      }
     }
     this.refreshExplorer();
   }
@@ -1853,10 +2125,7 @@ export class WorldEditor {
     }
     if (this.colorValue) this.colorValue.textContent = color;
 
-    if (this.materialInput) {
-      this.materialInput.disabled = disabled || Boolean(placement?.isModel) || Boolean(placement?.isFolder);
-      if (document.activeElement !== this.materialInput) this.materialInput.value = placement?.material ?? 'Plastic';
-    }
+    this.syncMaterialPicker(placement);
 
     const transparency = placement ? Math.round((placement.transparency ?? 0) * 100) : 0;
     if (this.transparencyInput) {
@@ -1886,6 +2155,18 @@ export class WorldEditor {
     this.serviceBody.appendChild(hint);
     for (const prop of service.props) {
       this.serviceBody.appendChild(this.createServiceField(service, prop));
+    }
+    if (service.id === 'material') {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'material-service-open';
+      button.dataset.action = 'material-manager';
+      button.textContent = 'OPEN MATERIAL MANAGER';
+      this.serviceBody.appendChild(button);
+      const note = document.createElement('p');
+      note.className = 'service-hint';
+      note.textContent = 'Custom variants (texture maps, BaseMaterial, StudsPerTile) are created in the Material Manager. Parts pick them from the Material property.';
+      this.serviceBody.appendChild(note);
     }
   }
 
@@ -2433,6 +2714,10 @@ export class WorldEditor {
       if (this.scaleDrag) this.applyAnchoredScale();
       else if (this.modelScaleDrag) this.applyUniformModelScale();
       this.writePlacementTransform(this.selected);
+    }
+    for (const placement of this.selection) {
+      if (!placement.primitiveType) continue;
+      applyTextureWrap(placement.root, placement, this.materialRegistry?.renderFor(placement.material ?? 'Plastic') ?? null);
     }
     this.updateHelpers();
     this.syncProperties();

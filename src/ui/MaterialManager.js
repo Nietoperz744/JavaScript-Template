@@ -1,0 +1,486 @@
+import { BUILTIN_MATERIALS, createMaterialVariantId, groupMaterialFiles } from '../world/materials.js';
+
+const MAP_SLOTS = [
+  ['color', 'ColorMap', 'Colour map'],
+  ['normal', 'NormalMap', 'Normal map'],
+  ['roughness', 'RoughnessMap', 'Roughness map'],
+  ['metalness', 'MetalnessMap', 'Metalness map'],
+];
+
+/**
+ * Roblox Studio's Material Manager, ported to the browser.
+ * Left: every material variant (built-ins plus customs). Right: live material
+ * ball, BaseMaterial, texture map slots and StudsPerTile for smart wrapping.
+ */
+export class MaterialManager {
+  constructor({ registry, thumbnails, onChange }) {
+    this.registry = registry;
+    this.thumbnails = thumbnails;
+    this.onChange = onChange ?? (() => {});
+    this.selectedId = null;
+    this.draft = null;
+    this.saveTimer = null;
+    this.mapInput = null;
+    this.mapSlot = null;
+
+    this.element = document.createElement('div');
+    this.element.className = 'material-dialog';
+    this.element.hidden = true;
+    this.element.innerHTML = `
+      <div class="material-dialog-card" role="dialog" aria-label="Material Manager">
+        <header class="panel-header">
+          <span>MATERIAL MANAGER</span>
+          <span class="material-dialog-count"></span>
+          <button class="material-dialog-close" type="button" title="Close">✕</button>
+        </header>
+        <div class="material-dialog-toolbar">
+          <button class="material-btn primary" data-mat="add" type="button">ADD VARIANT</button>
+          <button class="material-btn" data-mat="duplicate" type="button">DUPLICATE</button>
+          <span class="material-toolbar-gap"></span>
+          <button class="material-btn" data-mat="import-folder" type="button">IMPORT FOLDER</button>
+          <button class="material-btn" data-mat="import-files" type="button">IMPORT FILES</button>
+          <span class="material-dialog-status" hidden></span>
+        </div>
+        <div class="material-dialog-body">
+          <div class="material-list" role="listbox" aria-label="Materials"></div>
+          <div class="material-detail"></div>
+        </div>
+        <footer class="material-dialog-footer">
+          <span class="material-hint">BaseMaterial supplies any map you do not override. StudsPerTile controls how densely the texture wraps, so stretched parts keep the same texel density.</span>
+        </footer>
+      </div>
+    `;
+
+    this.dialogCard = this.element.querySelector('.material-dialog-card');
+    this.list = this.element.querySelector('.material-list');
+    this.detail = this.element.querySelector('.material-detail');
+    this.count = this.element.querySelector('.material-dialog-count');
+    this.status = this.element.querySelector('.material-dialog-status');
+
+    this.folderInput = document.createElement('input');
+    this.folderInput.type = 'file';
+    this.folderInput.multiple = true;
+    this.folderInput.webkitdirectory = true;
+    this.folderInput.className = 'material-file-input';
+
+    this.filesInput = document.createElement('input');
+    this.filesInput.type = 'file';
+    this.filesInput.accept = 'image/png,image/jpeg,image/webp';
+    this.filesInput.multiple = true;
+    this.filesInput.className = 'material-file-input';
+
+    this.mapFileInput = document.createElement('input');
+    this.mapFileInput.type = 'file';
+    this.mapFileInput.accept = 'image/png,image/jpeg,image/webp';
+    this.mapFileInput.className = 'material-file-input';
+
+    this.element.append(this.folderInput, this.filesInput, this.mapFileInput);
+    this.bind();
+  }
+
+  mount(container) {
+    container.append(this.element);
+  }
+
+  bind() {
+    this.element.querySelector('.material-dialog-close').addEventListener('click', () => this.close());
+    this.element.addEventListener('pointerdown', (event) => {
+      if (event.target === this.element) this.close();
+    });
+    this.dialogCard.addEventListener('closed', () => this.close());
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !this.element.hidden) {
+        event.stopPropagation();
+        this.close();
+      }
+    }, true);
+
+    this.list.addEventListener('click', (event) => {
+      const row = event.target.closest('.material-list-row');
+      if (!row) return;
+      this.select(row.dataset.materialId);
+    });
+
+    this.element.addEventListener('click', (event) => {
+      const action = event.target.closest('[data-mat]')?.dataset.mat;
+      if (!action) return;
+      if (action === 'add') this.addVariant();
+      else if (action === 'duplicate') this.duplicateVariant();
+      else if (action === 'import-folder') this.folderInput.click();
+      else if (action === 'import-files') this.filesInput.click();
+      else if (action === 'delete') this.deleteVariant();
+    });
+
+    this.folderInput.addEventListener('change', () => this.importFiles([...this.folderInput.files]));
+    this.filesInput.addEventListener('change', () => this.importFiles([...this.filesInput.files]));
+    this.mapFileInput.addEventListener('change', () => {
+      const file = this.mapFileInput.files?.[0];
+      if (file && this.draft && this.mapSlot) this.setMap(this.mapSlot, file);
+      this.mapFileInput.value = '';
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+
+  open(selectedId = null) {
+    this.element.hidden = false;
+    if (selectedId) this.selectedId = selectedId;
+    this.renderList();
+    this.select(this.selectedId ?? this.registry.list()[0]?.id ?? 'Plastic');
+  }
+
+  close() {
+    this.flushDraft();
+    this.element.hidden = true;
+  }
+
+  get isOpen() {
+    return !this.element.hidden;
+  }
+
+  setStatus(text) {
+    if (!text) {
+      this.status.hidden = true;
+      this.status.textContent = '';
+      return;
+    }
+    this.status.hidden = false;
+    this.status.textContent = text;
+  }
+
+  renderList() {
+    const materials = this.registry.list();
+    this.count.textContent = `${materials.length} MATERIALS`;
+    const rows = materials.map((material) => {
+      const row = document.createElement('div');
+      row.className = 'material-list-row';
+      row.dataset.materialId = material.id;
+      row.setAttribute('role', 'option');
+      if (material.id === this.selectedId) row.classList.add('active');
+      row.innerHTML = `
+        <img class="material-list-thumb" alt="">
+        <span class="material-list-body">
+          <span class="material-list-name"></span>
+          <span class="material-list-tag"></span>
+        </span>
+      `;
+      row.querySelector('.material-list-name').textContent = material.name;
+      row.querySelector('.material-list-tag').textContent = material.builtIn ? 'BUILT-IN' : `CUSTOM · ${material.baseMaterial ?? 'Plastic'}`;
+      if (!material.builtIn) row.classList.add('custom');
+      this.paintThumb(row.querySelector('.material-list-thumb'), material.id, 40);
+      return row;
+    });
+    this.list.replaceChildren(...rows);
+  }
+
+  paintThumb(img, id, size = 40) {
+    img.dataset.materialId = id;
+    img.src = '';
+    this.thumbnails.thumbnail(id, size).then((url) => {
+      if (img.dataset.materialId === id) img.src = url;
+    }).catch(() => {});
+  }
+
+  select(id) {
+    this.flushDraft();
+    const material = this.registry.get(id);
+    if (!material) return;
+    this.selectedId = id;
+    this.list.querySelectorAll('.material-list-row').forEach((row) => {
+      row.classList.toggle('active', row.dataset.materialId === id);
+    });
+    this.draft = this.registry.isCustom(id) ? this.cloneCustom(material) : null;
+    this.renderDetail(material);
+  }
+
+  cloneCustom(material) {
+    const maps = {};
+    for (const [slot] of MAP_SLOTS) {
+      if (material.maps?.[slot]) maps[slot] = { ...material.maps[slot] };
+    }
+    return {
+      id: material.id,
+      name: material.name,
+      baseMaterial: material.baseMaterial ?? 'Plastic',
+      studsPerTileU: Number(material.studsPerTileU) || 3,
+      studsPerTileV: Number(material.studsPerTileV) || 3,
+      maps,
+      createdAt: material.createdAt,
+    };
+  }
+
+  renderDetail(material) {
+    const builtIn = !this.registry.isCustom(material.id);
+    const materialKey = builtIn ? material.name : material.id;
+    this.detail.replaceChildren();
+    if (builtIn) {
+      this.detail.innerHTML = `
+        <div class="material-preview"><img class="material-preview-image" alt=""></div>
+        <div class="material-detail-fields">
+          <div class="material-readonly-name"></div>
+          <p class="material-readonly-hint">Built-in material · read only. Duplicate it to create an editable MaterialVariant.</p>
+          <div class="material-detail-actions">
+            <button class="material-btn primary" data-mat="duplicate" type="button">DUPLICATE TO CUSTOMISE</button>
+          </div>
+        </div>
+      `;
+      this.detail.querySelector('.material-readonly-name').textContent = material.name;
+      this.paintPreview(materialKey);
+      return;
+    }
+
+    this.detail.innerHTML = `
+      <div class="material-preview">
+        <img class="material-preview-image" alt="">
+        <span class="material-preview-label">PREVIEW</span>
+      </div>
+      <div class="material-detail-fields">
+        <label class="material-field">
+          <span>Name</span>
+          <input class="material-name-input" type="text" spellcheck="false">
+        </label>
+        <label class="material-field">
+          <span>BaseMaterial</span>
+          <select class="material-base-select"></select>
+        </label>
+        <div class="material-field material-field-split">
+          <label><span>StudsPerTileU</span><input class="material-studs-u" type="number" min="0.25" max="64" step="0.25"></label>
+          <label><span>StudsPerTileV</span><input class="material-studs-v" type="number" min="0.25" max="64" step="0.25"></label>
+        </div>
+        <div class="material-maps"></div>
+        <div class="material-detail-actions">
+          <button class="material-btn danger" data-mat="delete" type="button">DELETE VARIANT</button>
+        </div>
+      </div>
+    `;
+
+    const nameInput = this.detail.querySelector('.material-name-input');
+    const baseSelect = this.detail.querySelector('.material-base-select');
+    const studsU = this.detail.querySelector('.material-studs-u');
+    const studsV = this.detail.querySelector('.material-studs-v');
+    nameInput.value = this.draft.name;
+    for (const definition of BUILTIN_MATERIALS) {
+      const option = document.createElement('option');
+      option.value = definition.name;
+      option.textContent = definition.name;
+      baseSelect.appendChild(option);
+    }
+    baseSelect.value = this.draft.baseMaterial;
+    studsU.value = String(this.draft.studsPerTileU);
+    studsV.value = String(this.draft.studsPerTileV);
+
+    nameInput.addEventListener('input', () => {
+      this.draft.name = nameInput.value;
+      this.scheduleSave();
+    });
+    baseSelect.addEventListener('change', () => {
+      this.draft.baseMaterial = baseSelect.value;
+      this.scheduleSave();
+    });
+    studsU.addEventListener('input', () => {
+      this.draft.studsPerTileU = Math.max(0.25, Number(studsU.value) || 3);
+      this.scheduleSave();
+    });
+    studsV.addEventListener('input', () => {
+      this.draft.studsPerTileV = Math.max(0.25, Number(studsV.value) || 3);
+      this.scheduleSave();
+    });
+
+    const mapsHost = this.detail.querySelector('.material-maps');
+    for (const [slot, label] of MAP_SLOTS) {
+      const row = document.createElement('div');
+      row.className = 'material-map-row';
+      row.dataset.slot = slot;
+      row.innerHTML = `
+        <img class="material-map-thumb" alt="">
+        <span class="material-map-body">
+          <span class="material-map-label">${label}</span>
+          <span class="material-map-name">Base material</span>
+        </span>
+        <button class="material-btn" data-map-action="choose" type="button">CHOOSE</button>
+        <button class="material-btn" data-map-action="clear" type="button">CLEAR</button>
+      `;
+      row.querySelector('[data-map-action="choose"]').addEventListener('click', () => {
+        this.mapSlot = slot;
+        this.mapFileInput.click();
+      });
+      row.querySelector('[data-map-action="clear"]').addEventListener('click', () => {
+        delete this.draft.maps[slot];
+        this.scheduleSave(true);
+      });
+      mapsHost.appendChild(row);
+      this.refreshMapRow(row, slot);
+    }
+
+    this.paintPreview(materialKey);
+  }
+
+  refreshMapRow(row, slot) {
+    const map = this.draft?.maps?.[slot];
+    const name = row.querySelector('.material-map-name');
+    const thumb = row.querySelector('.material-map-thumb');
+    row.classList.toggle('has-map', Boolean(map));
+    if (map?.blob) {
+      name.textContent = map.name ?? 'Custom map';
+      const url = URL.createObjectURL(map.blob);
+      thumb.src = url;
+      thumb.onload = () => URL.revokeObjectURL(url);
+      thumb.classList.add('filled');
+    } else {
+      name.textContent = 'Base material';
+      thumb.removeAttribute('src');
+      thumb.classList.remove('filled');
+    }
+  }
+
+  setMap(slot, file) {
+    if (!this.draft) return;
+    this.draft.maps[slot] = {
+      blob: file,
+      name: file.name,
+      token: `${file.name}:${file.size}:${Date.now()}`,
+    };
+    const row = this.detail.querySelector(`.material-map-row[data-slot="${slot}"]`);
+    if (row) this.refreshMapRow(row, slot);
+    this.scheduleSave(true);
+  }
+
+  scheduleSave(immediate = false) {
+    if (!this.draft) return;
+    clearTimeout(this.saveTimer);
+    const run = () => this.flushDraft();
+    if (immediate) run();
+    else this.saveTimer = setTimeout(run, 320);
+  }
+
+  flushDraft() {
+    clearTimeout(this.saveTimer);
+    this.saveTimer = null;
+    if (!this.draft) return;
+    if (!this.registry.get(this.draft.id)) { this.draft = null; return; }
+    const record = {
+      ...this.draft,
+      name: (this.draft.name ?? '').trim() || this.draft.baseMaterial || 'Material',
+      maps: { ...this.draft.maps },
+    };
+    this.draft = this.cloneCustom(record);
+    this.registry.saveCustom(record).then(() => {
+      this.thumbnails.invalidate(record.id);
+      this.renderList();
+      this.paintPreview(record.id);
+      this.onChange({ id: record.id });
+    });
+  }
+
+  paintPreview(id) {
+    if (!id) return;
+    const img = this.detail.querySelector('.material-preview-image');
+    if (!img) return;
+    img.dataset.materialId = id;
+    img.classList.add('loading');
+    this.thumbnails.thumbnail(id, 256).then((url) => {
+      if (img.dataset.materialId !== id) return;
+      img.src = url;
+      img.classList.remove('loading');
+    }).catch(() => img.classList.remove('loading'));
+  }
+
+  uniqueName(base) {
+    const used = new Set(this.registry.list().map((material) => material.name.toLowerCase()));
+    if (!used.has(base.toLowerCase())) return base;
+    let index = 2;
+    while (used.has(`${base} ${index}`.toLowerCase())) index += 1;
+    return `${base} ${index}`;
+  }
+
+  async addVariant(baseMaterial = null) {
+    const source = this.registry.get(this.selectedId);
+    const base = baseMaterial
+      ?? (source && !this.registry.isCustom(source.id) ? source.name : source?.baseMaterial)
+      ?? 'Plastic';
+    const record = {
+      id: createMaterialVariantId(),
+      name: this.uniqueName(`${base} Variant`),
+      baseMaterial: base,
+      studsPerTileU: 3,
+      studsPerTileV: 3,
+      maps: {},
+      createdAt: Date.now(),
+    };
+    await this.registry.saveCustom(record);
+    this.renderList();
+    this.select(record.id);
+    this.onChange({ id: record.id });
+    this.setStatus(`Created ${record.name}`);
+  }
+
+  async duplicateVariant() {
+    const source = this.registry.get(this.selectedId);
+    if (!source) return;
+    const record = {
+      id: createMaterialVariantId(),
+      name: this.uniqueName(`${source.name} Copy`),
+      baseMaterial: this.registry.isCustom(source.id) ? source.baseMaterial : source.name,
+      studsPerTileU: Number(source.studsPerTileU) || 3,
+      studsPerTileV: Number(source.studsPerTileV) || 3,
+      maps: {},
+      createdAt: Date.now(),
+    };
+    if (this.registry.isCustom(source.id)) {
+      for (const [slot] of MAP_SLOTS) {
+        if (source.maps?.[slot]) record.maps[slot] = { ...source.maps[slot] };
+      }
+    }
+    await this.registry.saveCustom(record);
+    this.renderList();
+    this.select(record.id);
+    this.onChange({ id: record.id });
+    this.setStatus(`Created ${record.name}`);
+  }
+
+  async deleteVariant() {
+    const material = this.registry.get(this.selectedId);
+    if (!material || !this.registry.isCustom(material.id)) return;
+    const name = material.name;
+    // Do not let the autosave flush resurrect the record we are deleting.
+    clearTimeout(this.saveTimer);
+    this.saveTimer = null;
+    this.draft = null;
+    await this.registry.removeCustom(material.id);
+    this.selectedId = 'Plastic';
+    this.renderList();
+    this.select('Plastic');
+    this.onChange({ id: material.id, removed: true });
+    this.setStatus(`Deleted ${name}`);
+  }
+
+  async importFiles(files) {
+    if (!files.length) return;
+    this.setStatus('Reading material maps…');
+    const groups = await groupMaterialFiles(files);
+    if (!groups.length) {
+      this.setStatus('No material map sets found. Name maps like Brick_Color.png / Brick_Normal.png.');
+      return;
+    }
+    let firstId = null;
+    for (const group of groups) {
+      const record = {
+        id: createMaterialVariantId(),
+        name: this.uniqueName(group.name),
+        baseMaterial: group.baseMaterial,
+        studsPerTileU: 3,
+        studsPerTileV: 3,
+        maps: { ...group.maps },
+        createdAt: Date.now(),
+      };
+      await this.registry.saveCustom(record);
+      if (!firstId) firstId = record.id;
+    }
+    this.renderList();
+    this.select(firstId);
+    this.onChange({ id: firstId });
+    this.setStatus(`Imported ${groups.length} material${groups.length === 1 ? '' : 's'}`);
+    this.folderInput.value = '';
+    this.filesInput.value = '';
+  }
+}
