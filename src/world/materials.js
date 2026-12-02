@@ -1145,9 +1145,9 @@ export class MaterialRegistry {
 /* ------------------------------------------------------------------ */
 
 const MAP_SUFFIXES = [
-  { slot: 'color', tests: ['colormap', 'color', 'colour', 'albedo', 'basecolor', 'diffuse', 'base_color'] },
-  { slot: 'normal', tests: ['normalmap', 'normal', 'nrm', 'norm'] },
-  { slot: 'roughness', tests: ['roughnessmap', 'roughness', 'rough'] },
+  { slot: 'color', tests: ['colormap', 'color', 'colour', 'albedo', 'basecolor', 'diffuse', 'diff', 'base_color'] },
+  { slot: 'normal', tests: ['normalmap', 'normal', 'nrm', 'norm', 'bump'] },
+  { slot: 'roughness', tests: ['roughnessmap', 'roughness', 'rough', 'rgh'] },
   { slot: 'metalness', tests: ['metalnessmap', 'metalness', 'metallic', 'metal'] },
 ];
 
@@ -1194,29 +1194,122 @@ export function guessBaseMaterial(name) {
   return best ?? 'Plastic';
 }
 
+function importPath(file) {
+  return String(file.webkitRelativePath || file.name).replace(/\\/g, '/').replace(/^\.\//, '');
+}
+
+function normaliseImportPath(path) {
+  const stack = [];
+  for (const part of String(path).replace(/\\/g, '/').split('/')) {
+    if (!part || part === '.') continue;
+    if (part === '..') stack.pop();
+    else stack.push(part);
+  }
+  return stack.join('/').toLowerCase();
+}
+
+/** Resolve an MTL texture path against the MTL folder, tolerating case differences. */
+function findTextureFile(path, mtlPath, fileByPath, fileByName) {
+  const clean = String(path ?? '').replace(/^['"]|['"]$/g, '').replace(/\\/g, '/');
+  const directory = mtlPath.includes('/') ? mtlPath.slice(0, mtlPath.lastIndexOf('/') + 1) : '';
+  for (const candidate of [normaliseImportPath(directory + clean), normaliseImportPath(clean)]) {
+    if (fileByPath.has(candidate)) return fileByPath.get(candidate);
+  }
+  return fileByName.get(clean.split('/').pop().toLowerCase()) ?? null;
+}
+
+/** MTL map commands may contain options before the actual texture filename. */
+function mtlTexturePath(value) {
+  const tokens = value.match(/"(?:[^"]+)"|'(?:[^']+)'|\S+/g) ?? [];
+  let index = 0;
+  const optionArgs = { '-blendu': 1, '-blendv': 1, '-boost': 1, '-mm': 2, '-o': 3, '-s': 3, '-t': 3, '-texres': 1, '-clamp': 1, '-bm': 1, '-imfchan': 1, '-type': 1 };
+  while (index < tokens.length && tokens[index].startsWith('-')) {
+    const option = tokens[index].toLowerCase();
+    index += 1;
+    const count = optionArgs[option];
+    if (count == null) continue;
+    let consumed = 0;
+    while (consumed < count && index < tokens.length && !tokens[index].startsWith('-')) {
+      if (['-o', '-s', '-t'].includes(option) && !Number.isFinite(Number(tokens[index]))) break;
+      index += 1;
+      consumed += 1;
+    }
+  }
+  return tokens.slice(index).join(' ').replace(/^['"]|['"]$/g, '');
+}
+
 /**
- * Groups loose images into Roblox MaterialVariant map sets.
- * Understands "Brick_Color.png / Brick_Normal.png", per-material folders and
- * Roblox's own "…_ColorMap/_NormalMap/_RoughnessMap/_MetalnessMap" suffixes.
+ * Imports loose Roblox texture maps and Wavefront OBJ/MTL export bundles.
+ * MTL newmtl names become MaterialVariants; map_Kd/map_Bump/map_Pr/map_Pm
+ * map to colour/normal/roughness/metalness. Environment maps are not mistaken
+ * for colour maps because they need a separate Three.js environment pipeline.
  */
 export async function groupMaterialFiles(files) {
   const groups = new Map();
+  const fileByPath = new Map();
+  const fileByName = new Map();
   for (const file of files) {
-    if (!file.type.startsWith('image/') && !/\.(png|jpe?g|webp)$/i.test(file.name)) continue;
-    const relative = String(file.webkitRelativePath || file.name).replace(/\\/g, '/');
+    const path = importPath(file);
+    fileByPath.set(normaliseImportPath(path), file);
+    fileByName.set(file.name.toLowerCase(), file);
+  }
+
+  const getGroup = (name) => {
+    const cleanName = String(name || 'Material').trim() || 'Material';
+    const key = cleanName.toLowerCase();
+    if (!groups.has(key)) groups.set(key, { name: cleanName, baseMaterial: guessBaseMaterial(cleanName), maps: {} });
+    return groups.get(key);
+  };
+  const assign = (group, slot, file) => {
+    if (!group || !slot || !file || group.maps[slot]) return;
+    group.maps[slot] = {
+      blob: file,
+      name: file.name,
+      token: \`\${file.name}:\${file.size}:\${file.lastModified}\`,
+    };
+  };
+
+  // Prefer MTL definitions because they explicitly associate image files with materials.
+  for (const mtl of files.filter((file) => /\.mtl$/i.test(file.name))) {
+    let source;
+    try { source = await mtl.text(); } catch { continue; }
+    const mtlPath = importPath(mtl);
+    let current = null;
+    for (const rawLine of source.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('#')) continue;
+      const match = line.match(/^(newmtl|map_Kd|map_Ka|map_Bump|bump|norm|map_Pr|map_Pm|map_refl)\s+(.+)$/i);
+      if (!match) continue;
+      const command = match[1].toLowerCase();
+      const value = match[2].trim();
+      if (command === 'newmtl') {
+        current = getGroup(value);
+        continue;
+      }
+      if (!current) continue;
+      let slot = null;
+      if (command === 'map_kd') slot = 'color';
+      else if (command === 'map_bump' || command === 'bump' || command === 'norm') slot = 'normal';
+      else if (command === 'map_pr') slot = 'roughness';
+      else if (command === 'map_pm') slot = 'metalness';
+      if (slot) assign(current, slot, findTextureFile(mtlTexturePath(value), mtlPath, fileByPath, fileByName));
+    }
+  }
+
+  // Also recognise common Roblox/Blender filename suffixes, including *_diff.
+  for (const file of files) {
+    if (!file.type?.startsWith('image/') && !/\.(png|jpe?g|webp)$/i.test(file.name)) continue;
+    const relative = importPath(file);
     const parts = relative.split('/');
-    const folder = parts.length > 2 ? parts[parts.length - 2] : (parts.length === 2 ? parts[0] : '');
+    const folder = parts.length > 1 ? parts[parts.length - 2] : '';
     const slot = mapSlot(file.name);
     if (!slot) continue;
     let name = variantNameFromFile(file.name);
-    if (!name || /^(color|colour|albedo|basecolor|diffuse|normal|nrm|roughness|rough|metalness|metallic)$/i.test(name)) {
+    if (!name || /^(color|colour|albedo|basecolor|diffuse|diff|normal|nrm|roughness|rough|metalness|metallic)$/i.test(name)) {
       name = folder || 'Material';
     }
-    const key = name.toLowerCase();
-    if (!groups.has(key)) {
-      groups.set(key, { name, baseMaterial: guessBaseMaterial(name), maps: {} });
-    }
-    groups.get(key).maps[slot] = { blob: file, name: file.name, token: `${file.name}:${file.size}:${file.lastModified}` };
+    assign(getGroup(name), slot, file);
   }
+
   return [...groups.values()].filter((group) => Object.keys(group.maps).length > 0);
 }
