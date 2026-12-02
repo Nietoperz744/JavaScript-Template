@@ -39,6 +39,10 @@ export class Game {
       placements: this.worldPlacements,
       assetLibrary: this.assetLibrary,
       assetFactory: this.assetFactory,
+      renderer: this.sceneData.renderer,
+      sun: this.sceneData.sun,
+      hemisphere: this.sceneData.hemisphere,
+      physics: this.physics,
     });
     this.player.setEnabled(false);
     this.resize();
@@ -81,6 +85,7 @@ export class Game {
           scale: [...(placementData.scale ?? [1, 1, 1])],
           color: placementData.color ?? null,
           transparency: placementData.transparency ?? 0,
+          material: placementData.material ?? null,
           assetKind: placementData.assetKind ?? null,
           parent: null,
           parentId: placementData.parentId ?? null,

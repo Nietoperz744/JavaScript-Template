@@ -17,7 +17,8 @@ export function createScene(container) {
   renderer.toneMappingExposure = 1.15;
   container.appendChild(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight(0xd9edff, 0x52604c, 2.0));
+  const hemisphere = new THREE.HemisphereLight(0xd9edff, 0x52604c, 2.0);
+  scene.add(hemisphere);
   const sun = new THREE.DirectionalLight(0xffedcf, 3.2);
   sun.position.set(-12, 22, 8);
   sun.castShadow = true;
@@ -42,5 +43,5 @@ export function createScene(container) {
   grid.material.opacity = 0.22;
   scene.add(grid);
 
-  return { scene, camera, renderer };
+  return { scene, camera, renderer, sun, hemisphere };
 }

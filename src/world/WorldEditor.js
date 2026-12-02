@@ -66,6 +66,103 @@ const FOLDER_ICON = svg(`<path d="M2.8 6.6h6.3l2 2.2h10.1v9.6H2.8z" fill="curren
 
 const DEFAULT_FOLDER_COLOR = '#d9b45c';
 
+const WORKSPACE_ICON = svg(`<rect x="3.2" y="3.2" width="17.6" height="17.6" ${stroke}/><path d="M3.2 9.4h17.6M9.4 9.4v11.4" ${stroke} stroke-opacity=".55"/>`);
+const LIGHTING_ICON = svg(`<circle cx="12" cy="12" r="4.4" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7" ${stroke}/>`);
+const MATERIAL_ICON = svg(`<path d="M12 2.8 21 8.4 12 14 3 8.4z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 8.4v7.2L12 21.2l9-5.6V8.4M12 14v7.2" ${stroke}/>`);
+
+/** Studio-like material presets. MaterialService can tint each one and switch the profile. */
+export const PART_MATERIALS = {
+  Plastic: { roughness: 0.72, roughness2022: 0.62, metalness: 0.02, metalness2022: 0.03 },
+  SmoothPlastic: { roughness: 0.36, roughness2022: 0.3, metalness: 0.05, metalness2022: 0.06 },
+  Neon: { roughness: 0.4, roughness2022: 0.35, metalness: 0, emissive: 1.1 },
+  Metal: { roughness: 0.3, roughness2022: 0.34, metalness: 0.92, metalness2022: 0.86 },
+  Foil: { roughness: 0.18, roughness2022: 0.22, metalness: 0.76, metalness2022: 0.7 },
+  Wood: { roughness: 0.84, roughness2022: 0.8, metalness: 0 },
+  Concrete: { roughness: 0.95, roughness2022: 0.9, metalness: 0 },
+  Brick: { roughness: 0.9, roughness2022: 0.86, metalness: 0 },
+  Glass: { roughness: 0.08, roughness2022: 0.06, metalness: 0.1, opacity: 0.45 },
+};
+
+const SERVICE_DEFS = [
+  {
+    id: 'workspace',
+    name: 'Workspace',
+    icon: WORKSPACE_ICON,
+    hint: 'Holds every part in the world. Settings apply to the live scene and play mode.',
+    props: [
+      { key: 'gravity', label: 'Gravity', type: 'number', min: 0, max: 200, step: 0.1, value: 9.81 },
+      { key: 'fieldOfView', label: 'FieldOfView', type: 'number', min: 30, max: 110, step: 1, value: 70 },
+    ],
+  },
+  {
+    id: 'lighting',
+    name: 'Lighting',
+    icon: LIGHTING_ICON,
+    hint: 'Sun, sky, fog, shadows and exposure for the whole world.',
+    props: [
+      { key: 'brightness', label: 'Brightness', type: 'number', min: 0, max: 8, step: 0.1, value: 3.2 },
+      { key: 'clockTime', label: 'ClockTime', type: 'number', min: 0, max: 24, step: 0.25, value: 13.5 },
+      { key: 'geographicLatitude', label: 'Latitude', type: 'number', min: -90, max: 90, step: 1, value: 20 },
+      { key: 'exposure', label: 'Exposure', type: 'number', min: 0.2, max: 3, step: 0.05, value: 1.15 },
+      { key: 'shadowSoftness', label: 'ShadowSoftness', type: 'number', min: 0, max: 10, step: 0.5, value: 2 },
+      { key: 'globalShadows', label: 'GlobalShadows', type: 'boolean', value: true },
+      { key: 'ambient', label: 'Ambient', type: 'color', value: '#d9edff' },
+      { key: 'outdoorAmbient', label: 'OutdoorAmbient', type: 'color', value: '#52604c' },
+      { key: 'sunColor', label: 'ColorShift_Top', type: 'color', value: '#fff2d8' },
+      { key: 'skyColor', label: 'SkyColor', type: 'color', value: '#9bb9c8' },
+      { key: 'fogColor', label: 'FogColor', type: 'color', value: '#9bb9c8' },
+      { key: 'fogStart', label: 'FogStart', type: 'number', min: 0, max: 300, step: 1, value: 24 },
+      { key: 'fogEnd', label: 'FogEnd', type: 'number', min: 1, max: 500, step: 1, value: 90 },
+    ],
+  },
+  {
+    id: 'material',
+    name: 'MaterialService',
+    icon: MATERIAL_ICON,
+    hint: 'Material presets. Parts pick a Material in Properties; these colours tint them globally.',
+    props: [
+      { key: 'use2022Materials', label: 'Use2022Materials', type: 'boolean', value: true },
+      ...Object.keys(PART_MATERIALS).map((name) => ({ key: `colors.${name}`, label: name, type: 'color', value: '#ffffff' })),
+    ],
+  },
+];
+
+const SERVICE_STORAGE_KEY = 'browser-game-services';
+
+function defaultServiceSettings() {
+  const settings = {};
+  for (const service of SERVICE_DEFS) {
+    settings[service.id] = {};
+    for (const prop of service.props) settings[service.id][prop.key] = prop.value;
+  }
+  return settings;
+}
+
+function readServiceSettings() {
+  const settings = defaultServiceSettings();
+  try {
+    const saved = JSON.parse(localStorage.getItem(SERVICE_STORAGE_KEY) ?? 'null');
+    if (saved && typeof saved === 'object') {
+      for (const service of SERVICE_DEFS) {
+        if (!saved[service.id]) continue;
+        for (const prop of service.props) {
+          if (saved[service.id][prop.key] !== undefined) settings[service.id][prop.key] = saved[service.id][prop.key];
+        }
+      }
+    }
+  } catch (error) {
+    console.warn('[Editor] Could not read service settings.', error);
+  }
+  return settings;
+}
+
+/** Shared with applyAppearance so every part follows MaterialService. */
+let materialServiceSettings = defaultServiceSettings().material;
+
+export function setMaterialServiceSettings(settings) {
+  materialServiceSettings = settings ?? defaultServiceSettings().material;
+}
+
 const TOOL_ICONS = {
   select: svg(`<path d="M6.4 3.4 19 11.6l-5.7 1.6-2.1 5.4z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`),
   translate: svg(`<path d="M12 3.4v17.2M3.4 12h17.2" ${stroke}/><path d="m9.4 6.4 2.6-2.6 2.6 2.6M9.4 17.6l2.6 2.6 2.6-2.6M6.4 9.4 3.8 12l2.6 2.6M17.6 9.4 20.2 12l-2.6 2.6" ${stroke}/>`),
@@ -191,8 +288,14 @@ function ownMaterial(mesh) {
 export function applyAppearance(root, placement) {
   if (!root) return;
   const fallback = placement.primitiveType ? DEFAULT_COLORS[placement.primitiveType] : DEFAULT_COLORS.gltf;
-  const color = new THREE.Color(placement.color || fallback);
+  const materialName = PART_MATERIALS[placement.material] ? placement.material : 'Plastic';
+  // Imported meshes keep their own PBR look until a Material is assigned to them.
+  const preset = placement.material || placement.primitiveType ? PART_MATERIALS[materialName] : null;
+  const use2022 = materialServiceSettings.use2022Materials !== false;
+  const tint = preset ? (materialServiceSettings[`colors.${materialName}`] ?? '#ffffff') : '#ffffff';
+  const color = new THREE.Color(placement.color || fallback).multiply(new THREE.Color(tint));
   const opacity = 1 - THREE.MathUtils.clamp(placement.transparency ?? 0, 0, 1);
+  const surfaceOpacity = opacity * (preset?.opacity ?? 1);
   // Decals keep their alpha channel even when the transparency slider is at 0.
   const decal = placement.assetKind === 'decal';
 
@@ -201,9 +304,17 @@ export function applyAppearance(root, placement) {
     const material = ownMaterial(object);
     const apply = (entry) => {
       entry.color.copy(color);
-      entry.opacity = opacity;
-      entry.transparent = opacity < 1 || decal;
-      entry.depthWrite = !decal && opacity > 0.98;
+      if (preset) {
+        entry.roughness = use2022 ? (preset.roughness2022 ?? preset.roughness) : preset.roughness;
+        entry.metalness = use2022 ? (preset.metalness2022 ?? preset.metalness) : preset.metalness;
+        if (entry.emissive) {
+          entry.emissive.copy(preset.emissive ? color : new THREE.Color(0x000000));
+          entry.emissiveIntensity = preset.emissive ?? 1;
+        }
+      }
+      entry.opacity = surfaceOpacity;
+      entry.transparent = surfaceOpacity < 1 || decal || Boolean(preset?.emissive);
+      entry.depthWrite = !decal && surfaceOpacity > 0.98 && !preset?.emissive;
       entry.needsUpdate = true;
     };
     if (Array.isArray(material)) material.forEach(apply);
@@ -220,7 +331,7 @@ function uniqueNameList(names, base) {
 }
 
 export class WorldEditor {
-  constructor({ scene, camera, canvas, player, placements, assetLibrary, assetFactory }) {
+  constructor({ scene, camera, canvas, player, placements, assetLibrary, assetFactory, renderer, sun, hemisphere, physics }) {
     this.scene = scene;
     this.camera = camera;
     this.canvas = canvas;
@@ -228,7 +339,17 @@ export class WorldEditor {
     this.placements = placements;
     this.assetLibrary = assetLibrary ?? null;
     this.assetFactory = assetFactory ?? null;
+    this.renderer = renderer ?? null;
+    this.sun = sun ?? null;
+    this.hemisphere = hemisphere ?? null;
+    this.physics = physics ?? null;
     this.enabled = false;
+
+    /** Studio-style services shown above the world tree in the Explorer. */
+    this.selectedService = null;
+    this.serviceSettings = readServiceSettings();
+    this.renderedService = null;
+    this.shadowsEnabled = null;
 
     /** Ordered selection; the last entry is the primary (gizmo) subject. */
     this.selection = [];
@@ -366,6 +487,7 @@ export class WorldEditor {
     });
     this.transformControls.addEventListener('objectChange', () => this.handleTransformChange());
 
+    this.applyServiceSettings();
     this.refreshExplorer();
     this.syncProperties();
     this.refreshToolbar();
@@ -552,6 +674,7 @@ export class WorldEditor {
         <section class="panel properties-panel">
           <header class="panel-header"><span>PROPERTIES</span><span class="panel-subject">Nothing selected</span></header>
           <div class="properties-body">
+            <div class="props-object">
             <div class="prop-line">
               <span class="prop-key">Name</span>
               <input class="prop-name prop-input" type="text" spellcheck="false" placeholder="Part">
@@ -596,11 +719,18 @@ export class WorldEditor {
               </div>
               <div class="editor-swatches"></div>
               <div class="prop-line">
+                <span class="prop-key">Material</span>
+                <select class="prop-material prop-input"></select>
+              </div>
+              <div class="prop-line">
                 <span class="prop-key">Opacity</span>
                 <input class="prop-transparency" type="range" min="0" max="100" step="1" value="0">
                 <span class="prop-transparency-value">0%</span>
               </div>
             </details>
+            </div>
+
+            <div class="props-service" hidden></div>
 
             <details class="prop-group">
               <summary>Shortcuts</summary>
@@ -642,6 +772,9 @@ export class WorldEditor {
     this.nameInput = this.root.querySelector('.prop-name');
     this.colorInput = this.root.querySelector('.prop-color');
     this.colorValue = this.root.querySelector('.prop-color-value');
+    this.propsObject = this.root.querySelector('.props-object');
+    this.serviceBody = this.root.querySelector('.props-service');
+    this.materialInput = this.root.querySelector('.prop-material');
     this.transparencyInput = this.root.querySelector('.prop-transparency');
     this.transparencyValue = this.root.querySelector('.prop-transparency-value');
     this.undoButton = this.root.querySelector('[data-action="undo"]');
@@ -672,7 +805,8 @@ export class WorldEditor {
     this.explorerList.addEventListener('contextmenu', (event) => {
       const row = event.target.closest('.explorer-row');
       event.preventDefault();
-      const placement = row ? this.placementById(row.dataset.placementId) : null;
+      if (row?.dataset.service) this.selectService(row.dataset.service);
+      const placement = row && !row.dataset.service ? this.placementById(row.dataset.placementId) : null;
       this.openExplorerMenu(placement, event.clientX, event.clientY);
     });
     this.explorerList.addEventListener('dragstart', (event) => this.handleExplorerDragStart(event));
@@ -720,6 +854,20 @@ export class WorldEditor {
       this.applyTransparency(Number(this.transparencyInput.value) / 100);
     });
     this.transparencyInput.addEventListener('change', () => this.endFieldEdit());
+
+    if (this.materialInput) {
+      for (const name of Object.keys(PART_MATERIALS)) {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        this.materialInput.appendChild(option);
+      }
+      this.materialInput.addEventListener('change', () => {
+        this.beginFieldEdit();
+        this.applyMaterial(this.materialInput.value);
+        this.endFieldEdit();
+      });
+    }
   }
 
   handleButtonClick(event) {
@@ -868,9 +1016,42 @@ export class WorldEditor {
       }
     };
 
-    for (const placement of this.topLevel()) walk(placement, 0);
+    for (const service of SERVICE_DEFS) {
+      rows.push(this.createServiceRow(service));
+      if (service.id !== 'workspace') continue;
+      // Workspace is expanded by default and holds every top-level placement.
+      if (!filter && this.collapsed.has(service.id)) continue;
+      for (const placement of this.topLevel()) walk(placement, 1);
+    }
     this.explorerList.replaceChildren(...rows);
     if (this.explorerCount) this.explorerCount.textContent = String(this.placements.length);
+  }
+
+  createServiceRow(service) {
+    const row = document.createElement('div');
+    row.className = 'explorer-row service';
+    if (this.selectedService === service) row.classList.add('active', 'primary');
+    row.dataset.service = service.id;
+
+    const expand = document.createElement('span');
+    expand.className = 'explorer-expand';
+    if (service.id === 'workspace') {
+      expand.dataset.toggle = service.id;
+      expand.textContent = this.collapsed.has(service.id) ? '▸' : '▾';
+    } else {
+      expand.classList.add('empty');
+    }
+
+    const icon = document.createElement('span');
+    icon.className = 'explorer-type service-icon';
+    icon.innerHTML = service.icon;
+
+    const name = document.createElement('span');
+    name.className = 'explorer-name';
+    name.textContent = service.name;
+
+    row.append(expand, icon, name);
+    return row;
   }
 
   createExplorerRow(placement, depth = 0) {
@@ -926,6 +1107,10 @@ export class WorldEditor {
     const row = event.target.closest('.explorer-row');
     if (!row) {
       if (!event.shiftKey && !event.ctrlKey && !event.metaKey) this.select(null);
+      return;
+    }
+    if (row.dataset.service) {
+      this.selectService(row.dataset.service);
       return;
     }
     const placement = this.placementById(row.dataset.placementId);
@@ -1070,11 +1255,12 @@ export class WorldEditor {
     const types = [...(event.dataTransfer?.types ?? [])].map((type) => type.toLowerCase());
     if (!types.includes('application/x-placement-id')) return null;
     const row = event.target.closest?.('.explorer-row');
-    const hovered = row ? this.placementById(row.dataset.placementId) : null;
-    // Dropping on a plain part is not a move; dropping below the rows pops out to the top level.
+    const isWorkspace = row?.dataset.service === 'workspace';
+    const hovered = row && !row.dataset.service ? this.placementById(row.dataset.placementId) : null;
     const target = hovered && this.isContainer(hovered) ? hovered : null;
-    // Dropping on a plain part is not a move; dropping below the rows pops out to the top level.
-    const valid = row ? Boolean(target) && this.canDropInto(target) : this.canDropInto(null);
+    // The Workspace row and the empty area below the rows both mean "top level";
+    // dropping on a plain part or another service is not a move.
+    const valid = (isWorkspace || !row) ? this.canDropInto(null) : (Boolean(target) && this.canDropInto(target));
     return { target, valid, row };
   }
 
@@ -1099,6 +1285,8 @@ export class WorldEditor {
       const row = [...this.explorerList.querySelectorAll('.explorer-row')]
         .find((item) => item.dataset.placementId === info.target.id);
       row?.classList.add('drop-into');
+    } else if (info.row?.dataset.service === 'workspace') {
+      info.row.classList.add('drop-into');
     } else if (!info.row) {
       this.explorerList.classList.add('drop-root');
     }
@@ -1231,8 +1419,23 @@ export class WorldEditor {
     this.setSelection(placement ? [placement] : [], placement ?? null);
   }
 
+  /** Services are selected like Studio's: their settings replace the object properties. */
+  selectService(id) {
+    const service = SERVICE_DEFS.find((item) => item.id === id);
+    if (!service) return;
+    this.selectedService = service;
+    this.renderedService = null;
+    this.selection = [];
+    this.selected = null;
+    this.transformControls.detach();
+    this.updateHelpers();
+    this.syncProperties();
+    this.refreshExplorer();
+  }
+
   setSelection(list, primary = null) {
     const unique = [...new Set(list.filter(Boolean))];
+    this.selectedService = null;
     this.selection = unique;
     this.selected = primary && unique.includes(primary) ? primary : (unique[unique.length - 1] ?? null);
     this.attachGizmo();
@@ -1468,6 +1671,15 @@ export class WorldEditor {
     if (this.colorValue) this.colorValue.textContent = hex;
   }
 
+  applyMaterial(name) {
+    if (!this.selection.length || !PART_MATERIALS[name]) return;
+    for (const placement of this.selection) {
+      if (placement.isModel || placement.isFolder) continue;
+      placement.material = name;
+      applyAppearance(placement.root, placement);
+    }
+  }
+
   applyTransparency(value) {
     if (!this.selection.length) return;
     const clamped = THREE.MathUtils.clamp(value, 0, 1);
@@ -1493,6 +1705,16 @@ export class WorldEditor {
   }
 
   syncProperties() {
+    const service = this.selectedService;
+    if (this.propsObject) this.propsObject.hidden = Boolean(service);
+    if (this.serviceBody) this.serviceBody.hidden = !service;
+    if (service) {
+      if (this.selectedLabel) this.selectedLabel.textContent = service.name;
+      this.renderServiceProperties(service);
+      return;
+    }
+    this.renderedService = null;
+
     const placement = this.selected;
     const count = this.selection.length;
     const disabled = !placement;
@@ -1530,6 +1752,11 @@ export class WorldEditor {
     }
     if (this.colorValue) this.colorValue.textContent = color;
 
+    if (this.materialInput) {
+      this.materialInput.disabled = disabled || Boolean(placement?.isModel) || Boolean(placement?.isFolder);
+      if (document.activeElement !== this.materialInput) this.materialInput.value = placement?.material ?? 'Plastic';
+    }
+
     const transparency = placement ? Math.round((placement.transparency ?? 0) * 100) : 0;
     if (this.transparencyInput) {
       this.transparencyInput.disabled = disabled || isFolder;
@@ -1545,6 +1772,170 @@ export class WorldEditor {
   }
 
   /* ------------------------------------------------------------------ */
+  /* Services                                                           */
+  /* ------------------------------------------------------------------ */
+
+  renderServiceProperties(service) {
+    if (!this.serviceBody || this.renderedService === service) return;
+    this.renderedService = service;
+    this.serviceBody.replaceChildren();
+    const hint = document.createElement('p');
+    hint.className = 'service-hint';
+    hint.textContent = service.hint;
+    this.serviceBody.appendChild(hint);
+    for (const prop of service.props) {
+      this.serviceBody.appendChild(this.createServiceField(service, prop));
+    }
+  }
+
+  createServiceField(service, prop) {
+    const line = document.createElement('div');
+    line.className = 'prop-line service-line';
+    const key = document.createElement('span');
+    key.className = 'prop-key';
+    key.textContent = prop.label;
+    const store = this.serviceSettings[service.id];
+
+    if (prop.type === 'boolean') {
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.className = 'service-check';
+      input.checked = Boolean(store[prop.key]);
+      input.addEventListener('change', () => {
+        store[prop.key] = input.checked;
+        this.applyServiceSettings(service.id);
+        this.persistServices();
+      });
+      line.append(key, input);
+      return line;
+    }
+
+    if (prop.type === 'color') {
+      const row = document.createElement('div');
+      row.className = 'color-row';
+      const input = document.createElement('input');
+      input.type = 'color';
+      input.className = 'prop-color';
+      input.value = store[prop.key] ?? prop.value;
+      const label = document.createElement('span');
+      label.className = 'prop-color-value';
+      label.textContent = input.value;
+      input.addEventListener('input', () => {
+        store[prop.key] = input.value;
+        label.textContent = input.value;
+        this.applyServiceSettings(service.id);
+        this.persistServices();
+      });
+      input.addEventListener('change', () => {
+        this.persistServices();
+        this.refreshExplorer();
+      });
+      row.append(input, label);
+      line.appendChild(key);
+      line.appendChild(row);
+      return line;
+    }
+
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.className = 'prop-input service-number';
+    input.min = String(prop.min ?? '');
+    input.max = String(prop.max ?? '');
+    input.step = String(prop.step ?? 1);
+    input.value = String(store[prop.key] ?? prop.value);
+    input.addEventListener('change', () => {
+      const min = prop.min ?? -Infinity;
+      const max = prop.max ?? Infinity;
+      const next = THREE.MathUtils.clamp(Number(input.value) || 0, min, max);
+      input.value = String(next);
+      store[prop.key] = next;
+      this.applyServiceSettings(service.id);
+      this.persistServices();
+    });
+    line.append(key, input);
+    return line;
+  }
+
+  applyServiceSettings(serviceId = null) {
+    if (!serviceId || serviceId === 'workspace') this.applyWorkspaceSettings(this.serviceSettings.workspace);
+    if (!serviceId || serviceId === 'lighting') this.applyLightingSettings(this.serviceSettings.lighting);
+    if (!serviceId || serviceId === 'material') this.applyMaterialSettings(this.serviceSettings.material);
+  }
+
+  applyWorkspaceSettings(settings) {
+    if (!settings) return;
+    if (this.physics?.world) this.physics.world.gravity.y = -Math.max(0, Number(settings.gravity ?? 9.81));
+    const fov = Number(settings.fieldOfView ?? this.camera.fov);
+    if (Number.isFinite(fov)) {
+      this.camera.fov = THREE.MathUtils.clamp(fov, 10, 140);
+      this.camera.updateProjectionMatrix();
+    }
+  }
+
+  applyLightingSettings(settings) {
+    if (!settings) return;
+    const hour = Number(settings.clockTime ?? 13.5);
+    const latitude = THREE.MathUtils.degToRad(Number(settings.geographicLatitude ?? 20));
+    const angle = ((hour - 6) / 12) * Math.PI;
+    const daylight = Math.max(0, Math.sin(angle));
+    const radius = 26;
+
+    if (this.sun) {
+      this.sun.position.set(
+        Math.cos(angle) * radius,
+        Math.max(0.4, Math.sin(angle) * radius * Math.cos(latitude)),
+        Math.sin(angle) * radius * Math.sin(latitude) + 8,
+      );
+      this.sun.color.set(settings.sunColor ?? '#fff2d8');
+      this.sun.intensity = Number(settings.brightness ?? 3.2) * Math.max(0.03, daylight);
+      this.sun.castShadow = Boolean(settings.globalShadows);
+      this.sun.shadow.radius = Number(settings.shadowSoftness ?? 2);
+    }
+    if (this.hemisphere) {
+      this.hemisphere.color.set(settings.ambient ?? '#d9edff');
+      this.hemisphere.groundColor.set(settings.outdoorAmbient ?? '#52604c');
+      this.hemisphere.intensity = 0.7 + 1.3 * daylight;
+    }
+    if (this.renderer) {
+      this.renderer.toneMappingExposure = Number(settings.exposure ?? 1.15);
+      const shadows = Boolean(settings.globalShadows);
+      if (this.shadowsEnabled !== shadows) {
+        this.shadowsEnabled = shadows;
+        this.renderer.shadowMap.enabled = shadows;
+        // Toggling shadow maps recompiles lit materials.
+        this.scene.traverse((object) => {
+          if (!object.isMesh) return;
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          for (const material of materials) if (material) material.needsUpdate = true;
+        });
+      }
+    }
+    if (this.scene.fog) {
+      this.scene.fog.color.set(settings.fogColor ?? '#9bb9c8');
+      this.scene.fog.near = Number(settings.fogStart ?? 24);
+      this.scene.fog.far = Math.max(this.scene.fog.near + 1, Number(settings.fogEnd ?? 90));
+    }
+    this.scene.background = new THREE.Color(settings.skyColor ?? '#9bb9c8');
+  }
+
+  applyMaterialSettings(settings) {
+    setMaterialServiceSettings(settings);
+    for (const placement of this.placements) {
+      if (placement.isModel || placement.isFolder) continue;
+      applyAppearance(placement.root, placement);
+    }
+    this.updateHelpers();
+  }
+
+  persistServices() {
+    try {
+      localStorage.setItem(SERVICE_STORAGE_KEY, JSON.stringify(this.serviceSettings));
+    } catch (error) {
+      console.warn('[Editor] Could not save service settings.', error);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
   /* History                                                            */
   /* ------------------------------------------------------------------ */
 
@@ -1556,6 +1947,7 @@ export class WorldEditor {
     return {
       name: placement.name ?? null,
       color: placement.color ?? null,
+      material: placement.material ?? null,
       transparency: placement.transparency ?? 0,
       position: [...placement.position],
       rotation: [...placement.rotation],
@@ -1566,6 +1958,7 @@ export class WorldEditor {
   applySnapshot(placement, snap) {
     placement.name = snap.name;
     placement.color = snap.color;
+    placement.material = snap.material ?? null;
     placement.transparency = snap.transparency;
     placement.position = [...snap.position];
     placement.rotation = [...snap.rotation];
@@ -2364,6 +2757,7 @@ export class WorldEditor {
       rotation: [...data.rotation],
       scale: [...data.scale],
       color: data.color,
+      material: data.material ?? null,
       transparency: data.transparency ?? 0,
       parent: parent ?? null,
       parentId: parent ? parent.id : null,
@@ -2622,6 +3016,7 @@ export class WorldEditor {
       rotation: [...placement.rotation],
       scale: [...placement.scale],
       color: placement.color ?? null,
+      material: placement.material ?? null,
       transparency: placement.transparency ?? 0,
       centered: true,
     }));
