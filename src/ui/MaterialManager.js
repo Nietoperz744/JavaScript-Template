@@ -190,10 +190,29 @@ export class MaterialManager {
       row.querySelector('.material-list-name').textContent = material.name;
       row.querySelector('.material-list-tag').textContent = material.builtIn ? 'BUILT-IN' : `CUSTOM · ${material.baseMaterial ?? 'Plastic'}`;
       if (!material.builtIn) row.classList.add('custom');
-      this.paintThumb(row.querySelector('.material-list-thumb'), material.id, 40);
       return row;
     });
+    this.thumbObserver?.disconnect();
     this.list.replaceChildren(...rows);
+
+    // Only decode/render thumbnails that are actually visible. Importing a
+    // folder with hundreds of maps must not create hundreds of WebGL jobs.
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.thumbObserver = new IntersectionObserver((entries, observer) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          const id = entry.target.closest('.material-list-row')?.dataset.materialId;
+          if (id) this.paintThumb(entry.target, id, 40);
+        }
+      }, { root: this.list, rootMargin: '120px' });
+      this.list.querySelectorAll('.material-list-thumb').forEach((img) => this.thumbObserver.observe(img));
+    } else {
+      rows.forEach((row) => {
+        const img = row.querySelector('.material-list-thumb');
+        this.paintThumb(img, row.dataset.materialId, 40);
+      });
+    }
   }
 
   paintThumb(img, id, size = 40) {
