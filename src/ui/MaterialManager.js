@@ -125,8 +125,17 @@ export class MaterialManager {
       else if (action === 'delete') this.deleteVariant();
     });
 
-    this.folderInput.addEventListener('change', () => this.importFiles([...this.folderInput.files]));
-    this.filesInput.addEventListener('change', () => this.importFiles([...this.filesInput.files]));
+    this.folderInput.addEventListener('change', () => {
+      const files = Array.from(this.folderInput.files ?? []);
+      // Release the browser's FileList immediately; keep only the selected File references.
+      this.folderInput.value = '';
+      this.importFiles(files);
+    });
+    this.filesInput.addEventListener('change', () => {
+      const files = Array.from(this.filesInput.files ?? []);
+      this.filesInput.value = '';
+      this.importFiles(files);
+    });
     this.mapFileInput.addEventListener('change', () => {
       const file = this.mapFileInput.files?.[0];
       if (file && this.draft && this.mapSlot) this.setMap(this.mapSlot, file);
@@ -584,32 +593,72 @@ export class MaterialManager {
   }
 
   async importFiles(files) {
-    if (!files.length) return;
-    this.setStatus('Reading material maps…');
-    const groups = await groupMaterialFiles(files);
-    if (!groups.length) {
-      this.setStatus('No material map sets found. Name maps like Brick_Color.png / Brick_Normal.png.');
+    if (!files?.length) return;
+    if (this.importingFiles) {
+      this.setStatus('An import is already running. Please wait…');
       return;
     }
-    let firstId = null;
-    for (const group of groups) {
-      const record = {
-        id: createMaterialVariantId(),
-        name: this.uniqueName(group.name),
-        baseMaterial: group.baseMaterial,
-        studsPerTileU: 3,
-        studsPerTileV: 3,
-        maps: { ...group.maps },
-        createdAt: Date.now(),
-      };
-      await this.registry.saveCustom(record);
-      if (!firstId) firstId = record.id;
+
+    this.importingFiles = true;
+    try {
+      // Ignore unrelated files before parsing. Large Roblox exports can contain
+      // thousands of non-texture assets, which should never enter the importer.
+      const supported = files.filter((file) =>
+        /\\.(mtl|png|jpe?g|webp)$/i.test(file.name)
+        || file.type === 'image/png'
+        || file.type === 'image/jpeg'
+        || file.type === 'image/webp'
+      );
+      if (!supported.length) {
+        this.setStatus('No supported files found. Select an .mtl file and its PNG/JPG/WebP textures.');
+        return;
+      }
+
+      const totalBytes = supported.reduce((sum, file) => sum + (file.size || 0), 0);
+      if (supported.length > 3000 || totalBytes > 1024 * 1024 * 1024) {
+        this.setStatus(`Folder too large to import safely (${supported.length} files, ${(totalBytes / 1024 / 1024).toFixed(0)} MB). Select only the OBJ/MTL and texture files.`);
+        return;
+      }
+
+      this.setStatus(`Scanning ${supported.length} files for material maps…`);
+      const groups = await groupMaterialFiles(supported);
+      if (!groups.length) {
+        this.setStatus('No material map sets found. Include the .mtl file and its referenced textures, or name maps like Brick_diff.png.');
+        return;
+      }
+
+      let firstId = null;
+      for (let index = 0; index < groups.length; index += 1) {
+        const group = groups[index];
+        const record = {
+          id: createMaterialVariantId(),
+          name: this.uniqueName(group.name),
+          baseMaterial: group.baseMaterial,
+          studsPerTileU: 3,
+          studsPerTileV: 3,
+          maps: { ...group.maps },
+          createdAt: Date.now(),
+        };
+        await this.registry.saveCustom(record);
+        if (!firstId) firstId = record.id;
+
+        // Yield periodically so large imports don't monopolise the browser's
+        // main thread and trigger a tab-level "page unresponsive" failure.
+        if (index % 4 === 3) {
+          this.setStatus(`Importing materials… ${index + 1}/${groups.length}`);
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+      }
+
+      this.renderList();
+      this.select(firstId);
+      this.onChange({ id: firstId });
+      this.setStatus(`Imported ${groups.length} material${groups.length === 1 ? '' : 's'} (${supported.length} files scanned)`);
+    } catch (error) {
+      console.error('[Material Manager] Folder import failed:', error);
+      this.setStatus(`Import failed: ${error?.message || 'Unknown error'}. Try importing only the .mtl and texture files.`);
+    } finally {
+      this.importingFiles = false;
     }
-    this.renderList();
-    this.select(firstId);
-    this.onChange({ id: firstId });
-    this.setStatus(`Imported ${groups.length} material${groups.length === 1 ? '' : 's'}`);
-    this.folderInput.value = '';
-    this.filesInput.value = '';
   }
 }
