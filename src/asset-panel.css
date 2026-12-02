@@ -1,8 +1,10 @@
 /* ---------- Asset inventory ---------- */
 #world-editor .asset-dock {
   display: none; position: absolute; top: 98px; left: 0; bottom: 0; width: 264px;
+  max-width: calc(100vw - 300px); min-width: 180px;
   flex-direction: column; background: #212326; border-right: 1px solid #0e1013;
   pointer-events: auto; z-index: 22;
+  container-type: inline-size;
 }
 #world-editor.editing .asset-dock { display: flex; }
 #world-editor.editing .asset-dock.collapsed { display: none; }
@@ -31,8 +33,12 @@
 #world-editor .asset-filter.active { background: #3a6188; border-color: #4d7fae; color: #fff; }
 
 #world-editor .asset-grid {
-  flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start;
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; align-content: start;
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 6px;
+}
+
+@container (max-width: 220px) {
+  #world-editor .asset-grid { grid-template-columns: 1fr; }
 }
 #world-editor .asset-card {
   position: relative; display: flex; flex-direction: column; gap: 4px;

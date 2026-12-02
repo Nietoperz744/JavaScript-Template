@@ -128,6 +128,16 @@ const SERVICE_DEFS = [
 ];
 
 const SERVICE_STORAGE_KEY = 'browser-game-services';
+const PANEL_STORAGE_KEY = 'browser-game-panel-sizes';
+
+function readPanelSizes() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PANEL_STORAGE_KEY) ?? 'null');
+    return saved && typeof saved === 'object' ? saved : {};
+  } catch (error) {
+    return {};
+  }
+}
 
 function defaultServiceSettings() {
   const settings = {};
@@ -350,6 +360,7 @@ export class WorldEditor {
     this.serviceSettings = readServiceSettings();
     this.renderedService = null;
     this.shadowsEnabled = null;
+    this.panelSizes = readPanelSizes();
 
     /** Ordered selection; the last entry is the primary (gizmo) subject. */
     this.selection = [];
@@ -663,6 +674,7 @@ export class WorldEditor {
       </div>
 
       <aside class="editor-sidebar">
+        <div class="panel-resizer sidebar-edge" data-resizer="sidebar" title="Drag to resize the sidebar"></div>
         <section class="panel explorer-panel">
           <header class="panel-header"><span>EXPLORER</span><span class="explorer-count">0</span></header>
           <div class="panel-toolbar">
@@ -670,6 +682,8 @@ export class WorldEditor {
           </div>
           <div class="explorer-list"></div>
         </section>
+
+        <div class="panel-resizer panels-edge" data-resizer="panels" title="Drag to resize the Explorer / Properties split"></div>
 
         <section class="panel properties-panel">
           <header class="panel-header"><span>PROPERTIES</span><span class="panel-subject">Nothing selected</span></header>
@@ -763,6 +777,11 @@ export class WorldEditor {
         countUses: (id) => this.placements.filter((item) => item.assetId === id).length,
       });
       this.assetPanel.mount(this.root);
+      const dockResizer = document.createElement('div');
+      dockResizer.className = 'panel-resizer dock-edge';
+      dockResizer.dataset.resizer = 'dock';
+      dockResizer.title = 'Drag to resize the asset dock';
+      this.assetPanel.element.appendChild(dockResizer);
     }
 
     this.explorerList = this.root.querySelector('.explorer-list');
@@ -868,6 +887,88 @@ export class WorldEditor {
         this.endFieldEdit();
       });
     }
+
+    this.initPanelResizers();
+    this.applyPanelSizes();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Panel sizing                                                       */
+  /* ------------------------------------------------------------------ */
+
+  initPanelResizers() {
+    this.root.querySelectorAll('[data-resizer]').forEach((handle) => {
+      handle.addEventListener('pointerdown', (event) => this.beginPanelResize(event, handle));
+    });
+  }
+
+  applyPanelSizes() {
+    const sidebar = this.root.querySelector('.editor-sidebar');
+    if (!sidebar) return;
+    if (Number.isFinite(this.panelSizes.sidebar)) sidebar.style.width = `${this.panelSizes.sidebar}px`;
+    if (Number.isFinite(this.panelSizes.explorer)) {
+      sidebar.style.setProperty('--explorer-height', `${this.panelSizes.explorer}%`);
+    }
+    if (this.assetPanel?.element && Number.isFinite(this.panelSizes.dock)) {
+      this.assetPanel.element.style.width = `${this.panelSizes.dock}px`;
+    }
+  }
+
+  beginPanelResize(event, handle) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const kind = handle.dataset.resizer;
+    const sidebar = this.root.querySelector('.editor-sidebar');
+    const explorer = this.root.querySelector('.explorer-panel');
+    const dock = this.assetPanel?.element;
+    if (!sidebar || !explorer) return;
+
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const sidebarRect = sidebar.getBoundingClientRect();
+    const startWidth = sidebarRect.width;
+    const startDock = dock?.getBoundingClientRect().width ?? 0;
+    const startExplorer = explorer.getBoundingClientRect().height;
+    const column = kind !== 'panels';
+
+    handle.classList.add('active');
+    document.body.classList.add('panel-resizing', column ? 'resizing-col' : 'resizing-row');
+
+    const move = (moveEvent) => {
+      if (kind === 'sidebar') {
+        const max = Math.max(260, Math.min(560, window.innerWidth - 340));
+        const next = THREE.MathUtils.clamp(startWidth + (startX - moveEvent.clientX), 240, max);
+        sidebar.style.width = `${Math.round(next)}px`;
+        this.panelSizes.sidebar = Math.round(next);
+      } else if (kind === 'dock' && dock) {
+        const max = Math.max(200, Math.min(520, window.innerWidth - 340));
+        const next = THREE.MathUtils.clamp(startDock + (moveEvent.clientX - startX), 180, max);
+        dock.style.width = `${Math.round(next)}px`;
+        this.panelSizes.dock = Math.round(next);
+      } else if (kind === 'panels') {
+        const total = sidebarRect.height;
+        const max = Math.max(140, total - 170);
+        const next = THREE.MathUtils.clamp(startExplorer + (moveEvent.clientY - startY), 110, max);
+        const ratio = Math.round((next / total) * 1000) / 10;
+        sidebar.style.setProperty('--explorer-height', `${ratio}%`);
+        this.panelSizes.explorer = ratio;
+      }
+    };
+
+    const finish = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', finish);
+      handle.classList.remove('active');
+      document.body.classList.remove('panel-resizing', 'resizing-col', 'resizing-row');
+      try {
+        localStorage.setItem(PANEL_STORAGE_KEY, JSON.stringify(this.panelSizes));
+      } catch (error) {
+        console.warn('[Editor] Could not save panel sizes.', error);
+      }
+    };
+
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', finish);
   }
 
   handleButtonClick(event) {
