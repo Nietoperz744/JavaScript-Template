@@ -497,3 +497,24 @@ body.panel-resizing.resizing-row * { cursor: row-resize !important; }
   #world-editor .ribbon-btn span { display: none; }
   #world-editor .ribbon-btn { width: 34px; height: 38px; }
 }
+
+/* First-load screen shown while the engine builds the scene and loads materials. */
+#boot-loader {
+  position: fixed; inset: 0; z-index: 1000; display: flex;
+  flex-direction: column; align-items: center; justify-content: center;
+  background: #101419; color: #eaf0f4; font-family: Arial, sans-serif;
+  transition: opacity .35s ease, visibility .35s ease;
+}
+#boot-loader.is-ready { opacity: 0; visibility: hidden; pointer-events: none; }
+#boot-loader .boot-mark {
+  display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 20px;
+  border: 1px solid #7192aa; color: #d7e5ef; font: 700 24px Georgia, serif;
+}
+#boot-loader > span { color: #8ca4b7; font-size: 9px; font-weight: 700; letter-spacing: .22em; }
+#boot-loader strong { margin-top: 20px; font: 400 30px Georgia, serif; }
+#boot-loader p { color: #91a0ac; font-size: 12px; }
+#boot-loader .boot-track { width: 220px; height: 2px; margin-top: 20px; overflow: hidden; background: #34414c; }
+#boot-loader .boot-track i {
+  display: block; width: 38%; height: 100%; background: #91b5cf;
+  animation: world-loading-progress 1.15s ease-in-out infinite alternate;
+}
