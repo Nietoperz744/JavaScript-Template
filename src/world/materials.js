@@ -1267,7 +1267,7 @@ export async function groupMaterialFiles(files) {
     group.maps[slot] = {
       blob: file,
       name: file.name,
-      token: \`\${file.name}:\${file.size}:\${file.lastModified}\`,
+      token: \`${file.name}:${file.size}:${file.lastModified}\`,
     };
   };
 
