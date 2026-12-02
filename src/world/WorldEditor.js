@@ -3,8 +3,10 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { AssetImporter } from '../assets/AssetImporter.js';
 import { AssetPanel } from '../ui/AssetPanel.js';
 import { MaterialManager } from '../ui/MaterialManager.js';
+import { applyDecal, defaultTexture, disposeDecal, TEXTURE_FACES } from './decals.js';
 import { MaterialThumbnails } from '../ui/materialThumbnails.js';
-import { PART_MATERIALS } from './materials.js';
+import { PART_MATERIALS, createTextureId } from './materials.js';
+import { fetchRobloxImage, parseAssetId } from './robloxAssets.js';
 
 const STORAGE_KEY = 'browser-game-world-layout';
 const MAX_HISTORY = 200;
@@ -311,7 +313,7 @@ export function applyTextureWrap(root, placement, render = null) {
   const round = placement.primitiveType === 'sphere' || placement.primitiveType === 'cylinder' || placement.primitiveType === 'cone';
 
   root.traverse((object) => {
-    if (!object.isMesh || !object.geometry) return;
+    if (!object.isMesh || !object.geometry || object.userData.decalOverlay) return;
     const uv = object.geometry.attributes.uv;
     if (!uv) return;
     if (!object.geometry.userData.baseUv) {
@@ -367,6 +369,7 @@ export function applyAppearance(root, placement) {
 
   root.traverse((object) => {
     if (!object.isMesh) return;
+    if (object.userData.decalOverlay) return;
     const material = ownMaterial(object);
     const apply = (entry) => {
       entry.color.copy(color);
@@ -393,6 +396,7 @@ export function applyAppearance(root, placement) {
   });
 
   applyTextureWrap(root, placement, render);
+  applyDecal(root, placement, materialRegistry);
 }
 
 function uniqueNameList(names, base) {
@@ -709,6 +713,13 @@ export class WorldEditor {
                 </div>
               </div>
 
+              <div class="ribbon-group">
+                <span class="ribbon-label">Texture</span>
+                <div class="ribbon-buttons">
+                  <button class="ribbon-btn" data-action="open-textures" title="Apply a surface image (Texture / Decal)">${ACTION_ICONS.assets}<span>TEXTURE</span></button>
+                </div>
+              </div>
+
               <div class="ribbon-group ribbon-material-group">
                 <span class="ribbon-label">Material</span>
                 <div class="material-strip"></div>
@@ -887,6 +898,7 @@ export class WorldEditor {
     this.activeMaterialId = null;
     this.transparencyInput = this.root.querySelector('.prop-transparency');
     this.transparencyValue = this.root.querySelector('.prop-transparency-value');
+    this.initTextureUi();
     this.undoButton = this.root.querySelector('[data-action="undo"]');
     this.redoButton = this.root.querySelector('[data-action="redo"]');
     this.marqueeElement = this.root.querySelector('.editor-marquee');
@@ -969,6 +981,11 @@ export class WorldEditor {
     this.refreshMaterialStrip();
 
     this.materialRegistry?.onChange((detail) => {
+      if (detail.type === 'textures') {
+        this.refreshTexturePicker();
+        this.reapplyDecals();
+        return;
+      }
       if (detail.type === 'texture') {
         this.reapplyMaterials(detail.id);
         return;
@@ -1147,6 +1164,322 @@ export class WorldEditor {
   /* Panel sizing                                                       */
   /* ------------------------------------------------------------------ */
 
+  /* ------------------------------------------------------------------ */
+  /* Surface textures (Roblox Texture / Decal)                          */
+  /* ------------------------------------------------------------------ */
+
+  initTextureUi() {
+    const appearance = this.root.querySelector('.material-line')?.closest('.prop-group');
+    if (!appearance) return;
+
+    const line = document.createElement('div');
+    line.className = 'prop-line texture-line';
+    line.innerHTML = `
+      <span class="prop-key">Texture</span>
+      <button class="texture-picker-button" type="button" title="Choose a surface image">
+        <img class="texture-picker-thumb" alt="">
+        <span class="texture-picker-name">None</span>
+        <span class="material-picker-caret">▾</span>
+      </button>
+    `;
+    appearance.appendChild(line);
+
+    const faceLine = document.createElement('div');
+    faceLine.className = 'prop-line texture-options';
+    faceLine.hidden = true;
+    faceLine.innerHTML = '<span class="prop-key">Face</span><select class="prop-texture-face"></select>';
+
+    const studsLine = document.createElement('div');
+    studsLine.className = 'prop-line texture-options';
+    studsLine.hidden = true;
+    studsLine.innerHTML = `
+      <span class="prop-key">Studs/Tile</span>
+      <div class="prop-grid texture-studs">
+        <label><span>U</span><input type="number" min="0.1" step="0.25"></label>
+        <label><span>V</span><input type="number" min="0.1" step="0.25"></label>
+      </div>
+    `;
+
+    const opacityLine = document.createElement('div');
+    opacityLine.className = 'prop-line texture-options';
+    opacityLine.hidden = true;
+    opacityLine.innerHTML = `
+      <span class="prop-key">Decal Opacity</span>
+      <input class="prop-texture-opacity" type="range" min="0" max="100" step="1" value="0">
+      <span class="prop-texture-opacity-value">0%</span>
+    `;
+    appearance.append(faceLine, studsLine, opacityLine);
+
+    this.texturePickerButton = line.querySelector('.texture-picker-button');
+    this.texturePickerThumb = line.querySelector('.texture-picker-thumb');
+    this.texturePickerName = line.querySelector('.texture-picker-name');
+    this.textureFaceSelect = faceLine.querySelector('.prop-texture-face');
+    this.textureStudInputs = [...studsLine.querySelectorAll('input')];
+    this.textureOpacityInput = opacityLine.querySelector('.prop-texture-opacity');
+    this.textureOpacityValue = opacityLine.querySelector('.prop-texture-opacity-value');
+    this.textureOptionLines = [faceLine, studsLine, opacityLine];
+
+    for (const face of TEXTURE_FACES) {
+      const option = document.createElement('option');
+      option.value = face;
+      option.textContent = face;
+      this.textureFaceSelect.appendChild(option);
+    }
+
+    const menu = document.createElement('div');
+    menu.className = 'texture-picker-menu';
+    menu.hidden = true;
+    menu.innerHTML = `
+      <div class="texture-picker-import">
+        <input class="texture-picker-id" type="text" placeholder="rbxassetid://123456" spellcheck="false">
+        <button class="material-btn primary texture-picker-pull" type="button">IMPORT FROM ROBLOX</button>
+        <button class="material-btn texture-picker-upload" type="button">UPLOAD IMAGE</button>
+      </div>
+      <div class="texture-picker-status" hidden></div>
+      <div class="texture-picker-grid"></div>
+    `;
+    this.root.appendChild(menu);
+    this.texturePickerMenu = menu;
+    this.texturePickerId = menu.querySelector('.texture-picker-id');
+    this.texturePickerStatus = menu.querySelector('.texture-picker-status');
+    this.texturePickerGrid = menu.querySelector('.texture-picker-grid');
+
+    this.textureFileInput = document.createElement('input');
+    this.textureFileInput.type = 'file';
+    this.textureFileInput.accept = 'image/png,image/jpeg,image/webp,image/gif';
+    this.textureFileInput.hidden = true;
+    this.root.appendChild(this.textureFileInput);
+
+    this.texturePickerButton.addEventListener('click', () => {
+      if (this.texturePickerMenu.hidden) this.openTexturePicker();
+      else this.closeTexturePicker();
+    });
+    menu.querySelector('.texture-picker-upload').addEventListener('click', () => this.textureFileInput.click());
+    menu.querySelector('.texture-picker-pull').addEventListener('click', () => this.pullTextureFromRoblox());
+    this.texturePickerId.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') this.pullTextureFromRoblox();
+    });
+    this.textureFileInput.addEventListener('change', () => {
+      const file = this.textureFileInput.files?.[0];
+      this.textureFileInput.value = '';
+      if (file) this.addTextureFromFile(file);
+    });
+
+    this.textureFaceSelect.addEventListener('change', () => {
+      this.beginFieldEdit();
+      this.applyTextureFace(this.textureFaceSelect.value);
+      this.endFieldEdit();
+    });
+    this.textureStudInputs.forEach((input, axis) => {
+      input.addEventListener('focus', () => this.beginFieldEdit());
+      input.addEventListener('change', () => {
+        this.beginFieldEdit();
+        this.applyTextureStuds(axis, Number(input.value));
+        this.endFieldEdit();
+      });
+    });
+    this.textureOpacityInput.addEventListener('focus', () => this.beginFieldEdit());
+    this.textureOpacityInput.addEventListener('input', () => {
+      this.beginFieldEdit();
+      this.applyTextureOpacity(Number(this.textureOpacityInput.value) / 100);
+    });
+    this.textureOpacityInput.addEventListener('change', () => this.endFieldEdit());
+
+    document.addEventListener('pointerdown', (event) => {
+      if (!this.texturePickerMenu || this.texturePickerMenu.hidden) return;
+      if (this.texturePickerMenu.contains(event.target)) return;
+      if (this.texturePickerButton.contains(event.target)) return;
+      this.closeTexturePicker();
+    }, true);
+  }
+
+  /** Parts that receive a texture, folding Models into their children. */
+  textureTargets() {
+    const targets = [];
+    for (const placement of this.selection) {
+      if (placement.isFolder) continue;
+      if (placement.isModel) {
+        targets.push(...this.descendants(placement).filter((child) => !child.isFolder && !child.isModel));
+        continue;
+      }
+      targets.push(placement);
+    }
+    return targets;
+  }
+
+  syncTextureRows(placement) {
+    if (!this.texturePickerButton) return;
+    const single = placement && !placement.isFolder ? placement : null;
+    const texture = single?.isModel
+      ? (this.descendants(single).find((child) => child.texture)?.texture ?? null)
+      : (single?.texture ?? null);
+    const record = texture?.textureId ? this.materialRegistry?.getTexture(texture.textureId) : null;
+    this.texturePickerButton.disabled = !placement || Boolean(placement.isFolder);
+    this.texturePickerName.textContent = record?.name ?? (texture?.textureId ? 'Missing image' : 'None');
+    const url = record ? this.materialRegistry.textureUrl(record.id) : null;
+    if (url) this.texturePickerThumb.src = url;
+    else this.texturePickerThumb.removeAttribute('src');
+    for (const optionLine of this.textureOptionLines) optionLine.hidden = !texture;
+    this.textureFaceSelect.disabled = !texture;
+    if (texture) {
+      this.textureFaceSelect.value = texture.face ?? 'Front';
+      this.textureStudInputs[0].value = String(texture.studsPerTileU ?? 3);
+      this.textureStudInputs[1].value = String(texture.studsPerTileV ?? 3);
+      const opacity = Math.round((texture.transparency ?? 0) * 100);
+      if (document.activeElement !== this.textureOpacityInput) this.textureOpacityInput.value = String(opacity);
+      this.textureOpacityValue.textContent = `${opacity}%`;
+    }
+  }
+
+  openTexturePicker() {
+    if (!this.texturePickerMenu) return;
+    this.texturePickerMenu.hidden = false;
+    this.renderTexturePicker();
+    const buttonRect = this.texturePickerButton.getBoundingClientRect();
+    const menuRect = this.texturePickerMenu.getBoundingClientRect();
+    const left = Math.max(8, Math.min(window.innerWidth - menuRect.width - 8, buttonRect.right - menuRect.width));
+    const top = Math.max(8, Math.min(window.innerHeight - menuRect.height - 8, buttonRect.bottom + 4));
+    this.texturePickerMenu.style.left = `${left}px`;
+    this.texturePickerMenu.style.top = `${top}px`;
+  }
+
+  closeTexturePicker() {
+    if (this.texturePickerMenu) this.texturePickerMenu.hidden = true;
+  }
+
+  refreshTexturePicker() {
+    if (this.texturePickerMenu && !this.texturePickerMenu.hidden) this.renderTexturePicker();
+  }
+
+  renderTexturePicker() {
+    if (!this.texturePickerGrid) return;
+    const textures = this.materialRegistry?.listTextures() ?? [];
+    const none = document.createElement('button');
+    none.type = 'button';
+    none.className = 'texture-picker-option texture-picker-none';
+    none.textContent = 'NONE';
+    none.addEventListener('click', () => {
+      this.beginFieldEdit();
+      this.applyTextureId(null);
+      this.endFieldEdit();
+    });
+    const options = textures.map((texture) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'texture-picker-option';
+      button.title = texture.name;
+      button.innerHTML = '<img alt=""><span></span>';
+      button.querySelector('span').textContent = texture.name;
+      button.querySelector('img').src = this.materialRegistry.textureUrl(texture.id) ?? '';
+      button.addEventListener('click', () => {
+        this.beginFieldEdit();
+        this.applyTextureId(texture.id);
+        this.endFieldEdit();
+      });
+      return button;
+    });
+    this.texturePickerGrid.replaceChildren(none, ...options);
+  }
+
+  setTextureStatus(text) {
+    if (!this.texturePickerStatus) return;
+    this.texturePickerStatus.hidden = !text;
+    this.texturePickerStatus.textContent = text ?? '';
+  }
+
+  applyTextureId(textureId) {
+    if (!this.selection.length) {
+      this.setTextureStatus('Select a part first.');
+      return;
+    }
+    for (const placement of this.textureTargets()) {
+      if (!textureId) {
+        placement.texture = null;
+        disposeDecal(placement.root);
+      } else {
+        placement.texture = { ...defaultTexture(textureId), ...(placement.texture ?? {}), textureId };
+      }
+      applyAppearance(placement.root, placement);
+    }
+    this.closeTexturePicker();
+    this.syncProperties();
+    this.persist();
+    this.updateHelpers();
+  }
+
+  applyTextureFace(face) {
+    for (const placement of this.textureTargets()) {
+      if (!placement.texture) continue;
+      placement.texture.face = face;
+      applyAppearance(placement.root, placement);
+    }
+  }
+
+  applyTextureStuds(axis, value) {
+    const studs = Math.max(0.1, Number(value) || 3);
+    for (const placement of this.textureTargets()) {
+      if (!placement.texture) continue;
+      if (axis === 0) placement.texture.studsPerTileU = studs;
+      else placement.texture.studsPerTileV = studs;
+      applyAppearance(placement.root, placement);
+    }
+  }
+
+  applyTextureOpacity(value) {
+    const clamped = THREE.MathUtils.clamp(value, 0, 1);
+    for (const placement of this.textureTargets()) {
+      if (!placement.texture) continue;
+      placement.texture.transparency = clamped;
+      applyAppearance(placement.root, placement);
+    }
+    if (this.textureOpacityValue) this.textureOpacityValue.textContent = `${Math.round(clamped * 100)}%`;
+  }
+
+  async addTextureFromFile(file) {
+    const record = {
+      id: createTextureId(),
+      name: file.name.replace(/\.[^.]+$/, '') || 'Image',
+      blob: file,
+      sourceId: null,
+      createdAt: Date.now(),
+    };
+    await this.materialRegistry.saveTexture(record);
+    this.applyTextureId(record.id);
+    this.setTextureStatus(`Imported ${record.name}`);
+  }
+
+  async pullTextureFromRoblox() {
+    const id = parseAssetId(this.texturePickerId?.value ?? '');
+    if (!id) {
+      this.setTextureStatus('Paste a Roblox asset id (rbxassetid://…).');
+      return;
+    }
+    this.setTextureStatus(`Downloading asset ${id}…`);
+    try {
+      const image = await fetchRobloxImage(id);
+      const record = {
+        id: createTextureId(),
+        name: `Roblox ${id}`,
+        blob: image.blob,
+        sourceId: String(id),
+        createdAt: Date.now(),
+      };
+      await this.materialRegistry.saveTexture(record);
+      this.texturePickerId.value = '';
+      this.applyTextureId(record.id);
+      this.setTextureStatus(`Imported asset ${id}`);
+    } catch (error) {
+      this.setTextureStatus(error.message);
+    }
+  }
+
+  reapplyDecals() {
+    for (const placement of this.placements) {
+      if (placement.isFolder) continue;
+      applyDecal(placement.root, placement, this.materialRegistry);
+    }
+  }
+
   initPanelResizers() {
     this.root.querySelectorAll('[data-resizer]').forEach((handle) => {
       handle.addEventListener('pointerdown', (event) => this.beginPanelResize(event, handle));
@@ -1246,6 +1579,7 @@ export class WorldEditor {
       return;
     }
     if (button.dataset.action === 'material-manager') { this.openMaterialManager(); return; }
+    if (button.dataset.action === 'open-textures') { this.openTexturePicker(); return; }
 
     if (button.dataset.action === 'play') this.enterPlay();
     if (button.dataset.action === 'edit') this.enterEdit();
@@ -2126,6 +2460,7 @@ export class WorldEditor {
     if (this.colorValue) this.colorValue.textContent = color;
 
     this.syncMaterialPicker(placement);
+    this.syncTextureRows(placement);
 
     const transparency = placement ? Math.round((placement.transparency ?? 0) * 100) : 0;
     if (this.transparencyInput) {
@@ -2331,6 +2666,7 @@ export class WorldEditor {
       color: placement.color ?? null,
       material: placement.material ?? null,
       transparency: placement.transparency ?? 0,
+      texture: placement.texture ? { ...placement.texture } : null,
       position: [...placement.position],
       rotation: [...placement.rotation],
       scale: [...placement.scale],
@@ -2342,6 +2678,7 @@ export class WorldEditor {
     placement.color = snap.color;
     placement.material = snap.material ?? null;
     placement.transparency = snap.transparency;
+    placement.texture = snap.texture ? { ...snap.texture } : null;
     placement.position = [...snap.position];
     placement.rotation = [...snap.rotation];
     placement.scale = [...snap.scale];
@@ -3145,6 +3482,7 @@ export class WorldEditor {
       color: data.color,
       material: data.material ?? null,
       transparency: data.transparency ?? 0,
+      texture: data.texture ? { ...data.texture } : null,
       parent: parent ?? null,
       parentId: parent ? parent.id : null,
       children: [],
@@ -3404,6 +3742,7 @@ export class WorldEditor {
       color: placement.color ?? null,
       material: placement.material ?? null,
       transparency: placement.transparency ?? 0,
+      texture: placement.texture ? { ...placement.texture } : null,
       centered: true,
     }));
   }

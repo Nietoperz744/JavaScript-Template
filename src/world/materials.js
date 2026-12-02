@@ -16,8 +16,9 @@ import * as THREE from 'three';
  */
 
 const DB_NAME = 'browser-game-material-library';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE = 'materials';
+const TEXTURE_STORE = 'textures';
 const TEXTURE_SIZE = 256;
 
 /* ------------------------------------------------------------------ */
@@ -90,6 +91,10 @@ export function builtinMaterial(name) {
 
 export function createMaterialVariantId() {
   return `mat-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+export function createTextureId() {
+  return `tex-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -791,6 +796,7 @@ function openDatabase() {
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+      if (!db.objectStoreNames.contains(TEXTURE_STORE)) db.createObjectStore(TEXTURE_STORE, { keyPath: 'id' });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -813,30 +819,118 @@ function blankTexture(srgb) {
 export class MaterialRegistry {
   constructor() {
     this.custom = [];
+    this.textures = [];
     this.db = null;
     this.listeners = new Set();
     this.version = new Map();
     this.blobTextures = new Map();
     this.renderCache = new Map();
     this.readyCache = new Map();
+    this.textureUrls = new Map();
   }
 
   async init() {
     try {
       this.db = await openDatabase();
-      this.custom = await new Promise((resolve, reject) => {
-        const tx = this.db.transaction(STORE, 'readonly');
-        const request = tx.objectStore(STORE).getAll();
-        request.onsuccess = () => resolve(request.result ?? []);
-        request.onerror = () => reject(request.error);
-      });
+      this.custom = await this.readAll(STORE);
+      this.textures = await this.readAll(TEXTURE_STORE);
     } catch (error) {
       console.warn('[Materials] IndexedDB is unavailable. Custom materials will only last this session.', error);
       this.db = null;
       this.custom = [];
+      this.textures = [];
     }
     this.custom.sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0));
+    this.textures.sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0));
     return this;
+  }
+
+  readAll(store) {
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction(store, 'readonly');
+      const request = tx.objectStore(store).getAll();
+      request.onsuccess = () => resolve(request.result ?? []);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Texture / decal library                                          */
+  /* ---------------------------------------------------------------- */
+
+  listTextures() {
+    return this.textures;
+  }
+
+  getTexture(id) {
+    if (!id) return null;
+    return this.textures.find((texture) => texture.id === id) ?? null;
+  }
+
+  textureRevision(id) {
+    const record = this.getTexture(id);
+    return record ? `${record.updatedAt ?? record.createdAt ?? 0}:${record.blob?.size ?? 0}` : '0';
+  }
+
+  /** Stable object URL for an image record; invalidated when it is replaced. */
+  textureUrl(id) {
+    const record = this.getTexture(id);
+    if (!record?.blob) return null;
+    const token = this.textureRevision(id);
+    const cached = this.textureUrls.get(id);
+    if (cached && cached.token === token) return cached.url;
+    if (cached) URL.revokeObjectURL(cached.url);
+    const url = URL.createObjectURL(record.blob);
+    this.textureUrls.set(id, { url, token });
+    return url;
+  }
+
+  async saveTexture(record) {
+    record.updatedAt = Date.now();
+    if (this.db) {
+      try {
+        await new Promise((resolve, reject) => {
+          const tx = this.db.transaction(TEXTURE_STORE, 'readwrite');
+          tx.objectStore(TEXTURE_STORE).put(record);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (error) {
+        console.error('[Materials] Could not save image', error);
+      }
+    }
+    const index = this.textures.findIndex((texture) => texture.id === record.id);
+    if (index >= 0) this.textures[index] = record;
+    else this.textures.push(record);
+    const cached = this.textureUrls.get(record.id);
+    if (cached) {
+      URL.revokeObjectURL(cached.url);
+      this.textureUrls.delete(record.id);
+    }
+    this.emit({ type: 'textures', id: record.id });
+    return record;
+  }
+
+  async removeTexture(id) {
+    if (this.db) {
+      try {
+        await new Promise((resolve, reject) => {
+          const tx = this.db.transaction(TEXTURE_STORE, 'readwrite');
+          tx.objectStore(TEXTURE_STORE).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (error) {
+        console.error('[Materials] Could not delete image', error);
+      }
+    }
+    this.textures = this.textures.filter((texture) => texture.id !== id);
+    const cached = this.textureUrls.get(id);
+    if (cached) {
+      URL.revokeObjectURL(cached.url);
+      this.textureUrls.delete(id);
+    }
+    this.emit({ type: 'textures', id });
   }
 
   onChange(listener) {
@@ -1086,7 +1180,7 @@ function variantNameFromFile(name) {
   return base.replace(/[_\- ]+$/, '');
 }
 
-function guessBaseMaterial(name) {
+export function guessBaseMaterial(name) {
   const needle = String(name).toLowerCase().replace(/[^a-z]/g, '');
   if (!needle) return 'Plastic';
   let best = null;

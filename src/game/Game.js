@@ -90,6 +90,7 @@ export class Game {
           color: placementData.color ?? null,
           transparency: placementData.transparency ?? 0,
           material: placementData.material ?? null,
+          texture: placementData.texture ? { ...placementData.texture } : null,
           assetKind: placementData.assetKind ?? null,
           parent: null,
           parentId: placementData.parentId ?? null,

@@ -1,4 +1,6 @@
-import { BUILTIN_MATERIALS, createMaterialVariantId, groupMaterialFiles } from '../world/materials.js';
+import { BUILTIN_MATERIALS, createMaterialVariantId, createTextureId, guessBaseMaterial, groupMaterialFiles } from '../world/materials.js';
+import { fetchRobloxImage, fetchRobloxMaterialMaps, parseMaterialIdLines } from '../world/robloxAssets.js';
+import { parseRobloxModel, readRobloxMaterials, readRobloxTextures } from '../world/rbxFile.js';
 
 const MAP_SLOTS = [
   ['color', 'ColorMap', 'Colour map'],
@@ -41,6 +43,15 @@ export class MaterialManager {
           <button class="material-btn" data-mat="import-files" type="button">IMPORT FILES</button>
           <span class="material-dialog-status" hidden></span>
         </div>
+        <div class="material-roblox">
+          <div class="material-roblox-head">
+            <span>ROBLOX IMPORT</span>
+            <button class="material-btn" data-mat="roblox-file" type="button">OPEN .RBXM / .RBXMX</button>
+            <button class="material-btn primary" data-mat="roblox-pull" type="button">PULL FROM IDS</button>
+          </div>
+          <textarea class="material-roblox-ids" rows="2" spellcheck="false" placeholder="One material per line — Brick: 123, 456, 789, 111&#10;A texture-pack id expands to all four maps on its own."></textarea>
+          <span class="material-roblox-status" hidden></span>
+        </div>
         <div class="material-dialog-body">
           <div class="material-list" role="listbox" aria-label="Materials"></div>
           <div class="material-detail"></div>
@@ -56,6 +67,7 @@ export class MaterialManager {
     this.detail = this.element.querySelector('.material-detail');
     this.count = this.element.querySelector('.material-dialog-count');
     this.status = this.element.querySelector('.material-dialog-status');
+    this.setupRobloxImport();
 
     this.folderInput = document.createElement('input');
     this.folderInput.type = 'file';
@@ -108,6 +120,8 @@ export class MaterialManager {
       else if (action === 'duplicate') this.duplicateVariant();
       else if (action === 'import-folder') this.folderInput.click();
       else if (action === 'import-files') this.filesInput.click();
+      else if (action === 'roblox-file') this.robloxFileInput?.click();
+      else if (action === 'roblox-pull') this.pullFromRoblox();
       else if (action === 'delete') this.deleteVariant();
     });
 
@@ -452,6 +466,121 @@ export class MaterialManager {
     this.select('Plastic');
     this.onChange({ id: material.id, removed: true });
     this.setStatus(`Deleted ${name}`);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Roblox import (asset ids and .rbxm models)                          */
+  /* ------------------------------------------------------------------ */
+
+  setupRobloxImport() {
+    this.robloxIds = this.element.querySelector('.material-roblox-ids');
+    this.robloxStatus = this.element.querySelector('.material-roblox-status');
+    this.robloxFileInput = document.createElement('input');
+    this.robloxFileInput.type = 'file';
+    this.robloxFileInput.accept = '.rbxm,.rbxmx,.xml';
+    this.robloxFileInput.hidden = true;
+    this.element.appendChild(this.robloxFileInput);
+    this.robloxFileInput.addEventListener('change', () => {
+      const file = this.robloxFileInput.files?.[0];
+      this.robloxFileInput.value = '';
+      if (file) this.importRbxFile(file);
+    });
+  }
+
+  setRobloxStatus(text) {
+    if (!this.robloxStatus) return;
+    this.robloxStatus.hidden = !text;
+    this.robloxStatus.textContent = text ?? '';
+  }
+
+  async pullFromRoblox() {
+    const entries = parseMaterialIdLines(this.robloxIds?.value ?? '');
+    if (!entries.length) {
+      this.setRobloxStatus('Paste one line per material: Brick: 123, 456, 789, 111');
+      return;
+    }
+    const summary = await this.importEntries(entries);
+    this.setRobloxStatus(summary);
+  }
+
+  async importRbxFile(file) {
+    this.setRobloxStatus(`Reading ${file.name}…`);
+    let model;
+    try {
+      model = parseRobloxModel(await file.arrayBuffer());
+    } catch (error) {
+      this.setRobloxStatus(error.message);
+      return;
+    }
+    const materials = readRobloxMaterials(model.instances);
+    const decals = readRobloxTextures(model.instances);
+    const errors = [];
+    let textures = 0;
+    for (let index = 0; index < decals.length; index += 1) {
+      const decal = decals[index];
+      this.setRobloxStatus(`Downloading image ${index + 1}/${decals.length} · ${decal.name}…`);
+      try {
+        const image = await fetchRobloxImage(decal.assetId);
+        await this.registry.saveTexture({
+          id: createTextureId(),
+          name: decal.name || `Roblox ${decal.assetId}`,
+          blob: image.blob,
+          sourceId: String(decal.assetId),
+          face: decal.face,
+          studsPerTileU: decal.studsPerTileU,
+          studsPerTileV: decal.studsPerTileV,
+          createdAt: Date.now(),
+        });
+        textures += 1;
+      } catch (error) {
+        errors.push(error.message);
+      }
+    }
+
+    let materialSummary = null;
+    if (materials.length) materialSummary = await this.importEntries(materials);
+    const parts = [];
+    if (materialSummary) parts.push(materialSummary);
+    if (textures) parts.push(`${textures} surface image${textures === 1 ? '' : 's'} imported — apply them from a part's Texture row.`);
+    if (!materials.length && !decals.length) parts.push('No MaterialVariant or Texture/Decal instances were found in that file.');
+    if (errors.length) parts.push(`${errors.length} asset error(s): ${errors.slice(0, 2).join(' ')}`);
+    this.setRobloxStatus(parts.join(' · '));
+  }
+
+  async importEntries(entries) {
+    let created = 0;
+    let mapCount = 0;
+    let firstId = null;
+    const errors = [];
+    for (let index = 0; index < entries.length; index += 1) {
+      const entry = entries[index];
+      this.setRobloxStatus(`Downloading ${index + 1}/${entries.length} · ${entry.name}…`);
+      const result = await fetchRobloxMaterialMaps(entry.ids);
+      errors.push(...result.errors);
+      const maps = Object.keys(result.maps).length;
+      if (!maps) continue;
+      const record = {
+        id: createMaterialVariantId(),
+        name: this.uniqueName(entry.name),
+        baseMaterial: entry.baseMaterial ?? guessBaseMaterial(entry.name),
+        studsPerTileU: Number(entry.studsPerTileU) || 3,
+        studsPerTileV: Number(entry.studsPerTileV) || 3,
+        maps: result.maps,
+        createdAt: Date.now(),
+      };
+      await this.registry.saveCustom(record);
+      if (!firstId) firstId = record.id;
+      created += 1;
+      mapCount += maps;
+    }
+    if (created) {
+      this.renderList();
+      this.select(firstId);
+      this.onChange({ id: firstId });
+    }
+    const parts = [`Imported ${created} material${created === 1 ? '' : 's'} (${mapCount} map${mapCount === 1 ? '' : 's'})`];
+    if (errors.length) parts.push(`${errors.length} asset error(s): ${errors.slice(0, 2).join(' ')}`);
+    return parts.join(' · ');
   }
 
   async importFiles(files) {
