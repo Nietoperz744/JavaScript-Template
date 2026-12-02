@@ -1248,6 +1248,7 @@ export async function groupMaterialFiles(files) {
   const groups = new Map();
   const fileByPath = new Map();
   const fileByName = new Map();
+  const assignedFiles = new WeakSet();
   for (const file of files) {
     const path = importPath(file);
     fileByPath.set(normaliseImportPath(path), file);
@@ -1262,6 +1263,7 @@ export async function groupMaterialFiles(files) {
   };
   const assign = (group, slot, file) => {
     if (!group || !slot || !file || group.maps[slot]) return;
+    assignedFiles.add(file);
     group.maps[slot] = {
       blob: file,
       name: file.name,
@@ -1298,6 +1300,7 @@ export async function groupMaterialFiles(files) {
 
   // Also recognise common Roblox/Blender filename suffixes, including *_diff.
   for (const file of files) {
+    if (assignedFiles.has(file)) continue;
     if (!file.type?.startsWith('image/') && !/\.(png|jpe?g|webp)$/i.test(file.name)) continue;
     const relative = importPath(file);
     const parts = relative.split('/');
