@@ -604,7 +604,7 @@ export class MaterialManager {
       // Ignore unrelated files before parsing. Large Roblox exports can contain
       // thousands of non-texture assets, which should never enter the importer.
       const supported = files.filter((file) =>
-        /\\.(mtl|png|jpe?g|webp)$/i.test(file.name)
+        /\.(mtl|png|jpe?g|webp)$/i.test(file.name)
         || file.type === 'image/png'
         || file.type === 'image/jpeg'
         || file.type === 'image/webp'
