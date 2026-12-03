@@ -1,0 +1,20 @@
+/* ---------- Light objects (editor) ---------- */
+#world-editor .ribbon-btn.light { color: #ffd88a; }
+#world-editor .ribbon-btn.light:hover { background: #4a3d28; color: #fff4dc; }
+
+#world-editor .props-light {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 10px 14px; border-top: 1px solid #2c2f33;
+}
+#world-editor .props-light[hidden] { display: none; }
+#world-editor .props-light .service-hint { margin: 0 0 2px; }
+#world-editor .props-light .service-line { align-items: center; }
+#world-editor .light-spot-only[hidden] { display: none; }
+#world-editor .prop-light-face,
+#world-editor .service-select {
+  flex: 1; min-width: 0; height: 24px; padding: 0 6px;
+  border: 1px solid #45494d; background: #191b1e; color: #dedbd4;
+  font: inherit; font-size: 11px;
+}
+#world-editor .prop-light-face:focus,
+#world-editor .service-select:focus { outline: none; border-color: #6f7478; }

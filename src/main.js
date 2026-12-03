@@ -1,6 +1,8 @@
 import './style.css';
 import './asset-panel.css';
 import './material-panel.css';
+import './trigger-panel.css';
+import './light-panel.css';
 import { Game } from './game/Game.js';
 
 const gameRoot = document.querySelector('#game');

@@ -17,6 +17,9 @@ export class PlayerController {
     this.locked = false;
     this.enabled = true;
     this.jumpQueued = false;
+    this.moveSpeed = MOVE_SPEED;
+    this.jumpSpeed = JUMP_SPEED;
+    this.defaultFov = camera.fov;
 
     this.onKeyDown = (event) => {
       if (!this.enabled) return;
@@ -75,17 +78,35 @@ export class PlayerController {
 
     const velocity = this.body.linvel();
     this.body.setLinvel({
-      x: direction.x * MOVE_SPEED,
+      x: direction.x * this.moveSpeed,
       y: velocity.y,
-      z: direction.z * MOVE_SPEED,
+      z: direction.z * this.moveSpeed,
     }, true);
 
     if (this.jumpQueued) {
       const position = this.body.translation();
       if (position.y < 1.18) {
-        this.body.setLinvel({ x: velocity.x, y: JUMP_SPEED, z: velocity.z }, true);
+        this.body.setLinvel({ x: velocity.x, y: this.jumpSpeed, z: velocity.z }, true);
       }
       this.jumpQueued = false;
+    }
+  }
+
+  /** Trigger VALUE mode drives these during play; restarting play restores them. */
+  setMoveSpeed(value) {
+    this.moveSpeed = Math.max(0, Number(value) || 0);
+  }
+
+  setJumpPower(value) {
+    this.jumpSpeed = Math.max(0, Number(value) || 0);
+  }
+
+  resetStats() {
+    this.moveSpeed = MOVE_SPEED;
+    this.jumpSpeed = JUMP_SPEED;
+    if (this.camera && Number.isFinite(this.defaultFov)) {
+      this.camera.fov = this.defaultFov;
+      this.camera.updateProjectionMatrix();
     }
   }
 

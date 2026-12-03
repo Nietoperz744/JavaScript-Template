@@ -3,6 +3,17 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { AssetImporter } from '../assets/AssetImporter.js';
 import { AssetPanel } from '../ui/AssetPanel.js';
 import { MaterialManager } from '../ui/MaterialManager.js';
+import { TriggerPanel } from '../ui/TriggerPanel.js';
+import { TRIGGER_MODES, createTriggerConfig, createTriggerObject, describeTrigger, normalizeTrigger } from './triggers.js';
+import {
+  LIGHT_FACES,
+  LIGHT_LABELS,
+  applyLightConfig,
+  createLightConfig,
+  createLightObject,
+  normalizeLight,
+  setLightHelperVisible,
+} from './lights.js';
 import { applyDecal, defaultTexture, disposeDecal, TEXTURE_FACES } from './decals.js';
 import { MaterialThumbnails } from '../ui/materialThumbnails.js';
 import { PART_MATERIALS, createTextureId } from './materials.js';
@@ -74,6 +85,10 @@ const DEFAULT_FOLDER_COLOR = '#d9b45c';
 const WORKSPACE_ICON = svg(`<rect x="3.2" y="3.2" width="17.6" height="17.6" ${stroke}/><path d="M3.2 9.4h17.6M9.4 9.4v11.4" ${stroke} stroke-opacity=".55"/>`);
 const LIGHTING_ICON = svg(`<circle cx="12" cy="12" r="4.4" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.4"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7" ${stroke}/>`);
 const MATERIAL_ICON = svg(`<path d="M12 2.8 21 8.4 12 14 3 8.4z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 8.4v7.2L12 21.2l9-5.6V8.4M12 14v7.2" ${stroke}/>`);
+const TRIGGER_ICON = svg(`<path d="M4.6 6.4 12 2.6l7.4 3.8v9.4L12 21.4 4.6 17.2z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M13.4 6.8 9 13h2.7l-1.1 4.6 4.6-6.4h-2.8z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>`);
+const TRIGGER_SETTINGS_ICON = svg(`<path d="M5 6.4h14M5 12h14M5 17.6h14" ${stroke}/><circle cx="9" cy="6.4" r="2" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.4"/><circle cx="15" cy="12" r="2" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="17.6" r="2" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.4"/>`);
+const POINT_LIGHT_ICON = svg(`<circle cx="12" cy="12" r="3.6" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="1.4"/><path d="M12 3v2.4M12 18.6V21M3.6 12h2.4M18 12h2.4M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7" ${stroke}/>`);
+const SPOT_LIGHT_ICON = svg(`<path d="M8.4 3.6h7.2l2.6 4.2H5.8z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10.6 8.4h2.8L6.6 20.4l-1.8-1z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`);
 
 export { PART_MATERIALS };
 
@@ -94,6 +109,7 @@ const SERVICE_DEFS = [
     icon: LIGHTING_ICON,
     hint: 'Sun, sky, fog, shadows and exposure for the whole world.',
     props: [
+      { key: 'technology', label: 'Technology', type: 'select', options: ['Voxel', 'ShadowMap', 'Future'], value: 'Future' },
       { key: 'brightness', label: 'Brightness', type: 'number', min: 0, max: 8, step: 0.1, value: 3.2 },
       { key: 'clockTime', label: 'ClockTime', type: 'number', min: 0, max: 24, step: 0.25, value: 13.5 },
       { key: 'geographicLatitude', label: 'Latitude', type: 'number', min: -90, max: 90, step: 1, value: 20 },
@@ -103,6 +119,10 @@ const SERVICE_DEFS = [
       { key: 'ambient', label: 'Ambient', type: 'color', value: '#d9edff' },
       { key: 'outdoorAmbient', label: 'OutdoorAmbient', type: 'color', value: '#52604c' },
       { key: 'sunColor', label: 'ColorShift_Top', type: 'color', value: '#fff2d8' },
+      { key: 'colorShiftBottom', label: 'ColorShift_Bottom', type: 'color', value: '#ffffff' },
+      { key: 'shadowColor', label: 'ShadowColor', type: 'color', value: '#2a3440' },
+      { key: 'environmentDiffuseScale', label: 'EnvDiffuseScale', type: 'number', min: 0, max: 2, step: 0.05, value: 1 },
+      { key: 'environmentSpecularScale', label: 'EnvSpecularScale', type: 'number', min: 0, max: 2, step: 0.05, value: 1 },
       { key: 'skyColor', label: 'SkyColor', type: 'color', value: '#9bb9c8' },
       { key: 'fogColor', label: 'FogColor', type: 'color', value: '#9bb9c8' },
       { key: 'fogStart', label: 'FogStart', type: 'number', min: 0, max: 300, step: 1, value: 24 },
@@ -366,6 +386,8 @@ export function applyAppearance(root, placement) {
   const surfaceOpacity = opacity * (render?.opacity ?? 1);
   // Decals keep their alpha channel even when the transparency slider is at 0.
   const decal = placement.assetKind === 'decal';
+
+  if (placement.isTrigger || placement.isLight) return;
 
   root.traverse((object) => {
     if (!object.isMesh) return;
@@ -658,7 +680,22 @@ export class WorldEditor {
 
               <div class="ribbon-group">
                 <span class="ribbon-label">Insert Part</span>
-                <div class="ribbon-buttons ribbon-parts">${partButtons}</div>
+                <div class="ribbon-buttons ribbon-parts">${partButtons}<button class="ribbon-btn part trigger" data-action="add-trigger" title="Insert a trigger volume">${TRIGGER_ICON}<span>TRIGGER</span></button></div>
+              </div>
+
+              <div class="ribbon-group">
+                <span class="ribbon-label">Logic</span>
+                <div class="ribbon-buttons">
+                  <button class="ribbon-btn" data-action="open-triggers" title="Configure trigger actions">${TRIGGER_SETTINGS_ICON}<span>TRIGGERS</span></button>
+                </div>
+              </div>
+
+              <div class="ribbon-group">
+                <span class="ribbon-label">Light</span>
+                <div class="ribbon-buttons">
+                  <button class="ribbon-btn light" data-action="add-light" data-light-type="point" title="Insert a PointLight">${POINT_LIGHT_ICON}<span>POINT</span></button>
+                  <button class="ribbon-btn light" data-action="add-light" data-light-type="spot" title="Insert a SpotLight">${SPOT_LIGHT_ICON}<span>SPOT</span></button>
+                </div>
               </div>
 
               <div class="ribbon-group">
@@ -819,7 +856,7 @@ export class WorldEditor {
               </div>
             </details>
 
-            <details class="prop-group">
+            <details class="prop-group prop-appearance">
               <summary>Appearance</summary>
               <div class="prop-line">
                 <span class="prop-key">Color</span>
@@ -848,6 +885,8 @@ export class WorldEditor {
             </div>
 
             <div class="props-service" hidden></div>
+            <div class="props-trigger" hidden></div>
+            <div class="props-light" hidden></div>
 
             <details class="prop-group">
               <summary>Shortcuts</summary>
@@ -914,6 +953,8 @@ export class WorldEditor {
     this.transparencyInput = this.root.querySelector('.prop-transparency');
     this.transparencyValue = this.root.querySelector('.prop-transparency-value');
     this.initTextureUi();
+    this.initTriggerUi();
+    this.initLightUi();
     this.undoButton = this.root.querySelector('[data-action="undo"]');
     this.redoButton = this.root.querySelector('[data-action="redo"]');
     this.marqueeElement = this.root.querySelector('.editor-marquee');
@@ -1178,6 +1219,302 @@ export class WorldEditor {
   /* ------------------------------------------------------------------ */
   /* Panel sizing                                                       */
   /* ------------------------------------------------------------------ */
+
+  /* ------------------------------------------------------------------ */
+  /* Lights (Roblox PointLight / SpotLight)                            */
+  /* ------------------------------------------------------------------ */
+
+  initLightUi() {
+    this.propsLight = this.root.querySelector('.props-light');
+    if (!this.propsLight) return;
+    this.propsLight.innerHTML = `
+      <span class="editor-eyebrow">LIGHT</span>
+      <p class="service-hint">Roblox light properties. A SpotLight shines out of the chosen Face; rotate the light to aim it.</p>
+      <div class="prop-line service-line">
+        <span class="prop-key">Color</span>
+        <div class="color-row">
+          <input class="prop-light-color" type="color" value="#ffffff">
+          <span class="prop-light-color-value">#ffffff</span>
+        </div>
+      </div>
+      <div class="prop-line service-line">
+        <span class="prop-key">Brightness</span>
+        <input class="prop-light-brightness prop-input" type="number" min="0" max="20" step="0.1" value="1">
+      </div>
+      <div class="prop-line service-line">
+        <span class="prop-key">Range</span>
+        <input class="prop-light-range prop-input" type="number" min="0.1" max="300" step="0.5" value="8">
+      </div>
+      <div class="prop-line service-line">
+        <span class="prop-key">Shadows</span>
+        <input class="prop-light-shadows service-check" type="checkbox">
+      </div>
+      <div class="prop-line service-line">
+        <span class="prop-key">Enabled</span>
+        <input class="prop-light-enabled service-check" type="checkbox" checked>
+      </div>
+      <div class="prop-line service-line light-spot-only">
+        <span class="prop-key">Angle</span>
+        <input class="prop-light-angle prop-input" type="number" min="0" max="180" step="1" value="90">
+      </div>
+      <div class="prop-line service-line light-spot-only">
+        <span class="prop-key">Face</span>
+        <select class="prop-light-face service-select"></select>
+      </div>
+    `;
+
+    this.lightColorInput = this.propsLight.querySelector('.prop-light-color');
+    this.lightColorValue = this.propsLight.querySelector('.prop-light-color-value');
+    this.lightBrightnessInput = this.propsLight.querySelector('.prop-light-brightness');
+    this.lightRangeInput = this.propsLight.querySelector('.prop-light-range');
+    this.lightShadowsInput = this.propsLight.querySelector('.prop-light-shadows');
+    this.lightEnabledInput = this.propsLight.querySelector('.prop-light-enabled');
+    this.lightAngleInput = this.propsLight.querySelector('.prop-light-angle');
+    this.lightFaceSelect = this.propsLight.querySelector('.prop-light-face');
+    this.lightSpotLines = [...this.propsLight.querySelectorAll('.light-spot-only')];
+
+    for (const face of LIGHT_FACES) {
+      const option = document.createElement('option');
+      option.value = face;
+      option.textContent = face;
+      this.lightFaceSelect.appendChild(option);
+    }
+
+    this.lightColorInput.addEventListener('focus', () => this.beginFieldEdit());
+    this.lightColorInput.addEventListener('input', () => {
+      this.lightColorValue.textContent = this.lightColorInput.value;
+      this.setLightValue({ color: this.lightColorInput.value });
+    });
+    this.lightColorInput.addEventListener('change', () => this.endFieldEdit());
+
+    const commitField = (input, apply) => {
+      input.addEventListener('change', () => {
+        this.beginFieldEdit();
+        apply(input);
+        this.endFieldEdit();
+      });
+    };
+    commitField(this.lightBrightnessInput, (input) => this.setLightValue({ brightness: Number(input.value) }));
+    commitField(this.lightRangeInput, (input) => this.setLightValue({ range: Number(input.value) }));
+    commitField(this.lightAngleInput, (input) => this.setLightValue({ angle: Number(input.value) }));
+    commitField(this.lightShadowsInput, (input) => this.setLightValue({ shadows: input.checked }));
+    commitField(this.lightEnabledInput, (input) => this.setLightValue({ enabled: input.checked }));
+    commitField(this.lightFaceSelect, (input) => this.setLightValue({ face: input.value }));
+  }
+
+  syncLightRows(placement) {
+    const isLight = Boolean(placement?.isLight);
+    if (this.propsLight) this.propsLight.hidden = !isLight;
+    if (this.appearanceGroup) this.appearanceGroup.hidden = isLight || Boolean(placement?.isTrigger);
+    if (!isLight) return;
+    const config = normalizeLight(placement.light, placement.lightType);
+    const set = (input, value) => {
+      if (!input || document.activeElement === input) return;
+      if (input.type === 'checkbox') input.checked = Boolean(value);
+      else input.value = String(value);
+    };
+    set(this.lightColorInput, config.color);
+    if (this.lightColorValue) this.lightColorValue.textContent = config.color;
+    set(this.lightBrightnessInput, config.brightness);
+    set(this.lightRangeInput, config.range);
+    set(this.lightShadowsInput, config.shadows);
+    set(this.lightEnabledInput, config.enabled);
+    set(this.lightAngleInput, config.angle);
+    if (this.lightFaceSelect && document.activeElement !== this.lightFaceSelect) {
+      this.lightFaceSelect.value = config.face;
+    }
+    const spot = config.type === 'spot';
+    for (const line of this.lightSpotLines ?? []) line.hidden = !spot;
+  }
+
+  setLightValue(patch) {
+    const placement = this.selected;
+    if (!placement?.isLight) return;
+    placement.light = normalizeLight({ ...placement.light, ...patch }, placement.lightType);
+    applyLightConfig(placement.root, placement.light, this.enabled);
+    this.persist();
+    this.refreshExplorer();
+    this.syncLightRows(placement);
+  }
+
+  addLight(type) {
+    const lightType = type === 'spot' ? 'spot' : 'point';
+    const config = createLightConfig(lightType);
+    const root = createLightObject(config, { editing: true });
+    const reference = this.selected;
+    const position = reference
+      ? [reference.position[0] + 1.5, reference.position[1] + 1.5, reference.position[2]]
+      : [this.camera.position.x, Math.max(2, this.camera.position.y - 2), this.camera.position.z - 4];
+    const placement = {
+      id: this.uniqueId(`light-${++this.primitiveSerial}`),
+      name: this.uniqueName(LIGHT_LABELS[lightType]),
+      assetId: null,
+      primitiveType: null,
+      isModel: false,
+      isFolder: false,
+      isLight: true,
+      lightType,
+      light: config,
+      position: [...position],
+      rotation: [0, 0, 0],
+      scale: [1, 1, 1],
+      color: null,
+      transparency: 0,
+      parent: null,
+      parentId: null,
+      children: [],
+      root,
+    };
+    root.name = placement.name;
+    root.position.fromArray(placement.position);
+    this.insertPlacement(placement);
+    this.select(placement);
+    this.persist();
+    this.refreshExplorer();
+    this.pushHistory({
+      type: 'structure',
+      undo: () => {
+        this.removePlacement(placement);
+        this.persist();
+        this.refreshExplorer();
+        this.syncProperties();
+      },
+      redo: () => {
+        this.insertPlacement(placement);
+        this.select(placement);
+        this.persist();
+        this.refreshExplorer();
+      },
+    });
+  }
+
+  setLightHelpersVisible(visible) {
+    for (const placement of this.placements) {
+      if (placement.isLight && placement.root) setLightHelperVisible(placement.root, visible);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Triggers                                                           */
+  /* ------------------------------------------------------------------ */
+
+  initTriggerUi() {
+    this.propsTrigger = this.root.querySelector('.props-trigger');
+    this.appearanceGroup = this.root.querySelector('.prop-appearance');
+    if (!this.propsTrigger) return;
+    this.propsTrigger.innerHTML = `
+      <span class="editor-eyebrow">TRIGGER</span>
+      <p class="service-hint">During play this volume runs an action when the player walks inside.</p>
+      <div class="prop-line service-line">
+        <span class="prop-key">Mode</span>
+        <select class="prop-trigger-mode"></select>
+      </div>
+      <div class="prop-line trigger-summary-line">
+        <span class="prop-key">Action</span>
+        <span class="prop-trigger-summary">—</span>
+      </div>
+      <button type="button" class="material-service-open" data-action="open-triggers">EDIT TRIGGER</button>
+    `;
+    this.triggerModeSelect = this.propsTrigger.querySelector('.prop-trigger-mode');
+    this.triggerSummary = this.propsTrigger.querySelector('.prop-trigger-summary');
+    for (const mode of TRIGGER_MODES) {
+      const option = document.createElement('option');
+      option.value = mode.id;
+      option.textContent = mode.label;
+      this.triggerModeSelect.appendChild(option);
+    }
+    this.triggerModeSelect.addEventListener('change', () => {
+      const placement = this.selected;
+      if (!placement?.isTrigger) return;
+      placement.trigger = normalizeTrigger({ ...normalizeTrigger(placement.trigger), mode: this.triggerModeSelect.value });
+      this.persist();
+      this.refreshExplorer();
+      this.syncProperties();
+    });
+  }
+
+  syncTriggerRows(placement) {
+    const isTrigger = Boolean(placement?.isTrigger);
+    if (this.propsTrigger) this.propsTrigger.hidden = !isTrigger;
+    if (this.appearanceGroup) this.appearanceGroup.hidden = isTrigger;
+    if (!isTrigger) return;
+    const trigger = normalizeTrigger(placement.trigger);
+    if (this.triggerModeSelect) this.triggerModeSelect.value = trigger.mode;
+    if (this.triggerSummary) this.triggerSummary.textContent = describeTrigger(trigger, this.placements);
+  }
+
+  addTrigger() {
+    const reference = this.selected;
+    const position = reference
+      ? [reference.position[0] + 2, reference.position[1], reference.position[2]]
+      : [this.camera.position.x, 1.5, this.camera.position.z - 5];
+    const root = createTriggerObject();
+    const placement = {
+      id: this.uniqueId(`trigger-${++this.primitiveSerial}`),
+      name: this.uniqueName('Trigger'),
+      assetId: null,
+      primitiveType: null,
+      isModel: false,
+      isFolder: false,
+      isTrigger: true,
+      trigger: createTriggerConfig(),
+      position: [...position],
+      rotation: [0, 0, 0],
+      scale: [6, 3, 6],
+      color: null,
+      transparency: 0,
+      parent: null,
+      parentId: null,
+      children: [],
+      root,
+    };
+    root.name = placement.name;
+    root.position.fromArray(placement.position);
+    root.scale.fromArray(placement.scale);
+    const parent = this.insertionParent();
+    this.insertPlacement(placement);
+    if (parent) {
+      this.reparent(placement, parent);
+      this.collapsed.delete(parent.id);
+    }
+    this.select(placement);
+    this.persist();
+    this.refreshExplorer();
+    this.openTriggerPanel();
+    this.pushHistory({
+      type: 'structure',
+      undo: () => {
+        this.removePlacement(placement);
+        this.persist();
+        this.refreshExplorer();
+        this.syncProperties();
+      },
+      redo: () => {
+        this.insertPlacement(placement);
+        this.select(placement);
+        this.persist();
+        this.refreshExplorer();
+      },
+    });
+  }
+
+  openTriggerPanel() {
+    if (!this.triggerPanel) {
+      this.triggerPanel = new TriggerPanel({ editor: this });
+      this.triggerPanel.mount(this.root);
+    }
+    this.triggerPanel.open(this.selected?.isTrigger ? this.selected.id : null);
+  }
+
+  setTriggersVisible(visible) {
+    for (const placement of this.placements) {
+      if (!placement.isTrigger || !placement.root) continue;
+      // Keep the root visible in play: the TriggerSystem tests the volume's
+      // world box even while its editor-only box and edges are hidden.
+      placement.root.userData.triggerVolumeVisible = visible;
+      for (const child of placement.root.children) child.visible = visible;
+    }
+  }
 
   /* ------------------------------------------------------------------ */
   /* Surface textures (Roblox Texture / Decal)                          */
@@ -1595,6 +1932,9 @@ export class WorldEditor {
     }
     if (button.dataset.action === 'material-manager') { this.openMaterialManager(); return; }
     if (button.dataset.action === 'open-textures') { this.openTexturePicker(); return; }
+    if (button.dataset.action === 'add-trigger') { this.addTrigger(); return; }
+    if (button.dataset.action === 'open-triggers') { this.openTriggerPanel(); return; }
+    if (button.dataset.action === 'add-light') { this.addLight(button.dataset.lightType); return; }
 
     if (['play', 'edit', 'new-map'].includes(button.dataset.action)) {
       this.loadMenuDestination(button.dataset.action);
@@ -1632,6 +1972,8 @@ export class WorldEditor {
     else if (command === 'select-model') this.selectModelOfSelection();
     else if (command === 'insert-folder') this.addContainer('folder');
     else if (command === 'insert-model') this.addContainer('model');
+    else if (command === 'insert-trigger') this.addTrigger();
+    else if (command.startsWith('insert-light:')) this.addLight(command.slice('insert-light:'.length));
     else if (command.startsWith('insert-part:')) this.addPrimitive(command.slice('insert-part:'.length));
   }
 
@@ -1792,6 +2134,12 @@ export class WorldEditor {
       icon.style.color = placement.color || DEFAULT_FOLDER_COLOR;
     } else if (placement.isModel) {
       icon.innerHTML = MODEL_ICON;
+    } else if (placement.isTrigger) {
+      icon.innerHTML = TRIGGER_ICON;
+      icon.style.color = '#7ef0c4';
+    } else if (placement.isLight) {
+      icon.innerHTML = placement.lightType === 'spot' ? SPOT_LIGHT_ICON : POINT_LIGHT_ICON;
+      icon.style.color = '#ffd88a';
     } else {
       icon.innerHTML = PART_ICONS[placement.primitiveType] ?? MODEL_ICON;
     }
@@ -1902,6 +2250,9 @@ export class WorldEditor {
     const entries = [
       ['insert-folder', 'Folder', 'Ctrl+Shift+F', ACTION_ICONS.folder],
       ['insert-model', 'Model', '', MODEL_ICON],
+      ['insert-trigger', 'Trigger', '', TRIGGER_ICON],
+      ['insert-light:point', 'PointLight', '', POINT_LIGHT_ICON],
+      ['insert-light:spot', 'SpotLight', '', SPOT_LIGHT_ICON],
       ...Object.keys(PRIMITIVE_LABELS).map((type) => [`insert-part:${type}`, PRIMITIVE_LABELS[type], '', PART_ICONS[type]]),
     ];
     const menu = document.createElement('div');
@@ -2430,6 +2781,8 @@ export class WorldEditor {
   syncProperties() {
     const service = this.selectedService;
     if (this.propsObject) this.propsObject.hidden = Boolean(service);
+    if (this.propsTrigger) this.propsTrigger.hidden = true;
+    if (this.propsLight) this.propsLight.hidden = true;
     if (this.serviceBody) this.serviceBody.hidden = !service;
     if (service) {
       if (this.selectedLabel) this.selectedLabel.textContent = service.name;
@@ -2477,6 +2830,8 @@ export class WorldEditor {
 
     this.syncMaterialPicker(placement);
     this.syncTextureRows(placement);
+    this.syncTriggerRows(placement);
+    this.syncLightRows(placement);
 
     const transparency = placement ? Math.round((placement.transparency ?? 0) * 100) : 0;
     if (this.transparencyInput) {
@@ -2487,6 +2842,8 @@ export class WorldEditor {
   }
 
   defaultColor(placement) {
+    if (placement.isTrigger) return '#57d6a8';
+    if (placement.isLight) return '#ffd88a';
     if (placement.isFolder) return DEFAULT_FOLDER_COLOR;
     if (placement.isModel) return DEFAULT_COLORS.cube;
     return placement.primitiveType ? DEFAULT_COLORS[placement.primitiveType] : DEFAULT_COLORS.gltf;
@@ -2540,6 +2897,25 @@ export class WorldEditor {
         this.persistServices();
       });
       line.append(key, input);
+      return line;
+    }
+
+    if (prop.type === 'select') {
+      const select = document.createElement('select');
+      select.className = 'prop-input service-select';
+      for (const option of prop.options ?? []) {
+        const entry = document.createElement('option');
+        entry.value = option;
+        entry.textContent = option;
+        select.appendChild(entry);
+      }
+      select.value = store[prop.key] ?? prop.value;
+      select.addEventListener('change', () => {
+        store[prop.key] = select.value;
+        this.applyServiceSettings(service.id);
+        this.persistServices();
+      });
+      line.append(key, select);
       return line;
     }
 
@@ -2612,6 +2988,29 @@ export class WorldEditor {
     const angle = ((hour - 6) / 12) * Math.PI;
     const daylight = Math.max(0, Math.sin(angle));
     const radius = 26;
+    const diffuseScale = Number(settings.environmentDiffuseScale ?? 1);
+    const specularScale = Number(settings.environmentSpecularScale ?? 1);
+    const shadowTint = new THREE.Color(settings.shadowColor ?? '#2a3440');
+    const bottomTint = new THREE.Color(settings.colorShiftBottom ?? '#ffffff');
+
+    // Technology maps to the closest real-time shadow technique Three.js offers.
+    const technology = settings.technology ?? 'Future';
+    if (this.renderer) {
+      const shadowType = technology === 'Voxel'
+        ? THREE.BasicShadowMap
+        : technology === 'ShadowMap'
+          ? THREE.PCFShadowMap
+          : THREE.PCFSoftShadowMap;
+      if (this.renderer.shadowMap.type !== shadowType) {
+        this.renderer.shadowMap.type = shadowType;
+        this.renderer.shadowMap.needsUpdate = true;
+        this.scene.traverse((object) => {
+          if (!object.isMesh) return;
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          for (const material of materials) if (material) material.needsUpdate = true;
+        });
+      }
+    }
 
     if (this.sun) {
       this.sun.position.set(
@@ -2620,14 +3019,18 @@ export class WorldEditor {
         Math.sin(angle) * radius * Math.sin(latitude) + 8,
       );
       this.sun.color.set(settings.sunColor ?? '#fff2d8');
-      this.sun.intensity = Number(settings.brightness ?? 3.2) * Math.max(0.03, daylight);
+      this.sun.intensity = Number(settings.brightness ?? 3.2)
+        * Math.max(0.03, daylight)
+        * (0.85 + 0.15 * specularScale);
       this.sun.castShadow = Boolean(settings.globalShadows);
       this.sun.shadow.radius = Number(settings.shadowSoftness ?? 2);
     }
     if (this.hemisphere) {
-      this.hemisphere.color.set(settings.ambient ?? '#d9edff');
-      this.hemisphere.groundColor.set(settings.outdoorAmbient ?? '#52604c');
-      this.hemisphere.intensity = 0.7 + 1.3 * daylight;
+      // ShadowColor and ColorShift_Bottom tint the fill light, the closest
+      // equivalent to Roblox's coloured shadows and horizon bounce.
+      this.hemisphere.color.set(settings.ambient ?? '#d9edff').lerp(bottomTint, 0.22);
+      this.hemisphere.groundColor.set(settings.outdoorAmbient ?? '#52604c').lerp(shadowTint, 0.35);
+      this.hemisphere.intensity = (0.7 + 1.3 * daylight) * diffuseScale;
     }
     if (this.renderer) {
       this.renderer.toneMappingExposure = Number(settings.exposure ?? 1.15);
@@ -2679,6 +3082,11 @@ export class WorldEditor {
   snapshot(placement) {
     return {
       name: placement.name ?? null,
+      isTrigger: Boolean(placement.isTrigger),
+      trigger: placement.isTrigger ? normalizeTrigger(placement.trigger) : null,
+      isLight: Boolean(placement.isLight),
+      lightType: placement.lightType ?? null,
+      light: placement.isLight ? normalizeLight(placement.light, placement.lightType) : null,
       color: placement.color ?? null,
       material: placement.material ?? null,
       transparency: placement.transparency ?? 0,
@@ -2691,6 +3099,12 @@ export class WorldEditor {
 
   applySnapshot(placement, snap) {
     placement.name = snap.name;
+    placement.isTrigger = Boolean(snap.isTrigger);
+    placement.trigger = snap.isTrigger ? normalizeTrigger(snap.trigger) : null;
+    placement.isLight = Boolean(snap.isLight);
+    placement.lightType = snap.lightType ?? null;
+    placement.light = snap.isLight ? normalizeLight(snap.light, snap.lightType) : null;
+    if (placement.isLight) applyLightConfig(placement.root, placement.light, this.enabled);
     placement.color = snap.color;
     placement.material = snap.material ?? null;
     placement.transparency = snap.transparency;
@@ -2799,6 +3213,8 @@ export class WorldEditor {
   showMenu() {
     this.enabled = false;
     this.closeContextMenu();
+    this.setTriggersVisible(true);
+    this.setLightHelpersVisible(true);
     this.root.classList.remove('editing');
     this.root.classList.add('menu-open');
     document.body.classList.remove('editing-world', 'playing');
@@ -2817,6 +3233,9 @@ export class WorldEditor {
     this.select(null);
     this.setHovered(null);
     this.updateHelpers();
+    this.triggers?.reset();
+    this.setTriggersVisible(false);
+    this.setLightHelpersVisible(false);
     this.player.setEnabled(true);
     const startMessage = document.querySelector('#start-message');
     if (startMessage) startMessage.classList.remove('hidden');
@@ -2828,6 +3247,9 @@ export class WorldEditor {
     this.root.classList.add('editing');
     document.body.classList.add('editing-world');
     document.body.classList.remove('playing');
+    this.triggers?.reset();
+    this.setTriggersVisible(true);
+    this.setLightHelpersVisible(true);
     this.player.setEnabled(false);
     this.select(null);
     this.updateHelpers();
@@ -3507,6 +3929,9 @@ export class WorldEditor {
     if (placement.isModel || placement.isFolder) {
       return { data, root: new THREE.Group(), children: placement.children.map((child) => this.captureTree(child)) };
     }
+    if (placement.isLight) {
+      return { data, root: new THREE.Group(), children: [] };
+    }
     return { data, root: this.cloneRootObject(placement.root), children: [] };
   }
 
@@ -3514,7 +3939,7 @@ export class WorldEditor {
     const data = tree.data;
     const position = [...data.position];
     position[0] += offsetX;
-    const root = this.cloneRootObject(tree.root);
+    const root = data.isLight ? createLightObject(data.light, { editing: true }) : this.cloneRootObject(tree.root);
     const placement = {
       id: this.uniqueId(`${data.primitiveType ?? (data.isModel ? 'model' : data.isFolder ? 'folder' : data.assetId) ?? 'part'}-${++this.primitiveSerial}`),
       name: this.uniqueName(data.name),
@@ -3523,6 +3948,11 @@ export class WorldEditor {
       primitiveType: data.primitiveType ?? null,
       isModel: Boolean(data.isModel),
       isFolder: Boolean(data.isFolder),
+      isTrigger: Boolean(data.isTrigger),
+      trigger: data.isTrigger ? normalizeTrigger(data.trigger) : null,
+      isLight: Boolean(data.isLight),
+      lightType: data.lightType ?? null,
+      light: data.isLight ? normalizeLight(data.light, data.lightType) : null,
       position,
       rotation: [...data.rotation],
       scale: [...data.scale],
@@ -3782,7 +4212,12 @@ export class WorldEditor {
       assetId: placement.assetId ?? null,
       assetKind: placement.assetKind ?? null,
       primitiveType: placement.primitiveType ?? null,
-      type: placement.isModel ? 'model' : placement.isFolder ? 'folder' : placement.assetKind ? 'asset' : 'part',
+      isTrigger: Boolean(placement.isTrigger),
+      trigger: placement.isTrigger ? normalizeTrigger(placement.trigger) : null,
+      isLight: Boolean(placement.isLight),
+      lightType: placement.lightType ?? null,
+      light: placement.isLight ? normalizeLight(placement.light, placement.lightType) : null,
+      type: placement.isTrigger ? 'trigger' : placement.isLight ? 'light' : placement.isModel ? 'model' : placement.isFolder ? 'folder' : placement.assetKind ? 'asset' : 'part',
       position: [...placement.position],
       rotation: [...placement.rotation],
       scale: [...placement.scale],

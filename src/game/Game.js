@@ -10,6 +10,8 @@ import { ASSET_CATALOG } from '../assets/sceneAssets.js';
 import { WORLD_LAYOUT } from '../world/mapLayout.js';
 import { WorldEditor, readSavedLayout, createPrimitiveObject, applyAppearance, setMaterialRegistry } from '../world/WorldEditor.js';
 import { MaterialRegistry } from '../world/materials.js';
+import { TriggerSystem, createTriggerObject, normalizeTrigger } from '../world/triggers.js';
+import { LIGHT_LABELS, createLightObject, normalizeLight } from '../world/lights.js';
 
 export class Game {
   constructor(container, callbacks = {}) {
@@ -48,6 +50,17 @@ export class Game {
       physics: this.physics,
       materialRegistry: this.materialRegistry,
     });
+    this.triggers = new TriggerSystem({
+      placements: this.worldPlacements,
+      player: this.player,
+      camera: this.sceneData.camera,
+      scene: this.sceneData.scene,
+      renderer: this.sceneData.renderer,
+      sun: this.sceneData.sun,
+      hemisphere: this.sceneData.hemisphere,
+      editor: this.editor,
+    });
+    this.editor.triggers = this.triggers;
     this.player.setEnabled(false);
     this.resize();
     window.addEventListener('resize', this.onResize);
@@ -63,6 +76,8 @@ export class Game {
     for (const placementData of layout) {
       const isModel = placementData.type === 'model';
       const isFolder = placementData.type === 'folder';
+      const isTrigger = placementData.type === 'trigger' || placementData.isTrigger === true;
+      const isLight = placementData.type === 'light' || placementData.isLight === true;
       const isContainer = isModel || isFolder;
       const isInventoryAsset = placementData.type === 'asset';
       const inventoryRecord = isInventoryAsset ? this.assetLibrary.get(placementData.assetId) : null;
@@ -71,7 +86,7 @@ export class Game {
         console.error(`[World] Placement "${placementData.id}" needs inventory asset "${placementData.assetId}", which is not imported. Re-import it to restore this part.`);
         continue;
       }
-      if (!placementData.primitiveType && !isContainer && !isInventoryAsset && !assetDefinition) {
+      if (!placementData.primitiveType && !isContainer && !isInventoryAsset && !isTrigger && !isLight && !assetDefinition) {
         console.error(`[World] Unknown asset "${placementData.assetId}" for placement "${placementData.id}". Add it to src/assets/sceneAssets.js.`);
         continue;
       }
@@ -92,6 +107,11 @@ export class Game {
           material: placementData.material ?? null,
           texture: placementData.texture ? { ...placementData.texture } : null,
           assetKind: placementData.assetKind ?? null,
+          isTrigger,
+          trigger: isTrigger ? normalizeTrigger(placementData.trigger) : null,
+          isLight,
+          lightType: placementData.lightType ?? (isLight ? 'point' : null),
+          light: isLight ? normalizeLight(placementData.light, placementData.lightType) : null,
           parent: null,
           parentId: placementData.parentId ?? null,
           children: [],
@@ -104,6 +124,19 @@ export class Game {
           placement.root.rotation.set(...placement.rotation);
           placement.root.scale.set(...placement.scale);
           applyAppearance(placement.root, placement);
+        } else if (isLight) {
+          placement.root = createLightObject(placement.light, { editing: false });
+          placement.root.name = placement.name ?? LIGHT_LABELS[placement.lightType] ?? 'Light';
+          placement.root.position.set(...placement.position);
+          placement.root.rotation.set(...placement.rotation);
+          placement.root.scale.set(...placement.scale);
+        } else if (isTrigger) {
+          placement.root = createTriggerObject(placement.trigger?.mode);
+          placement.root.name = placement.name ?? 'Trigger';
+          placement.root.position.set(...placement.position);
+          placement.root.rotation.set(...placement.rotation);
+          placement.root.scale.set(...placement.scale);
+          placement.root.visible = false;
         } else if (isContainer) {
           placement.root = new THREE.Group();
           placement.root.name = placement.name ?? (isFolder ? 'Folder' : 'Model');
@@ -162,6 +195,7 @@ export class Game {
     this.player.update(delta);
     this.physics.step(delta);
     this.player.syncCamera();
+    this.triggers?.update(delta);
     this.editor?.update(delta);
     this.sceneData.renderer.render(this.sceneData.scene, this.sceneData.camera);
   };

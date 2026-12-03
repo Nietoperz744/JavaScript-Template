@@ -1,0 +1,629 @@
+import {
+  BUILTIN_SOUNDS,
+  LIGHTING_CUSTOM_FIELDS,
+  LIGHTING_PRESETS,
+  PLAYER_STATS,
+  TRIGGER_MODES,
+  applyTriggerAppearance,
+  describeTrigger,
+  listAudioClips,
+  normalizeTrigger,
+  saveAudioClip,
+} from '../world/triggers.js';
+
+const SOUND_ACTIONS = [
+  ['play', 'Play sound'],
+  ['music', 'Change music'],
+  ['stop', 'Stop music'],
+];
+
+const OBJECT_ACTIONS = [
+  ['toggle', 'Toggle'],
+  ['show', 'Show'],
+  ['hide', 'Hide'],
+];
+
+/**
+ * The Trigger editor: a dialog modelled on the Material Manager. Triggers are
+ * listed on the left; the right side switches between the four action modes and
+ * only shows the fields that mode needs.
+ */
+export class TriggerPanel {
+  constructor({ editor }) {
+    this.editor = editor;
+    this.selectedId = null;
+    this.clips = [];
+    this.openCustom = null;
+
+    this.element = document.createElement('div');
+    this.element.className = 'trigger-dialog';
+    this.element.hidden = true;
+    this.element.innerHTML = `
+      <div class="trigger-dialog-card" role="dialog" aria-label="Trigger editor">
+        <header class="panel-header">
+          <span>TRIGGER EDITOR</span>
+          <span class="trigger-dialog-count"></span>
+          <button class="trigger-dialog-close" type="button" title="Close">✕</button>
+        </header>
+        <div class="trigger-dialog-body">
+          <div class="trigger-list" role="listbox" aria-label="Triggers"></div>
+          <div class="trigger-detail"></div>
+        </div>
+        <footer class="trigger-dialog-footer">
+          <span class="material-hint">A trigger runs once each time the player walks into its area. Turn on FIRE ONCE to make it run a single time per play session. Resize the volume with the Scale tool.</span>
+        </footer>
+      </div>
+    `;
+    this.card = this.element.querySelector('.trigger-dialog-card');
+    this.list = this.element.querySelector('.trigger-list');
+    this.detail = this.element.querySelector('.trigger-detail');
+    this.count = this.element.querySelector('.trigger-dialog-count');
+
+    this.soundInput = document.createElement('input');
+    this.soundInput.type = 'file';
+    this.soundInput.accept = 'audio/*';
+    this.soundInput.hidden = true;
+    this.element.appendChild(this.soundInput);
+
+    this.soundInput.addEventListener('change', async () => {
+      const file = this.soundInput.files?.[0];
+      this.soundInput.value = '';
+      if (!file) return;
+      try {
+        const record = await saveAudioClip({ name: file.name.replace(/\.[^.]+$/, ''), blob: file });
+        this.clips = await listAudioClips();
+        const placement = this.current();
+        if (placement) {
+          placement.trigger = normalizeTrigger(placement.trigger);
+          placement.trigger.sound.clip = record.id;
+          placement.trigger.sound.name = record.name;
+          placement.trigger.sound.action = 'play';
+          this.commit();
+        }
+      } catch (error) {
+        console.error('[Trigger] Could not import the sound.', error);
+      }
+      this.render();
+    });
+
+    this.bind();
+  }
+
+  bind() {
+    this.element.querySelector('.trigger-dialog-close').addEventListener('click', () => this.close());
+    this.element.addEventListener('pointerdown', (event) => {
+      if (event.target === this.element) this.close();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !this.element.hidden) {
+        event.stopPropagation();
+        this.close();
+      }
+    }, true);
+
+    this.list.addEventListener('click', (event) => {
+      const row = event.target.closest('.trigger-list-row');
+      if (!row) return;
+      this.selectedId = row.dataset.triggerId;
+      const placement = this.current();
+      if (placement) this.editor.select(placement);
+      this.render();
+    });
+  }
+
+  mount(container) {
+    container.append(this.element);
+  }
+
+  triggers() {
+    return this.editor.placements.filter((item) => item.isTrigger);
+  }
+
+  current() {
+    return this.triggers().find((item) => item.id === this.selectedId) ?? null;
+  }
+
+  open(placementId = null) {
+    const list = this.triggers();
+    if (placementId && list.some((item) => item.id === placementId)) this.selectedId = placementId;
+    if (!this.current()) this.selectedId = list[0]?.id ?? null;
+    this.element.hidden = false;
+    this.clips = [];
+    this.render();
+    listAudioClips().then((clips) => {
+      this.clips = clips;
+      if (!this.element.hidden) this.render();
+    });
+  }
+
+  close() {
+    this.element.hidden = true;
+    if (this.previewedLighting) {
+      this.previewedLighting = false;
+      this.editor.applyLightingSettings(this.editor.serviceSettings.lighting);
+    }
+  }
+
+  commit() {
+    this.editor.persist();
+    this.editor.refreshExplorer();
+    this.editor.syncProperties();
+    const placement = this.current();
+    if (!placement) return;
+    const summary = describeTrigger(placement.trigger, this.editor.placements);
+    const headline = this.detail.querySelector('.trigger-head-event');
+    if (headline) headline.textContent = summary;
+    const tag = this.list.querySelector('.trigger-list-row.active .trigger-list-tag');
+    if (tag) tag.textContent = summary;
+  }
+
+  render() {
+    const list = this.triggers();
+    this.count.textContent = `${list.length} ${list.length === 1 ? 'TRIGGER' : 'TRIGGERS'}`;
+    this.list.replaceChildren(...(list.length ? list.map((placement) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'trigger-list-row';
+      if (placement.id === this.selectedId) row.classList.add('active');
+      row.dataset.triggerId = placement.id;
+      row.innerHTML = `
+        <span class="trigger-list-mark"></span>
+        <span class="trigger-list-body">
+          <span class="trigger-list-name">${escapeHtml(placement.name || 'Trigger')}</span>
+          <span class="trigger-list-tag">${escapeHtml(describeTrigger(placement.trigger, this.editor.placements))}</span>
+        </span>
+      `;
+      return row;
+    }) : [this.emptyRow()]));
+    this.renderDetail();
+  }
+
+  emptyRow() {
+    const empty = document.createElement('p');
+    empty.className = 'trigger-list-empty';
+    empty.textContent = 'No triggers yet. Use the TRIGGER button in the Home tab.';
+    return empty;
+  }
+
+  renderDetail() {
+    const placement = this.current();
+    this.detail.replaceChildren();
+    if (!placement) {
+      const hint = document.createElement('p');
+      hint.className = 'trigger-empty';
+      hint.textContent = 'Add a trigger volume to configure what happens when the player steps inside.';
+      this.detail.appendChild(hint);
+      return;
+    }
+
+    placement.trigger = normalizeTrigger(placement.trigger);
+    const trigger = placement.trigger;
+
+    const head = document.createElement('div');
+    head.className = 'trigger-head';
+    head.innerHTML = `
+      <span class="trigger-head-name">${escapeHtml(placement.name || 'Trigger')}</span>
+      <span class="trigger-head-event">${escapeHtml(describeTrigger(trigger, this.editor.placements))}</span>
+    `;
+    this.detail.appendChild(head);
+
+    const modes = document.createElement('div');
+    modes.className = 'trigger-modes';
+    for (const mode of TRIGGER_MODES) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'trigger-mode';
+      if (mode.id === trigger.mode) button.classList.add('active');
+      button.textContent = mode.label;
+      button.addEventListener('click', () => {
+        trigger.mode = mode.id;
+        applyTriggerAppearance(placement.root, mode.id);
+        this.commit();
+        this.render();
+      });
+      modes.appendChild(button);
+    }
+    this.detail.appendChild(modes);
+
+    const mode = TRIGGER_MODES.find((entry) => entry.id === trigger.mode) ?? TRIGGER_MODES[0];
+    const hint = document.createElement('p');
+    hint.className = 'trigger-mode-hint';
+    hint.textContent = mode.hint;
+    this.detail.appendChild(hint);
+
+    const fields = document.createElement('div');
+    fields.className = 'trigger-fields';
+    this.detail.appendChild(fields);
+
+    if (trigger.mode === 'sound') this.renderSound(fields, trigger);
+    else if (trigger.mode === 'value') this.renderValue(fields, trigger);
+    else if (trigger.mode === 'object') this.renderObject(fields, trigger);
+    else this.renderScene(fields, trigger);
+
+    const onceLine = document.createElement('label');
+    onceLine.className = 'trigger-check';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = Boolean(trigger.once);
+    checkbox.addEventListener('change', () => {
+      trigger.once = checkbox.checked;
+      this.commit();
+    });
+    const onceLabel = document.createElement('span');
+    onceLabel.textContent = 'FIRE ONCE';
+    const onceHint = document.createElement('small');
+    onceHint.textContent = 'Otherwise it runs every time the player enters the area.';
+    onceLine.append(checkbox, onceLabel, onceHint);
+    this.detail.appendChild(onceLine);
+  }
+
+  renderSound(container, trigger) {
+    const sound = trigger.sound;
+    container.appendChild(this.row('Action', this.select(SOUND_ACTIONS, sound.action, (value) => {
+      sound.action = value;
+      const pool = BUILTIN_SOUNDS.filter((entry) => (value === 'music' ? entry.kind === 'music' : entry.kind === 'sound'));
+      const validBuiltin = pool.some((entry) => entry.id === sound.clip);
+      const validClip = this.clips.some((clip) => clip.id === sound.clip);
+      if (value !== 'stop' && !validBuiltin && !validClip && pool[0]) {
+        sound.clip = pool[0].id;
+        sound.name = pool[0].label;
+      }
+      this.commit();
+      this.render();
+    })));
+
+    if (sound.action === 'stop') return;
+
+    const builtins = BUILTIN_SOUNDS.filter((entry) => (sound.action === 'music' ? entry.kind === 'music' : entry.kind === 'sound'));
+    const options = [
+      ...builtins.map((entry) => [entry.id, entry.label]),
+      ...this.clips.map((clip) => [clip.id, `${clip.name} (imported)`]),
+    ];
+    const known = options.some(([value]) => value === sound.clip);
+    if (!known) options.unshift([sound.clip, `${sound.name || 'Missing sound'} (missing)`]);
+
+    const select = this.select(options, sound.clip, (value) => {
+      sound.clip = value;
+      const builtin = BUILTIN_SOUNDS.find((entry) => entry.id === value);
+      sound.name = builtin?.label ?? this.clips.find((clip) => clip.id === value)?.name ?? 'Sound';
+      this.commit();
+      this.render();
+    });
+    container.appendChild(this.row('Sound', select));
+
+    const tools = document.createElement('div');
+    tools.className = 'trigger-inline';
+    const importButton = document.createElement('button');
+    importButton.type = 'button';
+    importButton.className = 'material-btn';
+    importButton.textContent = 'IMPORT AUDIO';
+    importButton.addEventListener('click', () => this.soundInput.click());
+    const testButton = document.createElement('button');
+    testButton.type = 'button';
+    testButton.className = 'material-btn';
+    testButton.textContent = 'TEST';
+    testButton.addEventListener('click', () => {
+      const engine = this.editor.triggers?.audio;
+      if (!engine) return;
+      if (sound.action === 'music') engine.playMusic(sound.clip, sound.volume);
+      else engine.playSound(sound.clip, sound.volume);
+    });
+    tools.append(importButton, testButton);
+    container.appendChild(tools);
+
+    this.customizeBlock(container, trigger, 'sound', (body) => {
+      const pitchRow = document.createElement('label');
+      pitchRow.className = 'trigger-field';
+      const pitchLabel = document.createElement('span');
+      pitchLabel.textContent = 'Pitch';
+      const pitchLine = document.createElement('div');
+      pitchLine.className = 'trigger-range';
+      const pitchRange = document.createElement('input');
+      pitchRange.type = 'range';
+      pitchRange.min = '50';
+      pitchRange.max = '200';
+      pitchRange.step = '5';
+      pitchRange.value = String(Math.round((sound.pitch ?? 1) * 100));
+      const pitchValue = document.createElement('span');
+      pitchValue.className = 'trigger-range-value';
+      pitchValue.textContent = `${pitchRange.value}%`;
+      pitchRange.addEventListener('input', () => {
+        sound.pitch = Number(pitchRange.value) / 100;
+        pitchValue.textContent = `${pitchRange.value}%`;
+        this.commit();
+      });
+      pitchLine.append(pitchRange, pitchValue);
+      pitchRow.append(pitchLabel, pitchLine);
+      body.appendChild(pitchRow);
+      const pitchNote = document.createElement('p');
+      pitchNote.className = 'trigger-note';
+      pitchNote.textContent = '100% is the original sound. Lower pitches deepen it, higher pitches speed it up.';
+      body.appendChild(pitchNote);
+    });
+
+    const volumeRow = document.createElement('label');
+    volumeRow.className = 'trigger-field';
+    const label = document.createElement('span');
+    label.textContent = 'Volume';
+    const line = document.createElement('div');
+    line.className = 'trigger-range';
+    const range = document.createElement('input');
+    range.type = 'range';
+    range.min = '0';
+    range.max = '100';
+    range.step = '1';
+    range.value = String(Math.round(sound.volume * 100));
+    const value = document.createElement('span');
+    value.className = 'trigger-range-value';
+    value.textContent = `${Math.round(sound.volume * 100)}%`;
+    range.addEventListener('input', () => {
+      sound.volume = Number(range.value) / 100;
+      value.textContent = `${range.value}%`;
+      this.commit();
+    });
+    line.append(range, value);
+    volumeRow.append(label, line);
+    container.appendChild(volumeRow);
+  }
+
+  renderValue(container, trigger) {
+    const value = trigger.value;
+    const stat = PLAYER_STATS.find((entry) => entry.id === value.stat) ?? PLAYER_STATS[0];
+
+    const statSelect = this.select(PLAYER_STATS.map((entry) => [entry.id, entry.label]), value.stat, (next) => {
+      value.stat = next;
+      const target = PLAYER_STATS.find((entry) => entry.id === next) ?? PLAYER_STATS[0];
+      value.amount = target.value;
+      this.commit();
+      this.render();
+    });
+    container.appendChild(this.row('Value', statSelect));
+
+    container.appendChild(this.row('Operation', this.select(
+      [['set', 'Set to'], ['add', 'Add / subtract']],
+      value.operation,
+      (next) => {
+        value.operation = next;
+        this.commit();
+      },
+    )));
+
+    const amountInput = document.createElement('input');
+    amountInput.type = 'number';
+    amountInput.min = String(stat.min);
+    amountInput.max = String(stat.max);
+    amountInput.step = String(stat.step);
+    amountInput.value = String(value.amount);
+    amountInput.addEventListener('change', () => {
+      const min = value.operation === 'add' ? -stat.max : stat.min;
+      value.amount = clamp(Number(amountInput.value) || 0, min, stat.max);
+      amountInput.value = String(value.amount);
+      this.commit();
+    });
+    container.appendChild(this.row(stat.unit ? `Amount (${stat.unit})` : 'Amount', amountInput));
+
+    this.customizeBlock(container, trigger, 'value', (body) => {
+      body.appendChild(this.checkField(
+        'REVERT ON EXIT',
+        'Put the value back when the player leaves the area.',
+        Boolean(value.revertOnExit),
+        (checked) => {
+          value.revertOnExit = checked;
+          this.commit();
+        },
+      ));
+    });
+
+    const note = document.createElement('p');
+    note.className = 'trigger-note';
+    note.textContent = value.operation === 'add'
+      ? `Adds to the current ${stat.label.toLowerCase()} each time the trigger fires. Negative numbers lower it.`
+      : `Sets ${stat.label.toLowerCase()} when the player enters. Play mode resets it when you restart.`;
+    container.appendChild(note);
+  }
+
+  renderObject(container, trigger) {
+    const config = trigger.object;
+    const targets = this.editor.placements.filter((item) => !item.isTrigger && item.root);
+    const options = targets.map((item) => [item.id, item.name || this.editor.displayName(item)]);
+    if (config.targetId && !options.some(([id]) => id === config.targetId)) {
+      options.unshift([config.targetId, 'Missing object']);
+    }
+    const select = this.select(
+      options.length ? options : [['', 'Nothing to activate']],
+      config.targetId ?? '',
+      (next) => {
+        config.targetId = next || null;
+        this.commit();
+        this.render();
+      },
+    );
+    container.appendChild(this.row('Target', select));
+    container.appendChild(this.row('Operation', this.select(OBJECT_ACTIONS, config.operation, (next) => {
+      config.operation = next;
+      this.commit();
+    })));
+
+    this.customizeBlock(container, trigger, 'object', (body) => {
+      body.appendChild(this.checkField(
+        'RESTORE ON EXIT',
+        'Put the object back the way it was when the player leaves.',
+        Boolean(config.restoreOnExit),
+        (checked) => {
+          config.restoreOnExit = checked;
+          this.commit();
+        },
+      ));
+    });
+
+    const note = document.createElement('p');
+    note.className = 'trigger-note';
+    note.textContent = 'Models and parts keep their saved visibility whenever play restarts.';
+    container.appendChild(note);
+  }
+
+  renderScene(container, trigger) {
+    const presets = Object.keys(LIGHTING_PRESETS).map((name) => [name, name]);
+    const preset = LIGHTING_PRESETS[trigger.scene.preset] ?? LIGHTING_PRESETS.Day;
+    const custom = trigger.scene.custom;
+
+    container.appendChild(this.row('Lighting preset', this.select(presets, trigger.scene.preset, (next) => {
+      trigger.scene.preset = next;
+      trigger.scene.custom = null;
+      this.previewLighting(trigger);
+      this.commit();
+      this.render();
+    })));
+
+    if (!custom) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'trigger-custom-toggle';
+      button.textContent = '▸ CUSTOMIZE';
+      button.addEventListener('click', () => {
+        // Start from the preset's own values so it stays "Night", just editable.
+        trigger.scene.custom = { ...preset };
+        this.previewLighting(trigger);
+        this.commit();
+        this.render();
+      });
+      container.appendChild(button);
+
+      const note = document.createElement('p');
+      note.className = 'trigger-note';
+      note.textContent = 'CUSTOMIZE copies this preset\'s values and lets you edit them. Presets update the Lighting service; the level restores its authored lighting when play ends.';
+      container.appendChild(note);
+      return;
+    }
+
+    const head = document.createElement('div');
+    head.className = 'trigger-custom-head';
+    const title = document.createElement('span');
+    title.textContent = `CUSTOM ${trigger.scene.preset.toUpperCase()}`;
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'trigger-custom-reset';
+    reset.textContent = 'RESET TO PRESET';
+    reset.addEventListener('click', () => {
+      trigger.scene.custom = null;
+      this.previewLighting(trigger);
+      this.commit();
+      this.render();
+    });
+    head.append(title, reset);
+    container.appendChild(head);
+
+    const grid = document.createElement('div');
+    grid.className = 'trigger-custom-fields';
+    for (const field of LIGHTING_CUSTOM_FIELDS) {
+      const row = document.createElement('label');
+      row.className = 'trigger-field trigger-custom-field';
+      const key = document.createElement('span');
+      key.textContent = field.label;
+      const input = document.createElement('input');
+      if (field.type === 'color') {
+        input.type = 'color';
+      } else {
+        input.type = 'number';
+        input.min = String(field.min);
+        input.max = String(field.max);
+        input.step = String(field.step);
+      }
+      input.value = custom[field.key] ?? preset[field.key] ?? '';
+      const apply = () => {
+        if (field.type === 'color') custom[field.key] = input.value;
+        else custom[field.key] = clamp(Number(input.value) || 0, field.min, field.max);
+        this.previewLighting(trigger);
+        this.commit();
+      };
+      input.addEventListener(field.type === 'color' ? 'input' : 'change', apply);
+      row.append(key, input);
+      grid.appendChild(row);
+    }
+    container.appendChild(grid);
+
+    const note = document.createElement('p');
+    note.className = 'trigger-note';
+    note.textContent = `These values start from ${trigger.scene.preset} and are saved on this trigger. RESET TO PRESET clears them.`;
+    container.appendChild(note);
+  }
+
+  previewLighting(trigger) {
+    const preset = LIGHTING_PRESETS[trigger.scene.preset] ?? LIGHTING_PRESETS.Day;
+    this.previewedLighting = true;
+    this.editor.applyLightingSettings({
+      ...this.editor.serviceSettings.lighting,
+      ...preset,
+      ...(trigger.scene.custom ?? {}),
+    });
+  }
+
+  customizeBlock(container, trigger, mode, build) {
+    const wrap = document.createElement('div');
+    wrap.className = 'trigger-custom';
+    const open = this.openCustom === mode;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'trigger-custom-toggle';
+    button.textContent = open ? '▾ HIDE CUSTOMIZE' : '▸ CUSTOMIZE';
+    button.addEventListener('click', () => {
+      this.openCustom = open ? null : mode;
+      this.render();
+    });
+    wrap.appendChild(button);
+    if (open) {
+      const body = document.createElement('div');
+      body.className = 'trigger-custom-body';
+      build(body);
+      wrap.appendChild(body);
+    }
+    container.appendChild(wrap);
+  }
+
+  checkField(label, hint, checked, onChange) {
+    const line = document.createElement('label');
+    line.className = 'trigger-check trigger-check-plain';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = checked;
+    box.addEventListener('change', () => onChange(box.checked));
+    const text = document.createElement('span');
+    text.textContent = label;
+    const small = document.createElement('small');
+    small.textContent = hint;
+    line.append(box, text, small);
+    return line;
+  }
+
+  row(label, control) {
+    const field = document.createElement('label');
+    field.className = 'trigger-field';
+    const key = document.createElement('span');
+    key.textContent = label;
+    field.append(key, control);
+    return field;
+  }
+
+  select(options, value, onChange) {
+    const select = document.createElement('select');
+    for (const [id, label] of options) {
+      const option = document.createElement('option');
+      option.value = id;
+      option.textContent = label;
+      select.appendChild(option);
+    }
+    select.value = value;
+    select.addEventListener('change', () => onChange(select.value));
+    return select;
+  }
+}
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[char]));
+}
