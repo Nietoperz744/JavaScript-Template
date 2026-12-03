@@ -537,6 +537,18 @@ export class WorldEditor {
       if (this.contextMenu.contains(event.target) || this.insertMenu?.contains(event.target)) return;
       this.closeContextMenu();
     };
+    this.onPlayKeyDown = (event) => {
+      if (event.key !== 'Escape' || !this.playing) return;
+      event.preventDefault();
+      this.exitToEditor();
+    };
+    // Escape is swallowed by pointer lock, so losing the lock in play also
+    // returns to the editor (the on-screen button stays as a mouse fallback).
+    this.onPointerLockChange = () => {
+      if (this.playing && !document.pointerLockElement) this.exitToEditor();
+    };
+    document.addEventListener('keydown', this.onPlayKeyDown, true);
+    document.addEventListener('pointerlockchange', this.onPointerLockChange);
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
     window.addEventListener('keydown', this.onShift);
@@ -971,6 +983,14 @@ export class WorldEditor {
       swatch.title = color;
       swatches.appendChild(swatch);
     }
+
+    this.playExitButton = document.createElement('button');
+    this.playExitButton.type = 'button';
+    this.playExitButton.className = 'play-back-btn';
+    this.playExitButton.innerHTML = 'BACK TO EDIT <span>ESC</span>';
+    this.playExitButton.title = 'Return to the editor (Escape)';
+    this.playExitButton.addEventListener('click', () => this.exitToEditor());
+    this.root.appendChild(this.playExitButton);
 
     this.root.addEventListener('click', (event) => this.handleButtonClick(event));
 
@@ -1509,10 +1529,18 @@ export class WorldEditor {
   setTriggersVisible(visible) {
     for (const placement of this.placements) {
       if (!placement.isTrigger || !placement.root) continue;
-      // Keep the root visible in play: the TriggerSystem tests the volume's
-      // world box even while its editor-only box and edges are hidden.
+      // The root stays visible because the TriggerSystem tests its world box.
+      // In play only the coloured outline remains, so the zone is still findable
+      // without the translucent fill covering the view.
       placement.root.userData.triggerVolumeVisible = visible;
-      for (const child of placement.root.children) child.visible = visible;
+      for (const child of placement.root.children) {
+        if (child.isLineSegments) {
+          child.visible = true;
+          if (child.material) child.material.opacity = visible ? 0.9 : 0.35;
+        } else {
+          child.visible = visible;
+        }
+      }
     }
   }
 
@@ -3201,8 +3229,9 @@ export class WorldEditor {
     title.textContent = copy[0];
     detail.textContent = copy[1];
     // Let the overlay paint before switching modes; keep the transition visible
-    // even when the scene is already cached and ready.
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    // even when the scene is already cached and ready. Timers (not rAF) so the
+    // transition still completes in a backgrounded tab after a refresh.
+    await new Promise((resolve) => window.setTimeout(resolve, 40));
     await new Promise((resolve) => window.setTimeout(resolve, 520));
     menu.classList.remove('loading');
     if (destination === 'play') this.enterPlay();
@@ -3212,6 +3241,8 @@ export class WorldEditor {
 
   showMenu() {
     this.enabled = false;
+    this.playing = false;
+    this.root.classList.remove('playing');
     this.closeContextMenu();
     this.setTriggersVisible(true);
     this.setLightHelpersVisible(true);
@@ -3226,6 +3257,8 @@ export class WorldEditor {
 
   enterPlay() {
     this.root.classList.remove('menu-open', 'editing');
+    this.root.classList.add('playing');
+    this.playing = true;
     document.body.classList.remove('editing-world');
     document.body.classList.add('playing');
     this.enabled = false;
@@ -3241,9 +3274,21 @@ export class WorldEditor {
     if (startMessage) startMessage.classList.remove('hidden');
   }
 
+  /** Leaves play for the editor; Escape and the play-mode button both use it. */
+  exitToEditor() {
+    if (!this.playing) return;
+    this.playing = false;
+    if (document.pointerLockElement) document.exitPointerLock();
+    this.triggers?.reset();
+    this.enterEdit();
+    document.querySelector('#start-message')?.classList.add('hidden');
+    document.body.classList.remove('playing');
+  }
+
   enterEdit() {
     this.enabled = true;
-    this.root.classList.remove('menu-open');
+    this.playing = false;
+    this.root.classList.remove('menu-open', 'playing');
     this.root.classList.add('editing');
     document.body.classList.add('editing-world');
     document.body.classList.remove('playing');
@@ -3978,7 +4023,7 @@ export class WorldEditor {
   cloneSelected() {
     if (!this.selection.length) return;
     const trees = this.selection.map((placement) => this.captureTree(placement));
-    const created = trees.map((tree) => this.instantiateTree(tree, null, this.step));
+    const created = trees.map((tree) => this.instantiateTree(tree, null, 0));
     this.setSelection(created);
     this.persist();
     this.refreshExplorer();

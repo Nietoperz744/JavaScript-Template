@@ -27,7 +27,9 @@ async function start() {
     });
     await game.init();
     game.start();
-    requestAnimationFrame(() => document.querySelector('#boot-loader')?.classList.add('is-ready'));
+    // A timer, not rAF: a backgrounded tab would otherwise keep the boot
+    // loader up forever after a refresh.
+    window.setTimeout(() => document.querySelector('#boot-loader')?.classList.add('is-ready'), 30);
     window.addEventListener('beforeunload', () => game.dispose(), { once: true });
   } catch (error) {
     console.error(error);

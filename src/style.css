@@ -510,3 +510,18 @@ body.panel-resizing.resizing-row * { cursor: row-resize !important; }
   display: block; width: 38%; height: 100%; background: #aaa59a;
   animation: world-loading-progress 1.15s ease-in-out infinite alternate;
 }
+
+/* ---------- Play-mode: back to editor ---------- */
+#world-editor .play-back-btn {
+  position: fixed; top: 14px; left: 14px; z-index: 45;
+  display: none; align-items: center; gap: 8px;
+  height: 30px; padding: 0 12px;
+  border: 1px solid #ffffff40; background: #101418d9; color: #e8eef5;
+  font: inherit; font-size: 10px; letter-spacing: .07em; cursor: pointer;
+}
+#world-editor.playing .play-back-btn { display: inline-flex; }
+#world-editor .play-back-btn:hover { background: #1d252ddd; border-color: #ffffff73; }
+#world-editor .play-back-btn > span {
+  padding: 1px 5px; border: 1px solid #ffffff33; color: #9fb0c2;
+  font-size: 8px; letter-spacing: .05em;
+}
