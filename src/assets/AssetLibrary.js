@@ -4,7 +4,13 @@
  * Records are stored in IndexedDB so imported meshes, textures and decals
  * survive a page reload. Each record keeps the raw files as Blobs, which means
  * a single inventory entry can rebuild itself later without the original files.
+ *
+ * The same records are also mirrored into `public/assets/library/` by the dev
+ * server (see repoLibrary.js), so the inventory travels with the git repository
+ * between computers instead of staying in one browser profile.
  */
+
+import { deleteRepoAsset, loadRepoAssets, saveRepoAsset } from './repoLibrary.js';
 
 const DB_NAME = 'browser-game-asset-library';
 const DB_VERSION = 1;
@@ -69,8 +75,40 @@ export class AssetLibrary {
       this.db = null;
       this.items = [];
     }
+    await this.mergeRepoAssets();
     this.items.sort((a, b) => a.createdAt - b.createdAt);
+    // Anything that only exists in this browser is copied into the repo once,
+    // so an existing inventory does not have to be imported again.
+    void this.syncMissingToRepo();
     return this;
+  }
+
+  /** Records checked into public/assets/library win over the local cache. */
+  async mergeRepoAssets() {
+    const records = await loadRepoAssets();
+    for (const record of records) {
+      const index = this.items.findIndex((item) => item.id === record.id);
+      if (index >= 0) this.items[index] = record;
+      else this.items.push(record);
+    }
+  }
+
+  async syncMissingToRepo() {
+    const pending = this.items.filter((item) => !item.repo);
+    if (!pending.length) return;
+    let copied = 0;
+    for (const record of pending) {
+      const saved = await saveRepoAsset(record);
+      if (!saved) return;
+      record.repo = true;
+      copied += 1;
+      try {
+        await this.writeToDatabase(record);
+      } catch {
+        // The repo copy is the durable one; a cache write failure is harmless.
+      }
+    }
+    console.info(`[Assets] Copied ${copied} asset${copied === 1 ? '' : 's'} into public/assets/library.`);
   }
 
   onChange(listener) {
@@ -118,18 +156,13 @@ export class AssetLibrary {
 
   async save(record) {
     const entry = { ...record, updatedAt: record.updatedAt ?? Date.now() };
-    if (this.db) {
-      try {
-        await new Promise((resolve, reject) => {
-          const tx = this.db.transaction(STORE, 'readwrite');
-          tx.objectStore(STORE).put(entry);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      } catch (error) {
-        console.error(`[Assets] Could not persist "${entry.name}"`, error);
-        throw error;
-      }
+    // Repo first, so the browser cache remembers whether the copy succeeded.
+    entry.repo = await saveRepoAsset(entry);
+    try {
+      await this.writeToDatabase(entry);
+    } catch (error) {
+      console.error(`[Assets] Could not persist "${entry.name}"`, error);
+      throw error;
     }
     const index = this.items.findIndex((item) => item.id === entry.id);
     if (index >= 0) this.items[index] = entry;
@@ -139,6 +172,7 @@ export class AssetLibrary {
   }
 
   async remove(id) {
+    await deleteRepoAsset(id);
     if (this.db) {
       try {
         await new Promise((resolve, reject) => {
@@ -154,5 +188,16 @@ export class AssetLibrary {
     }
     this.items = this.items.filter((item) => item.id !== id);
     this.notify({ type: 'remove', id });
+  }
+
+  /** IndexedDB write without the inventory bookkeeping; throws on failure. */
+  async writeToDatabase(entry) {
+    if (!this.db) return;
+    await new Promise((resolve, reject) => {
+      const tx = this.db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(entry);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
   }
 }

@@ -128,6 +128,42 @@ The loader uses the model's bounding box after applying its rotation and scale. 
 
 Click the game view to capture the mouse.
 
+## Saving assets and materials across computers
+
+Imported models, custom materials, textures and the map layout are kept in the
+browser's IndexedDB, but the dev server also copies them into the repository:
+
+```
+public/assets/library/
+  manifest.json            asset / material / texture records
+  editor-layout.json       the current map layout
+  models/<assetId>/        imported model bundles
+  thumbnails/              inventory previews
+  material-maps/<id>/      custom MaterialVariant maps
+  textures/                imported Texture/Decal images
+```
+
+The first time the app starts with this build, everything already in the browser
+inventory is copied into that folder automatically — no re-importing. After that
+every import, edit and rename is mirrored there as you work.
+
+To continue on another computer:
+
+```bash
+git add public/assets/library
+git commit -m "Update asset library"
+git push
+```
+
+Then `git pull` on the other machine and run `npm run dev`. The checked-in
+inventory and layout load automatically; a layout already saved in the local
+browser still takes priority, so local work is never overwritten.
+
+This needs `npm run dev`, because only the Vite dev server can write files in the
+project. A static deployment serves `public/assets/library/` read-only and falls
+back to IndexedDB for new imports. Very large models can be moved to Git LFS if
+the repository grows too big.
+
 ## Deployment
 
 Run `npm run build`, then deploy the generated `dist/` folder to a static host such as GitHub Pages, Netlify, or Cloudflare Pages.

@@ -1,4 +1,12 @@
 import * as THREE from 'three';
+import {
+  deleteRepoMaterial,
+  deleteRepoTexture,
+  loadRepoMaterials,
+  loadRepoTextures,
+  saveRepoMaterial,
+  saveRepoTexture,
+} from '../assets/repoLibrary.js';
 
 /**
  * MATERIALSERVICE
@@ -12,7 +20,9 @@ import * as THREE from 'three';
  *  - variants store StudsPerTile U/V, which drive per-face UV scaling so a
  *    stretched part keeps a constant texel density ("smart wrap").
  *
- * Custom variants live in IndexedDB; parts reference them by id.
+ * Custom variants live in IndexedDB; parts reference them by id. They are also
+ * mirrored into `public/assets/library/` by the dev server so they follow the
+ * git repository to other computers.
  */
 
 const DB_NAME = 'browser-game-material-library';
@@ -840,9 +850,64 @@ export class MaterialRegistry {
       this.custom = [];
       this.textures = [];
     }
+    await this.mergeRepoLibrary();
     this.custom.sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0));
     this.textures.sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0));
+    // Mirror anything that only lives in this browser, once.
+    void this.syncMissingToRepo();
     return this;
+  }
+
+  /** Records checked into public/assets/library win over the local cache. */
+  async mergeRepoLibrary() {
+    try {
+      const [materials, textures] = await Promise.all([loadRepoMaterials(), loadRepoTextures()]);
+      for (const material of materials) {
+        const index = this.custom.findIndex((item) => item.id === material.id);
+        if (index >= 0) this.custom[index] = material;
+        else this.custom.push(material);
+      }
+      for (const texture of textures) {
+        const index = this.textures.findIndex((item) => item.id === texture.id);
+        if (index >= 0) this.textures[index] = texture;
+        else this.textures.push(texture);
+      }
+    } catch (error) {
+      console.warn('[Materials] Could not read the repo library.', error);
+    }
+  }
+
+  async writeToStore(store, record) {
+    if (!this.db) return;
+    await new Promise((resolve, reject) => {
+      const tx = this.db.transaction(store, 'readwrite');
+      tx.objectStore(store).put(record);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async syncMissingToRepo() {
+    for (const material of this.custom.filter((item) => !item.repo)) {
+      const saved = await saveRepoMaterial(material);
+      if (!saved) return;
+      material.repo = true;
+      try {
+        await this.writeToStore(STORE, material);
+      } catch {
+        // Cache only; the repo copy already succeeded.
+      }
+    }
+    for (const texture of this.textures.filter((item) => !item.repo)) {
+      const saved = await saveRepoTexture(texture);
+      if (!saved) return;
+      texture.repo = true;
+      try {
+        await this.writeToStore(TEXTURE_STORE, texture);
+      } catch {
+        // Cache only; the repo copy already succeeded.
+      }
+    }
   }
 
   readAll(store) {
@@ -887,6 +952,7 @@ export class MaterialRegistry {
 
   async saveTexture(record) {
     record.updatedAt = Date.now();
+    record.repo = await saveRepoTexture(record);
     if (this.db) {
       try {
         await new Promise((resolve, reject) => {
@@ -912,6 +978,7 @@ export class MaterialRegistry {
   }
 
   async removeTexture(id) {
+    await deleteRepoTexture(id);
     if (this.db) {
       try {
         await new Promise((resolve, reject) => {
@@ -985,6 +1052,7 @@ export class MaterialRegistry {
 
   async saveCustom(record) {
     record.updatedAt = Date.now();
+    record.repo = await saveRepoMaterial(record);
     if (this.db) {
       try {
         await new Promise((resolve, reject) => {
@@ -1005,6 +1073,7 @@ export class MaterialRegistry {
   }
 
   async removeCustom(id) {
+    await deleteRepoMaterial(id);
     if (this.db) {
       try {
         await new Promise((resolve, reject) => {

@@ -11,13 +11,16 @@ import {
   applyLightConfig,
   createLightConfig,
   createLightObject,
+  faceAnchor,
   normalizeLight,
+  parentLocalBounds,
   setLightHelperVisible,
 } from './lights.js';
 import { applyDecal, defaultTexture, disposeDecal, TEXTURE_FACES } from './decals.js';
 import { MaterialThumbnails } from '../ui/materialThumbnails.js';
 import { PART_MATERIALS, createTextureId } from './materials.js';
 import { fetchRobloxImage, parseAssetId } from './robloxAssets.js';
+import { saveRepoLayout } from '../assets/repoLibrary.js';
 
 const STORAGE_KEY = 'browser-game-world-layout';
 const MAX_HISTORY = 200;
@@ -421,6 +424,16 @@ export function applyAppearance(root, placement) {
   applyDecal(root, placement, materialRegistry);
 }
 
+/** Editor-only geometry (light markers, range ghosts, trigger volumes). */
+function isEditorHelper(object) {
+  let node = object;
+  while (node) {
+    if (node.userData?.lightHelper || node.userData?.triggerVolume) return true;
+    node = node.parent;
+  }
+  return false;
+}
+
 function uniqueNameList(names, base) {
   const used = new Set(names);
   if (!used.has(base)) return base;
@@ -602,6 +615,12 @@ export class WorldEditor {
     });
     this.transformControls.addEventListener('objectChange', () => this.handleTransformChange());
 
+    // Loaded spot lights inside a part or model re-attach to their host face.
+    for (const placement of this.placements) {
+      if (!placement.isLight || !placement.root) continue;
+      applyLightConfig(placement.root, placement.light, false);
+      this.writePlacementTransform(placement);
+    }
     this.applyServiceSettings();
     this.refreshExplorer();
     this.syncProperties();
@@ -1249,7 +1268,11 @@ export class WorldEditor {
     if (!this.propsLight) return;
     this.propsLight.innerHTML = `
       <span class="editor-eyebrow">LIGHT</span>
-      <p class="service-hint">Roblox light properties. A SpotLight shines out of the chosen Face; rotate the light to aim it.</p>
+      <p class="service-hint">Roblox light properties. Insert a light with a part or Model selected to put it inside; a nested SpotLight sits on the chosen Face and shines out of it.</p>
+      <div class="prop-line service-line">
+        <span class="prop-key">Attached to</span>
+        <span class="prop-light-attachment">Workspace</span>
+      </div>
       <div class="prop-line service-line">
         <span class="prop-key">Color</span>
         <div class="color-row">
@@ -1292,6 +1315,7 @@ export class WorldEditor {
     this.lightAngleInput = this.propsLight.querySelector('.prop-light-angle');
     this.lightFaceSelect = this.propsLight.querySelector('.prop-light-face');
     this.lightSpotLines = [...this.propsLight.querySelectorAll('.light-spot-only')];
+    this.lightAttachment = this.propsLight.querySelector('.prop-light-attachment');
 
     for (const face of LIGHT_FACES) {
       const option = document.createElement('option');
@@ -1327,6 +1351,9 @@ export class WorldEditor {
     if (this.propsLight) this.propsLight.hidden = !isLight;
     if (this.appearanceGroup) this.appearanceGroup.hidden = isLight || Boolean(placement?.isTrigger);
     if (!isLight) return;
+    if (this.lightAttachment) {
+      this.lightAttachment.textContent = placement.parent ? this.displayName(placement.parent) : 'Workspace';
+    }
     const config = normalizeLight(placement.light, placement.lightType);
     const set = (input, value) => {
       if (!input || document.activeElement === input) return;
@@ -1352,6 +1379,9 @@ export class WorldEditor {
     if (!placement?.isLight) return;
     placement.light = normalizeLight({ ...placement.light, ...patch }, placement.lightType);
     applyLightConfig(placement.root, placement.light, this.enabled);
+    // A nested spot snaps onto its face, so keep the saved transform in step.
+    this.writePlacementTransform(placement);
+    this.updateHelpers();
     this.persist();
     this.refreshExplorer();
     this.syncLightRows(placement);
@@ -1361,10 +1391,14 @@ export class WorldEditor {
     const lightType = type === 'spot' ? 'spot' : 'point';
     const config = createLightConfig(lightType);
     const root = createLightObject(config, { editing: true });
+    // Inserting while a part or Model is selected puts the light inside it.
+    const parent = this.insertionParent(true);
     const reference = this.selected;
-    const position = reference
-      ? [reference.position[0] + 1.5, reference.position[1] + 1.5, reference.position[2]]
-      : [this.camera.position.x, Math.max(2, this.camera.position.y - 2), this.camera.position.z - 4];
+    const position = parent
+      ? [0, 0, 0]
+      : reference
+        ? [reference.position[0] + 1.5, reference.position[1] + 1.5, reference.position[2]]
+        : [this.camera.position.x, Math.max(2, this.camera.position.y - 2), this.camera.position.z - 4];
     const placement = {
       id: this.uniqueId(`light-${++this.primitiveSerial}`),
       name: this.uniqueName(LIGHT_LABELS[lightType]),
@@ -1380,14 +1414,22 @@ export class WorldEditor {
       scale: [1, 1, 1],
       color: null,
       transparency: 0,
-      parent: null,
-      parentId: null,
+      parent: parent ?? null,
+      parentId: parent ? parent.id : null,
       children: [],
       root,
     };
     root.name = placement.name;
     root.position.fromArray(placement.position);
     this.insertPlacement(placement);
+    if (parent) {
+      // Point lights sit in the middle of the host; spot lights mount on its face.
+      const bounds = parentLocalBounds(root);
+      if (bounds && lightType === 'point') root.position.copy(bounds.getCenter(new THREE.Vector3()));
+      applyLightConfig(root, placement.light, true);
+      this.writePlacementTransform(placement);
+      this.collapsed.delete(parent.id);
+    }
     this.select(placement);
     this.persist();
     this.refreshExplorer();
@@ -1464,10 +1506,13 @@ export class WorldEditor {
   }
 
   addTrigger() {
+    const parent = this.insertionParent(true);
     const reference = this.selected;
-    const position = reference
-      ? [reference.position[0] + 2, reference.position[1], reference.position[2]]
-      : [this.camera.position.x, 1.5, this.camera.position.z - 5];
+    const position = parent
+      ? [0, 0, 0]
+      : reference
+        ? [reference.position[0] + 2, reference.position[1], reference.position[2]]
+        : [this.camera.position.x, 1.5, this.camera.position.z - 5];
     const root = createTriggerObject();
     const placement = {
       id: this.uniqueId(`trigger-${++this.primitiveSerial}`),
@@ -1480,21 +1525,27 @@ export class WorldEditor {
       trigger: createTriggerConfig(),
       position: [...position],
       rotation: [0, 0, 0],
-      scale: [6, 3, 6],
+      scale: parent ? [1, 1, 1] : [6, 3, 6],
       color: null,
       transparency: 0,
-      parent: null,
-      parentId: null,
+      parent: parent ?? null,
+      parentId: parent ? parent.id : null,
       children: [],
       root,
     };
     root.name = placement.name;
     root.position.fromArray(placement.position);
     root.scale.fromArray(placement.scale);
-    const parent = this.insertionParent();
     this.insertPlacement(placement);
     if (parent) {
-      this.reparent(placement, parent);
+      // A trigger inserted into a part or model covers exactly that host.
+      const bounds = parentLocalBounds(root);
+      if (bounds) {
+        root.position.copy(bounds.getCenter(new THREE.Vector3()));
+        const size = bounds.getSize(new THREE.Vector3());
+        root.scale.set(Math.max(size.x, 0.1), Math.max(size.y, 0.1), Math.max(size.z, 0.1));
+        this.writePlacementTransform(placement);
+      }
       this.collapsed.delete(parent.id);
     }
     this.select(placement);
@@ -2067,11 +2118,31 @@ export class WorldEditor {
     return Boolean(placement && (placement.isModel || placement.isFolder));
   }
 
-  /** New objects go inside the selected container, otherwise beside the selection. */
-  insertionParent() {
+  /** Parts and imported assets: solids that can host lights/triggers, not other parts. */
+  isPart(placement) {
+    return Boolean(placement
+      && !placement.isModel
+      && !placement.isFolder
+      && !placement.isLight
+      && !placement.isTrigger);
+  }
+
+  /** Anything that can own children in the Explorer (a part only owns non-parts). */
+  canHoldChildren(placement) {
+    return this.isContainer(placement) || this.isPart(placement);
+  }
+
+  canNestInto(holder, item) {
+    if (this.isContainer(holder)) return true;
+    return this.isPart(holder) && Boolean(item?.isLight || item?.isTrigger);
+  }
+
+  /** New objects go inside the selected container or part, otherwise beside the selection. */
+  insertionParent(allowPart = false) {
     const placement = this.selected;
     if (!placement) return null;
     if (this.isContainer(placement)) return placement;
+    if (allowPart && this.isPart(placement)) return placement;
     return placement.parent ?? null;
   }
 
@@ -2091,7 +2162,7 @@ export class WorldEditor {
         if (!matches) return;
       }
       rows.push(this.createExplorerRow(placement, depth));
-      if (this.isContainer(placement) && !this.collapsed.has(placement.id)) {
+      if (this.canHoldChildren(placement) && !this.collapsed.has(placement.id)) {
         for (const child of placement.children) walk(child, depth + 1);
       }
     };
@@ -2148,7 +2219,7 @@ export class WorldEditor {
 
     const expand = document.createElement('span');
     expand.className = 'explorer-expand';
-    if (this.isContainer(placement) && placement.children.length) {
+    if (this.canHoldChildren(placement) && placement.children.length) {
       expand.dataset.toggle = placement.id;
       expand.textContent = this.collapsed.has(placement.id) ? '▸' : '▾';
     } else {
@@ -2346,7 +2417,7 @@ export class WorldEditor {
     const row = event.target.closest?.('.explorer-row');
     const isWorkspace = row?.dataset.service === 'workspace';
     const hovered = row && !row.dataset.service ? this.placementById(row.dataset.placementId) : null;
-    const target = hovered && this.isContainer(hovered) ? hovered : null;
+    const target = hovered && this.canHoldChildren(hovered) ? hovered : null;
     // The Workspace row and the empty area below the rows both mean "top level";
     // dropping on a plain part or another service is not a move.
     const valid = (isWorkspace || !row) ? this.canDropInto(null) : (Boolean(target) && this.canDropInto(target));
@@ -2359,7 +2430,8 @@ export class WorldEditor {
     if (!target) return items.some((item) => item.parent);
     return items.every((item) => item !== target
       && !this.descendants(item).includes(target)
-      && item.parent !== target);
+      && item.parent !== target
+      && this.canNestInto(target, item));
   }
 
   handleExplorerDragOver(event) {
@@ -2803,6 +2875,7 @@ export class WorldEditor {
         applyTextureWrap(placement.root, placement, this.materialRegistry?.renderFor(placement.material ?? 'Plastic') ?? null);
       }
     }
+    this.refreshNestedLights(this.selected);
     this.refreshExplorer();
   }
 
@@ -3563,8 +3636,21 @@ export class WorldEditor {
       if (!placement.primitiveType) continue;
       applyTextureWrap(placement.root, placement, this.materialRegistry?.renderFor(placement.material ?? 'Plastic') ?? null);
     }
+    // Nested spot lights follow their host's new size, staying on the same face.
+    if (this.selected && !this.selected.isLight) this.refreshNestedLights(this.selected);
     this.updateHelpers();
     this.syncProperties();
+  }
+
+  /** Re-attaches spot lights hosted by a part/model after it moved or scaled. */
+  refreshNestedLights(host) {
+    for (const child of this.descendants(host)) {
+      if (!child.isLight || !child.root) continue;
+      const config = normalizeLight(child.light, child.lightType);
+      if (config.type !== 'spot') continue;
+      applyLightConfig(child.root, child.light, this.enabled);
+      this.writePlacementTransform(child);
+    }
   }
 
   /** Bounds of a part in unscaled local space, so scaling can anchor real geometry. */
@@ -3576,6 +3662,7 @@ export class WorldEditor {
     const box = new THREE.Box3();
     root.traverse((child) => {
       if (!child.isMesh || !child.geometry) return;
+      if (isEditorHelper(child)) return;
       if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
       local.copy(child.geometry.boundingBox);
       matrix.multiplyMatrices(inverse, child.matrixWorld);
@@ -3734,6 +3821,20 @@ export class WorldEditor {
     placement.parent = parent ?? null;
     placement.parentId = parent ? parent.id : null;
     if (parent && !parent.children.includes(placement)) parent.children.push(placement);
+
+    // A light dropped into a part or model moves inside it: points to the host
+    // centre, spots onto the selected face.
+    if (placement.isLight && placement.root && parent && !parent.isLight && !parent.isTrigger) {
+      const bounds = parentLocalBounds(placement.root);
+      if (bounds) {
+        const config = normalizeLight(placement.light, placement.lightType);
+        placement.root.position.copy(config.type === 'spot'
+          ? faceAnchor(bounds, config.face)
+          : bounds.getCenter(new THREE.Vector3()));
+        applyLightConfig(placement.root, placement.light, this.enabled);
+        this.writePlacementTransform(placement);
+      }
+    }
   }
 
   makeContainer(kind, position, name) {
@@ -4023,7 +4124,8 @@ export class WorldEditor {
   cloneSelected() {
     if (!this.selection.length) return;
     const trees = this.selection.map((placement) => this.captureTree(placement));
-    const created = trees.map((tree) => this.instantiateTree(tree, null, 0));
+    // Duplicates stay in the same parent, so a light copied inside a part stays there.
+    const created = trees.map((tree, index) => this.instantiateTree(tree, this.selection[index]?.parent ?? null, 0));
     this.setSelection(created);
     this.persist();
     this.refreshExplorer();
@@ -4280,6 +4382,23 @@ export class WorldEditor {
     } catch (error) {
       console.warn('[Editor] Could not save layout to browser storage.', error);
     }
+    this.persistToRepo();
+  }
+
+  /**
+   * Also write the layout into public/assets/library/editor-layout.json so the
+   * map travels with the repository. Debounced because transforms fire often.
+   */
+  persistToRepo() {
+    const layout = this.getLayout();
+    const json = JSON.stringify(layout);
+    if (json === this.repoSavedJson) return;
+    clearTimeout(this.repoSaveTimer);
+    this.repoSaveTimer = setTimeout(() => {
+      saveRepoLayout(layout).then((saved) => {
+        if (saved) this.repoSavedJson = json;
+      });
+    }, 600);
   }
 
   save() {

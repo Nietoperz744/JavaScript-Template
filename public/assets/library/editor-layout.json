@@ -1,0 +1,79 @@
+[
+  {
+    "id": "cube-1",
+    "name": "Block",
+    "parentId": null,
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": "cube",
+    "isTrigger": false,
+    "trigger": null,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "part",
+    "position": [
+      0,
+      0.5,
+      -4
+    ],
+    "rotation": [
+      0,
+      0,
+      1.5707963267948966
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "color": null,
+    "material": "mat-mx6i0ym8-68ra",
+    "transparency": 0,
+    "texture": null,
+    "centered": true
+  },
+  {
+    "id": "light-1",
+    "name": "SpotLight",
+    "parentId": "cube-1",
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": null,
+    "isTrigger": false,
+    "trigger": null,
+    "isLight": true,
+    "lightType": "spot",
+    "light": {
+      "type": "spot",
+      "enabled": true,
+      "color": "#ffffff",
+      "brightness": 1,
+      "range": 16,
+      "shadows": false,
+      "angle": 90,
+      "face": "Front"
+    },
+    "type": "light",
+    "position": [
+      0,
+      0,
+      -0.5
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "color": null,
+    "material": null,
+    "transparency": 0,
+    "texture": null,
+    "centered": true
+  }
+]

@@ -91,6 +91,56 @@ function disposeObject(object) {
   object.removeFromParent();
 }
 
+/** The part or model a light is parented to; lights and triggers never host lights. */
+export function lightParent(root) {
+  const parent = root?.parent;
+  const placement = parent?.userData?.editorPlacement;
+  if (!placement || placement.isLight || placement.isTrigger) return null;
+  return parent;
+}
+
+/**
+ * Bounds of a light's parent in that parent's local space, ignoring editor
+ * helpers (the light's own marker/range ghost or a nested trigger volume).
+ */
+export function parentLocalBounds(root) {
+  const parent = root?.parent;
+  if (!parent) return null;
+  parent.updateMatrixWorld(true);
+  const inverse = new THREE.Matrix4().copy(parent.matrixWorld).invert();
+  const matrix = new THREE.Matrix4();
+  const local = new THREE.Box3();
+  const box = new THREE.Box3();
+  const walk = (object) => {
+    for (const child of object.children) {
+      if (child.userData.lightHelper || child.userData.triggerVolume) continue;
+      if (child.isMesh && child.geometry) {
+        if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
+        if (child.geometry.boundingBox) {
+          local.copy(child.geometry.boundingBox);
+          matrix.multiplyMatrices(inverse, child.matrixWorld);
+          local.applyMatrix4(matrix);
+          box.union(local);
+        }
+      }
+      walk(child);
+    }
+  };
+  walk(parent);
+  return box.isEmpty() ? null : box;
+}
+
+/** Centre of the chosen face on a parent's local bounds: where a nested spot mounts. */
+export function faceAnchor(bounds, face) {
+  const center = bounds.getCenter(new THREE.Vector3());
+  const size = bounds.getSize(new THREE.Vector3());
+  const direction = faceDirection(face);
+  if (direction.x) center.x += (direction.x * size.x) / 2;
+  if (direction.y) center.y += (direction.y * size.y) / 2;
+  if (direction.z) center.z += (direction.z * size.z) / 2;
+  return center;
+}
+
 /** Range ghost for a point light: three great circles so it reads in 3D. */
 function pointHelper(range) {
   const group = new THREE.Group();
@@ -226,9 +276,13 @@ export function applyLightConfig(root, rawConfig, editing = true) {
   light.visible = config.enabled;
   if (config.type === 'spot') {
     const direction = faceDirection(config.face);
-    light.position.copy(direction).multiplyScalar(0.04);
     light.angle = Math.min(Math.PI / 2, Math.max(0.01, THREE.MathUtils.degToRad(config.angle) / 2));
     light.penumbra = 0.16;
+    // Nested in a part or model a spot sits on the chosen face and shines out of
+    // it; loose in the world it stays where the move tool put it.
+    const bounds = lightParent(root) ? parentLocalBounds(root) : null;
+    if (bounds) root.position.copy(faceAnchor(bounds, config.face));
+    light.position.set(0, 0, 0);
     light.target.position.copy(direction).multiplyScalar(Math.max(1, config.range * 0.5));
     light.target.updateMatrixWorld();
     light.shadow.camera.updateProjectionMatrix?.();

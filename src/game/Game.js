@@ -6,12 +6,13 @@ import { createHud } from '../ui/HUD.js';
 import { GLTFAssetLoader } from '../assets/GLTFAssetLoader.js';
 import { AssetLibrary } from '../assets/AssetLibrary.js';
 import { AssetFactory } from '../assets/AssetFactory.js';
+import { loadRepoLayout, saveRepoLayout } from '../assets/repoLibrary.js';
 import { ASSET_CATALOG } from '../assets/sceneAssets.js';
 import { WORLD_LAYOUT } from '../world/mapLayout.js';
 import { WorldEditor, readSavedLayout, createPrimitiveObject, applyAppearance, setMaterialRegistry } from '../world/WorldEditor.js';
 import { MaterialRegistry } from '../world/materials.js';
 import { TriggerSystem, createTriggerObject, normalizeTrigger } from '../world/triggers.js';
-import { LIGHT_LABELS, createLightObject, normalizeLight } from '../world/lights.js';
+import { LIGHT_LABELS, applyLightConfig, createLightObject, normalizeLight } from '../world/lights.js';
 
 export class Game {
   constructor(container, callbacks = {}) {
@@ -68,7 +69,14 @@ export class Game {
   }
 
   async loadWorld() {
-    const layout = readSavedLayout(WORLD_LAYOUT);
+    // The checked-in layout is what a different computer (or a cleared browser)
+    // starts from; a local layout still wins so unsaved edits are never lost.
+    const local = readSavedLayout(null);
+    const repoLayout = await loadRepoLayout();
+    const layout = Array.isArray(local) ? local : repoLayout ?? WORLD_LAYOUT;
+    // First run with a browser-only layout: copy it into the repo once, so the
+    // other computer starts from this world instead of the default map.
+    if (Array.isArray(local) && !repoLayout?.length) await saveRepoLayout(local);
     if (!layout.length) return;
     const assetLoader = new GLTFAssetLoader();
     const created = new Map();
@@ -179,6 +187,8 @@ export class Game {
         this.sceneData.scene.add(placement.root);
       }
       placement.root.userData.editorPlacement = placement;
+      // Lights nested in a part/model mount on their host (spot lights on a face).
+      if (placement.isLight) applyLightConfig(placement.root, placement.light, false);
       this.worldPlacements.push(placement);
     }
   }
