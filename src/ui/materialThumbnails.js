@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { configureTextureQuality } from '../assets/texturePipeline.js';
 
 /**
  * Renders Studio-style material balls for the Material Manager, the Properties
@@ -23,6 +24,7 @@ export class MaterialThumbnails {
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(256, 256, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    configureTextureQuality(this.renderer);
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20);

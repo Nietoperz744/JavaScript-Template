@@ -1,5 +1,6 @@
 import { BUILTIN_MATERIALS, createMaterialVariantId, createTextureId, guessBaseMaterial, groupMaterialFiles } from '../world/materials.js';
 import { fetchRobloxImage, fetchRobloxMaterialMaps, parseMaterialIdLines } from '../world/robloxAssets.js';
+import { measureImage } from '../assets/texturePipeline.js';
 import { parseRobloxModel, readRobloxMaterials, readRobloxTextures } from '../world/rbxFile.js';
 
 const MAP_SLOTS = [
@@ -363,7 +364,17 @@ export class MaterialManager {
     const thumb = row.querySelector('.material-map-thumb');
     row.classList.toggle('has-map', Boolean(map));
     if (map?.blob) {
-      name.textContent = map.name ?? 'Custom map';
+      const label = map.name ?? 'Custom map';
+      name.textContent = label;
+      // Roblox's own map assets are often 64×64; showing the source resolution
+      // makes a low-resolution map set obvious instead of looking like a bug.
+      measureImage(map.blob).then((size) => {
+        if (!size || this.draft?.maps?.[slot] !== map) return;
+        const largest = Math.max(size.width, size.height);
+        const quality = largest < 512 ? ' · LOW RES' : '';
+        name.textContent = `${label} · ${size.width}×${size.height}${quality}`;
+        row.title = `${label} — source ${size.width}×${size.height}px`;
+      }).catch(() => {});
       const url = URL.createObjectURL(map.blob);
       thumb.src = url;
       thumb.onload = () => URL.revokeObjectURL(url);

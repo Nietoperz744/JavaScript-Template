@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PREVIEW_TEXTURE_SIZE, decodeImage, prepareTexture } from '../assets/texturePipeline.js';
 import {
   deleteRepoMaterial,
   deleteRepoTexture,
@@ -773,13 +774,7 @@ function normalCanvas(heightCanvas, strength = 2.2) {
 }
 
 function canvasTexture(canvas, { srgb = true } = {}) {
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-  texture.anisotropy = 4;
-  texture.needsUpdate = true;
-  return texture;
+  return prepareTexture(new THREE.Texture(canvas), { srgb });
 }
 
 const patternCache = new Map();
@@ -1090,24 +1085,28 @@ export class MaterialRegistry {
     this.bump(id);
   }
 
-  /** Texture for one custom map slot, loaded lazily from its Blob. */
-  mapTexture(material, slot, srgb) {
+  /**
+   * Texture for one custom map slot, loaded lazily from its Blob.
+   *
+   * World textures decode at the map's full source resolution; `preview`
+   * decodes a capped copy used only by the material ball, so browsing a
+   * library of 4K map sets never uploads 4K bitmaps for every thumbnail.
+   */
+  mapTexture(material, slot, srgb, { preview = false } = {}) {
     const map = material.maps?.[slot];
     if (!map?.blob) return null;
-    const token = `${material.id}:${slot}:${map.token ?? map.name}`;
+    const token = `${preview ? 'preview:' : ''}${material.id}:${slot}:${map.token ?? map.name}`;
     if (!this.blobTextures.has(token)) {
       const texture = blankTexture(srgb);
       const entry = { texture, ready: false, promise: null };
-      entry.promise = createImageBitmap(map.blob)
-        .then((bitmap) => {
-          texture.image = bitmap;
-          texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-          texture.wrapS = THREE.RepeatWrapping;
-          texture.wrapT = THREE.RepeatWrapping;
-          texture.anisotropy = 4;
-          texture.needsUpdate = true;
+      entry.promise = decodeImage(map.blob, { maxSize: preview ? PREVIEW_TEXTURE_SIZE : 0 })
+        .then((image) => {
+          if (!image) throw new Error('the image could not be decoded');
+          texture.image = image;
+          prepareTexture(texture, { srgb });
           entry.ready = true;
-          this.emit({ type: 'texture', id: material.id });
+          // Preview textures are not on any part, so nothing needs reapplying.
+          if (!preview) this.emit({ type: 'texture', id: material.id });
           return texture;
         })
         .catch((error) => {
@@ -1120,6 +1119,33 @@ export class MaterialRegistry {
   }
 
   /**
+   * Resolves the four map slots for a variant. A custom variant falls back to
+   * its BaseMaterial pattern for any slot it does not override.
+   */
+  materialInputs(entry, builtIn, base, { preview = false, waits = null } = {}) {
+    const pattern = builtinPattern(base.pattern);
+    let map = pattern?.map ?? null;
+    let normalMap = pattern?.normalMap ?? null;
+    let roughnessMap = null;
+    let metalnessMap = null;
+
+    if (!builtIn) {
+      const pick = (slot, srgb) => {
+        const record = this.mapTexture(entry, slot, srgb, { preview });
+        if (!record) return null;
+        if (waits && record.promise) waits.push(record.promise);
+        return record.texture;
+      };
+      map = pick('color', true) ?? map;
+      normalMap = pick('normal', false) ?? normalMap;
+      roughnessMap = pick('roughness', false);
+      metalnessMap = pick('metalness', false);
+    }
+
+    return { map, normalMap, roughnessMap, metalnessMap };
+  }
+
+  /**
    * Resolves a material id into everything the renderer needs. Maps may still
    * be placeholder textures; `ready(id)` waits for their decode.
    */
@@ -1129,21 +1155,7 @@ export class MaterialRegistry {
     const entry = this.get(id) ?? BUILTIN_MAP.get('Plastic');
     const builtIn = !this.isCustom(entry.id);
     const base = builtIn ? entry : (BUILTIN_MAP.get(entry.baseMaterial) ?? BUILTIN_MAP.get('Plastic'));
-    let map = builtinPattern(base.pattern)?.map ?? null;
-    let normalMap = builtinPattern(base.pattern)?.normalMap ?? null;
-    let roughnessMap = null;
-    let metalnessMap = null;
-
-    if (!builtIn) {
-      const colorTexture = this.mapTexture(entry, 'color', true);
-      const normalTexture = this.mapTexture(entry, 'normal', false);
-      const roughnessTexture = this.mapTexture(entry, 'roughness', false);
-      const metalnessTexture = this.mapTexture(entry, 'metalness', false);
-      if (colorTexture) map = colorTexture.texture;
-      if (normalTexture) normalMap = normalTexture.texture;
-      if (roughnessTexture) roughnessMap = roughnessTexture.texture;
-      if (metalnessTexture) metalnessMap = metalnessTexture.texture;
-    }
+    const { map, normalMap, roughnessMap, metalnessMap } = this.materialInputs(entry, builtIn, base);
 
     const render = {
       id,
@@ -1172,39 +1184,48 @@ export class MaterialRegistry {
   }
 
   /** Resolves once every bitmap of a custom variant is decoded. */
-  ready(id) {
+  ready(id, { preview = false } = {}) {
     const entry = this.get(id);
     if (!entry || !this.isCustom(entry.id)) return Promise.resolve();
     const waits = [];
     for (const slot of ['color', 'normal', 'roughness', 'metalness']) {
-      const texture = this.mapTexture(entry, slot, slot === 'color');
+      const texture = this.mapTexture(entry, slot, slot === 'color', { preview });
       if (texture?.promise) waits.push(texture.promise);
     }
     return Promise.all(waits);
   }
 
-  /** The MeshStandardMaterial used by the Material Manager preview. */
+  /**
+   * The MeshStandardMaterial used by the Material Manager preview.
+   *
+   * It uses preview-sized copies of the maps: the ball is a few dozen pixels
+   * on screen, so a 4K decode would only cost memory and upload time.
+   */
   async previewMaterial(id) {
-    await this.ready(id);
-    this.renderCache.delete(id);
-    const render = this.renderFor(id);
+    const entry = this.get(id) ?? BUILTIN_MAP.get('Plastic');
+    const builtIn = !this.isCustom(entry.id);
+    const base = builtIn ? entry : (BUILTIN_MAP.get(entry.baseMaterial) ?? BUILTIN_MAP.get('Plastic'));
+    const waits = [];
+    const inputs = this.materialInputs(entry, builtIn, base, { preview: true, waits });
+    await Promise.all(waits);
+
     const material = new THREE.MeshStandardMaterial({
-      color: render.baseColor ? new THREE.Color(render.baseColor) : 0xffffff,
-      roughness: render.roughness,
-      metalness: render.metalness,
-      map: render.map,
-      normalMap: render.normalMap,
-      roughnessMap: render.roughnessMap,
-      metalnessMap: render.metalnessMap,
-      transparent: render.opacity < 1,
-      opacity: render.opacity,
+      color: base.color ? new THREE.Color(base.color) : 0xffffff,
+      roughness: base.roughness ?? 0.7,
+      metalness: base.metalness ?? 0,
+      map: inputs.map,
+      normalMap: inputs.normalMap,
+      roughnessMap: inputs.roughnessMap,
+      metalnessMap: inputs.metalnessMap,
+      transparent: (base.opacity ?? 1) < 1,
+      opacity: base.opacity ?? 1,
       side: THREE.FrontSide,
     });
-    if (render.emissive) {
-      material.emissive = new THREE.Color(render.baseColor ?? '#ffffff');
-      material.emissiveIntensity = render.emissive;
+    if (base.emissive) {
+      material.emissive = new THREE.Color(base.color ?? '#ffffff');
+      material.emissiveIntensity = base.emissive;
     }
-    if (render.normalMap) material.normalScale = new THREE.Vector2(1, 1);
+    if (inputs.normalMap) material.normalScale = new THREE.Vector2(1, 1);
     return material;
   }
 }

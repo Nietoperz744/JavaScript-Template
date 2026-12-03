@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { prepareTexture } from './texturePipeline.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 
@@ -139,9 +140,7 @@ export class AssetFactory {
     const file = record.files[0];
     if (!file) throw new Error('The decal has no image file.');
     const url = URL.createObjectURL(file.blob);
-    const texture = await new THREE.TextureLoader().loadAsync(url);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
+    const texture = prepareTexture(await new THREE.TextureLoader().loadAsync(url), { srgb: true });
 
     const image = texture.image;
     const aspect = image?.width && image?.height ? image.width / image.height : 1;

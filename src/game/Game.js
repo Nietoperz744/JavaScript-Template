@@ -5,6 +5,7 @@ import { PlayerController } from '../player/PlayerController.js';
 import { createHud } from '../ui/HUD.js';
 import { GLTFAssetLoader } from '../assets/GLTFAssetLoader.js';
 import { AssetLibrary } from '../assets/AssetLibrary.js';
+import { configureTextureQuality } from '../assets/texturePipeline.js';
 import { AssetFactory } from '../assets/AssetFactory.js';
 import { loadRepoLayout, saveRepoLayout } from '../assets/repoLibrary.js';
 import { ASSET_CATALOG } from '../assets/sceneAssets.js';
@@ -27,6 +28,9 @@ export class Game {
 
   async init() {
     this.sceneData = createScene(this.container);
+    // Adopt the real GPU limits before any imported map is decoded, so textures
+    // are uploaded at full resolution with the best anisotropic filtering.
+    configureTextureQuality(this.sceneData.renderer);
     this.physics = await PhysicsWorld.create();
     this.player = new PlayerController(this.sceneData.camera, this.physics, this.container, this.callbacks);
     this.hud = createHud();

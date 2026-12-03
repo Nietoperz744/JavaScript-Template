@@ -164,6 +164,24 @@ project. A static deployment serves `public/assets/library/` read-only and falls
 back to IndexedDB for new imports. Very large models can be moved to Git LFS if
 the repository grows too big.
 
+### Texture quality
+
+Imported maps are stored and decoded at their original resolution — a
+4096×4096 PNG stays 4096×4096 through IndexedDB, the repository library and the
+graphics card. `src/assets/texturePipeline.js` owns the render side of that:
+
+- colour maps upload as sRGB, normal / roughness / metalness maps as linear data;
+- mipmaps and trilinear filtering are always on;
+- anisotropic filtering is raised to the renderer's maximum (usually 16), which
+  is what keeps floors and walls sharp when seen at an angle;
+- only the material-ball preview decodes a capped 512 px copy, so browsing a
+  large library does not allocate a 4K bitmap for every thumbnail.
+
+The Material Manager prints each map's source resolution (`ColorMap · 64×64 ·
+LOW RES`). Roblox's own map assets are often 64×64, and some are 4×4 flat
+colours; when that number is small the blur is the source file, not the
+renderer.
+
 ## Deployment
 
 Run `npm run build`, then deploy the generated `dist/` folder to a static host such as GitHub Pages, Netlify, or Cloudflare Pages.

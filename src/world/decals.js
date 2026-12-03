@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { prepareTexture } from '../assets/texturePipeline.js';
 
 /**
  * Roblox Texture/Decal pipeline.
@@ -41,14 +42,9 @@ function baseTexture(registry, id) {
   if (baseTextures.has(key)) return baseTextures.get(key);
   const url = registry.textureUrl(id);
   if (!url) return null;
-  const texture = loader.load(url, (loaded) => {
-    loaded.colorSpace = THREE.SRGBColorSpace;
-    loaded.needsUpdate = true;
-  });
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
+  // Prepared twice on purpose: once for the sampler state, once after the
+  // bitmap has actually arrived so the upload keeps full source resolution.
+  const texture = prepareTexture(loader.load(url, (loaded) => prepareTexture(loaded, { srgb: true })), { srgb: true });
   baseTextures.set(key, texture);
   return texture;
 }
@@ -112,11 +108,7 @@ export function applyDecal(root, placement, registry) {
   const base = baseTexture(registry, config.textureId);
   const textureKey = `${config.textureId}:${registry.textureRevision(config.textureId)}`;
   if (base && mesh.userData.textureKey !== textureKey) {
-    const map = base.clone();
-    map.wrapS = THREE.RepeatWrapping;
-    map.wrapT = THREE.RepeatWrapping;
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.needsUpdate = true;
+    const map = prepareTexture(base.clone(), { srgb: true });
     mesh.material.map?.dispose?.();
     mesh.material.map = map;
     mesh.material.needsUpdate = true;
