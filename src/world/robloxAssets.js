@@ -9,6 +9,7 @@
  * Three shapes come back from asset delivery:
  *  - an image (PNG/JPEG/WebP)            → one map
  *  - a Roblox texture pack (small XML)   → colour / normal / roughness / metalness ids
+ *  - a model (Creator Store PBR pack)    → the SurfaceAppearance's four map ids
  *  - an error (private or moderated)     → reported, never thrown at the caller
  */
 
@@ -64,6 +65,36 @@ function looksLikeXml(bytes) {
 
 function decodeText(bytes) {
   return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+}
+
+/** A Creator Store material pack downloads as a model, not an image. */
+function looksLikeModel(bytes) {
+  if (bytes.length >= 8 && decodeText(bytes.subarray(0, 8)) === '<roblox!') return true;
+  const head = decodeText(bytes.subarray(0, 512)).trimStart();
+  return head.startsWith('<roblox') && /<Item[\s>]/i.test(head);
+}
+
+/**
+ * Reads the four map ids out of a model (a SurfaceAppearance inside a part,
+ * or MaterialVariants saved to file). Returns slot → id, or null.
+ */
+async function modelMaterialIds(bytes) {
+  if (!looksLikeModel(bytes)) return null;
+  try {
+    const { parseRobloxModel, readRobloxMaterials } = await import('./rbxFile.js');
+    const model = parseRobloxModel(bytes);
+    const entries = readRobloxMaterials(model.instances);
+    const merged = {};
+    for (const entry of entries) {
+      for (const [slot, raw] of Object.entries(entry.ids)) {
+        const id = parseAssetId(raw);
+        if (id && merged[slot] === undefined) merged[slot] = id;
+      }
+    }
+    return Object.keys(merged).length ? merged : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Roblox texture packs are a tiny XML document naming four image assets. */
@@ -135,6 +166,16 @@ async function loadImageBytes(id) {
     }
     throw new Error(`Asset ${id} is a texture pack without a readable image.`);
   }
+  const modelIds = await modelMaterialIds(bytes);
+  if (modelIds) {
+    for (const candidate of [modelIds.color, modelIds.normal, modelIds.roughness, modelIds.metalness]) {
+      if (!candidate) continue;
+      const childBytes = await requestAsset(candidate);
+      const childKind = sniffImage(childBytes);
+      if (childKind) return { bytes: childBytes, kind: childKind, resolvedId: candidate };
+    }
+    throw new Error(`Asset ${id} is a material model without a readable image.`);
+  }
   const kind = sniffImage(bytes);
   if (!kind) {
     const text = decodeText(bytes.subarray(0, 240)).trim().replace(/\s+/g, ' ');
@@ -178,6 +219,15 @@ export async function fetchRobloxMaterialMaps(ids) {
           if (maps[packSlot] || !pack[packSlot]) continue;
           const childBytes = await requestAsset(pack[packSlot]);
           record(packSlot, childBytes, sniffImage(childBytes), pack[packSlot]);
+        }
+        continue;
+      }
+      const modelIds = await modelMaterialIds(bytes);
+      if (modelIds) {
+        for (const packSlot of ['color', 'normal', 'roughness', 'metalness']) {
+          if (maps[packSlot] || !modelIds[packSlot]) continue;
+          const childBytes = await requestAsset(modelIds[packSlot]);
+          record(packSlot, childBytes, sniffImage(childBytes), modelIds[packSlot]);
         }
         continue;
       }

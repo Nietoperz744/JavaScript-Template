@@ -581,7 +581,7 @@ export class MaterialManager {
     const parts = [];
     if (materialSummary) parts.push(materialSummary);
     if (textures) parts.push(`${textures} surface image${textures === 1 ? '' : 's'} imported — apply them from a part's Texture row.`);
-    if (!materials.length && !decals.length) parts.push('No MaterialVariant or Texture/Decal instances were found in that file.');
+    if (!materials.length && !decals.length) parts.push('No MaterialVariant, SurfaceAppearance or Texture/Decal instances were found in that file.');
     if (errors.length) parts.push(`${errors.length} asset error(s): ${errors.slice(0, 2).join(' ')}`);
     this.setRobloxStatus(parts.join(' · '));
   }

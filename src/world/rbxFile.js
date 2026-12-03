@@ -275,6 +275,20 @@ function parseBinary(bytes) {
 /* XML parser (.rbxmx)                                                 */
 /* ------------------------------------------------------------------ */
 
+function xmlItemName(item) {
+  const properties = [...item.children].find((child) => child.tagName === 'Properties');
+  if (!properties) return '';
+  const node = [...properties.children].find((child) => child.tagName === 'string' && child.getAttribute('name') === 'Name');
+  return node ? (node.textContent ?? '').trim() : '';
+}
+
+/** Nearest enclosing Item's name, so a SurfaceAppearance can be named after its MeshPart. */
+function xmlParentName(item) {
+  let parent = item.parentElement;
+  while (parent && parent.tagName !== 'Item') parent = parent.parentElement;
+  return parent ? xmlItemName(parent) : '';
+}
+
 function parseXml(text) {
   const doc = new DOMParser().parseFromString(text, 'application/xml');
   if (doc.querySelector('parsererror')) throw new Error('The .rbxmx file is not valid XML.');
@@ -314,7 +328,7 @@ function parseXml(text) {
         }
       }
     }
-    return { className, props };
+    return { className, props, parentName: xmlParentName(item) };
   });
 }
 
@@ -347,10 +361,14 @@ function prop(props, ...names) {
   return undefined;
 }
 
+/** MaterialVariant and SurfaceAppearance store the same four map slots. */
+const MATERIAL_CLASSES = new Set(['MaterialVariant', 'SurfaceAppearance']);
+
 export function readRobloxMaterials(instances) {
   const results = [];
+  const seen = new Set();
   for (const instance of instances) {
-    if (instance.className !== 'MaterialVariant') continue;
+    if (!MATERIAL_CLASSES.has(instance.className)) continue;
     const props = instance.props;
     const ids = {
       color: prop(props, 'ColorMap', 'ColorMapContent'),
@@ -358,9 +376,19 @@ export function readRobloxMaterials(instances) {
       roughness: prop(props, 'RoughnessMap', 'RoughnessMapContent'),
       metalness: prop(props, 'MetalnessMap', 'MetalnessMapContent'),
     };
-    if (!Object.values(ids).some(Boolean)) continue;
+    const present = Object.entries(ids)
+      .map(([slot, value]) => [slot, parseAssetId(value)])
+      .filter(([, id]) => id);
+    if (!present.length) continue;
+    // A MaterialVariant and the SurfaceAppearance copies of it often sit in the
+    // same file; import one material per unique set of ids.
+    const signature = present.map(([slot, id]) => `${slot}:${id}`).sort().join('|');
+    if (seen.has(signature)) continue;
+    seen.add(signature);
+    const surface = instance.className === 'SurfaceAppearance';
+    const fallback = surface ? `SurfaceAppearance ${results.length + 1}` : `MaterialVariant ${results.length + 1}`;
     results.push({
-      name: prop(props, 'Name') || `MaterialVariant ${results.length + 1}`,
+      name: (surface ? instance.parentName : prop(props, 'Name')) || fallback,
       ids,
       studsPerTileU: Number(prop(props, 'StudsPerTileU')) || 3,
       studsPerTileV: Number(prop(props, 'StudsPerTileV')) || 3,

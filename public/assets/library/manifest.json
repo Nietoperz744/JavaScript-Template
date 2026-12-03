@@ -492,8 +492,8 @@
       "id": "mat-mx6huilk-kbzv",
       "name": "Concrete51",
       "baseMaterial": "Concrete",
-      "studsPerTileU": 3,
-      "studsPerTileV": 3,
+      "studsPerTileU": 1,
+      "studsPerTileV": 1,
       "tint": null,
       "maps": {
         "color": {
@@ -503,7 +503,7 @@
         }
       },
       "createdAt": 1796238201512,
-      "updatedAt": 1796238201512
+      "updatedAt": 1796320621930
     },
     {
       "id": "mat-mx6huils-60fg",
@@ -622,7 +622,7 @@
         }
       },
       "createdAt": 1796238201652,
-      "updatedAt": 1796238201652
+      "updatedAt": 1796325754954
     },
     {
       "id": "mat-mx6huiqq-nn59",
@@ -639,7 +639,7 @@
         }
       },
       "createdAt": 1796238201698,
-      "updatedAt": 1796238201698
+      "updatedAt": 1796325756325
     },
     {
       "id": "mat-mx6huiqw-oeod",
@@ -724,7 +724,7 @@
         }
       },
       "createdAt": 1796238201827,
-      "updatedAt": 1796238201827
+      "updatedAt": 1796322282848
     },
     {
       "id": "mat-mx6huiuy-muwg",
@@ -962,7 +962,7 @@
         }
       },
       "createdAt": 1796238202156,
-      "updatedAt": 1796238202156
+      "updatedAt": 1796320592197
     },
     {
       "id": "mat-mx6huj45-nnuf",
@@ -18829,7 +18829,7 @@
         }
       },
       "createdAt": 1796238639989,
-      "updatedAt": 1796238639989
+      "updatedAt": 1796323614836
     },
     {
       "id": "mat-mx6i3x05-055h",
@@ -21175,7 +21175,7 @@
         }
       },
       "createdAt": 1796238676155,
-      "updatedAt": 1796238676155
+      "updatedAt": 1796325743564
     },
     {
       "id": "mat-mx6i4ow8-ijjt",
@@ -21192,7 +21192,7 @@
         }
       },
       "createdAt": 1796238676233,
-      "updatedAt": 1796238676233
+      "updatedAt": 1796325749178
     },
     {
       "id": "mat-mx6i4oyn-kjly",
@@ -23830,40 +23830,6 @@
       "updatedAt": 1796238737127
     },
     {
-      "id": "mat-mx6i5zy4-gzv2",
-      "name": "Y2kWhitetile1",
-      "baseMaterial": "Plastic",
-      "studsPerTileU": 3,
-      "studsPerTileV": 3,
-      "tint": null,
-      "maps": {
-        "color": {
-          "name": "Y2kWhitetile1_diff.png",
-          "token": "Y2kWhitetile1_diff.png:1099:1796236838391",
-          "storedAs": "material-maps/mat-mx6i5zy4-gzv2/color.png"
-        }
-      },
-      "createdAt": 1796238737212,
-      "updatedAt": 1796238737212
-    },
-    {
-      "id": "mat-mx6i600x-2bv6",
-      "name": "Y2kWood1",
-      "baseMaterial": "Wood",
-      "studsPerTileU": 3,
-      "studsPerTileV": 3,
-      "tint": null,
-      "maps": {
-        "color": {
-          "name": "Y2kWood1_diff.png",
-          "token": "Y2kWood1_diff.png:2654:1796236838374",
-          "storedAs": "material-maps/mat-mx6i600x-2bv6/color.png"
-        }
-      },
-      "createdAt": 1796238737314,
-      "updatedAt": 1796238737314
-    },
-    {
       "id": "mat-mx6i603e-9ksv",
       "name": "Y2kWood21",
       "baseMaterial": "Wood",
@@ -23881,193 +23847,4681 @@
       "updatedAt": 1796238737403
     },
     {
-      "id": "mat-mx6i6065-gi2z",
-      "name": "Y2kWoodplanks1",
-      "baseMaterial": "WoodPlanks",
+      "id": "mat-mx7w0cwx-hhze",
+      "name": "Pillow_LargeSquare_02",
+      "baseMaterial": "Plastic",
       "studsPerTileU": 3,
       "studsPerTileV": 3,
       "tint": null,
       "maps": {
         "color": {
-          "name": "Y2kWoodplanks1_diff.png",
-          "token": "Y2kWoodplanks1_diff.png:4133:1796236838351",
-          "storedAs": "material-maps/mat-mx6i6065-gi2z/color.png"
+          "name": "9736024281_color.png",
+          "token": "roblox:9736024281:410731",
+          "storedAs": "material-maps/mat-mx7w0cwx-hhze/color.png"
+        },
+        "normal": {
+          "name": "9736024107_normal.png",
+          "token": "roblox:9736024107:610411",
+          "storedAs": "material-maps/mat-mx7w0cwx-hhze/normal.png"
+        },
+        "roughness": {
+          "name": "9736023797_roughness.png",
+          "token": "roblox:9736023797:74304",
+          "storedAs": "material-maps/mat-mx7w0cwx-hhze/roughness.png"
         }
       },
-      "createdAt": 1796238737502,
-      "updatedAt": 1796238737502
+      "createdAt": 1796322454881,
+      "updatedAt": 1796325741513
     },
     {
-      "id": "mat-mx6i608f-1yfw",
-      "name": "Y2kWoodplanks21",
-      "baseMaterial": "WoodPlanks",
+      "id": "mat-mx7w0for-ailr",
+      "name": "Pillow_RegularWide_Plaid",
+      "baseMaterial": "Plastic",
       "studsPerTileU": 3,
       "studsPerTileV": 3,
       "tint": null,
       "maps": {
         "color": {
-          "name": "Y2kWoodplanks21_diff.png",
-          "token": "Y2kWoodplanks21_diff.png:3680:1796236838339",
-          "storedAs": "material-maps/mat-mx6i608f-1yfw/color.png"
+          "name": "9736013756_color.png",
+          "token": "roblox:9736013756:877927",
+          "storedAs": "material-maps/mat-mx7w0for-ailr/color.png"
+        },
+        "normal": {
+          "name": "9734204242_normal.png",
+          "token": "roblox:9734204242:540824",
+          "storedAs": "material-maps/mat-mx7w0for-ailr/normal.png"
+        },
+        "roughness": {
+          "name": "9734204068_roughness.png",
+          "token": "roblox:9734204068:108138",
+          "storedAs": "material-maps/mat-mx7w0for-ailr/roughness.png"
         }
       },
-      "createdAt": 1796238737584,
-      "updatedAt": 1796238737584
+      "createdAt": 1796322458475,
+      "updatedAt": 1796322458475
     },
     {
-      "id": "mat-mx6i60av-f3sr",
-      "name": "Y2kWoodtiles1",
+      "id": "mat-mx7w0iwz-u4ml",
+      "name": "Pillow_SmallWide_PlainQuilt",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9736304496_color.png",
+          "token": "roblox:9736304496:433075",
+          "storedAs": "material-maps/mat-mx7w0iwz-u4ml/color.png"
+        },
+        "normal": {
+          "name": "9736030934_normal.png",
+          "token": "roblox:9736030934:595540",
+          "storedAs": "material-maps/mat-mx7w0iwz-u4ml/normal.png"
+        },
+        "roughness": {
+          "name": "9736030682_roughness.png",
+          "token": "roblox:9736030682:68716",
+          "storedAs": "material-maps/mat-mx7w0iwz-u4ml/roughness.png"
+        }
+      },
+      "createdAt": 1796322462660,
+      "updatedAt": 1796322462660
+    },
+    {
+      "id": "mat-mx7w0k1t-r4t4",
+      "name": "Furniture_ParentsBedroom_KingQuilt",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9736304247_color.png",
+          "token": "roblox:9736304247:382957",
+          "storedAs": "material-maps/mat-mx7w0k1t-r4t4/color.png"
+        },
+        "normal": {
+          "name": "9736030934_normal.png",
+          "token": "roblox:9736030934:595540",
+          "storedAs": "material-maps/mat-mx7w0k1t-r4t4/normal.png"
+        },
+        "roughness": {
+          "name": "9736030682_roughness.png",
+          "token": "roblox:9736030682:68716",
+          "storedAs": "material-maps/mat-mx7w0k1t-r4t4/roughness.png"
+        }
+      },
+      "createdAt": 1796322464130,
+      "updatedAt": 1796322464130
+    },
+    {
+      "id": "mat-mx7w0p2z-072t",
+      "name": "Fern",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "roughness": {
+          "name": "5164022409_roughness.png",
+          "token": "roblox:5164022409:320421",
+          "storedAs": "material-maps/mat-mx7w0p2z-072t/roughness.png"
+        }
+      },
+      "createdAt": 1796322470652,
+      "updatedAt": 1796322470652
+    },
+    {
+      "id": "mat-mx7w0rpa-8l47",
+      "name": "Trash Dumpster 01a",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "474073074_color.png",
+          "token": "roblox:474073074:441232",
+          "storedAs": "material-maps/mat-mx7w0rpa-8l47/color.png"
+        }
+      },
+      "createdAt": 1796322474047,
+      "updatedAt": 1796322474047
+    },
+    {
+      "id": "mat-mx7w0u6q-s1sj",
+      "name": "Tree_1",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5349749467_color.png",
+          "token": "roblox:5349749467:897415",
+          "storedAs": "material-maps/mat-mx7w0u6q-s1sj/color.png"
+        },
+        "normal": {
+          "name": "5022684590_normal.png",
+          "token": "roblox:5022684590:704173",
+          "storedAs": "material-maps/mat-mx7w0u6q-s1sj/normal.png"
+        },
+        "roughness": {
+          "name": "5022684984_roughness.png",
+          "token": "roblox:5022684984:285386",
+          "storedAs": "material-maps/mat-mx7w0u6q-s1sj/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7w0u6q-s1sj/metalness.png"
+        }
+      },
+      "createdAt": 1796322477267,
+      "updatedAt": 1796322477267
+    },
+    {
+      "id": "mat-mx7w0wof-arhn",
+      "name": "LeftLowerLeg",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "102727479105385_color.png",
+          "token": "roblox:102727479105385:1547949",
+          "storedAs": "material-maps/mat-mx7w0wof-arhn/color.png"
+        }
+      },
+      "createdAt": 1796322480495,
+      "updatedAt": 1796322480495
+    },
+    {
+      "id": "mat-mx7w0zme-y92f",
+      "name": "Handle",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "12997403732_color.png",
+          "token": "roblox:12997403732:851912",
+          "storedAs": "material-maps/mat-mx7w0zme-y92f/color.png"
+        },
+        "normal": {
+          "name": "12442739190_normal.png",
+          "token": "roblox:12442739190:740459",
+          "storedAs": "material-maps/mat-mx7w0zme-y92f/normal.png"
+        },
+        "roughness": {
+          "name": "12443827141_roughness.png",
+          "token": "roblox:12443827141:8563",
+          "storedAs": "material-maps/mat-mx7w0zme-y92f/roughness.png"
+        },
+        "metalness": {
+          "name": "12441677833_metalness.png",
+          "token": "roblox:12441677833:1909",
+          "storedAs": "material-maps/mat-mx7w0zme-y92f/metalness.png"
+        }
+      },
+      "createdAt": 1796322484310,
+      "updatedAt": 1796322484310
+    },
+    {
+      "id": "mat-mx7w11bm-9uwt",
+      "name": "Handle 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "103077946910716_color.png",
+          "token": "roblox:103077946910716:1074434",
+          "storedAs": "material-maps/mat-mx7w11bm-9uwt/color.png"
+        },
+        "roughness": {
+          "name": "137091829859549_roughness.png",
+          "token": "roblox:137091829859549:197",
+          "storedAs": "material-maps/mat-mx7w11bm-9uwt/roughness.png"
+        }
+      },
+      "createdAt": 1796322486515,
+      "updatedAt": 1796322486515
+    },
+    {
+      "id": "mat-mx7w15nb-aof9",
+      "name": "LeftLowerLeg 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "12299897454_color.png",
+          "token": "roblox:12299897454:1931525",
+          "storedAs": "material-maps/mat-mx7w15nb-aof9/color.png"
+        },
+        "normal": {
+          "name": "12008660061_normal.png",
+          "token": "roblox:12008660061:698182",
+          "storedAs": "material-maps/mat-mx7w15nb-aof9/normal.png"
+        },
+        "roughness": {
+          "name": "12299762465_roughness.png",
+          "token": "roblox:12299762465:630681",
+          "storedAs": "material-maps/mat-mx7w15nb-aof9/roughness.png"
+        },
+        "metalness": {
+          "name": "12299796366_metalness.png",
+          "token": "roblox:12299796366:2769",
+          "storedAs": "material-maps/mat-mx7w15nb-aof9/metalness.png"
+        }
+      },
+      "createdAt": 1796322492119,
+      "updatedAt": 1796322492119
+    },
+    {
+      "id": "mat-mx7w1dus-h3hs",
+      "name": "Tomato_Low",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10618838167_color.png",
+          "token": "roblox:10618838167:71657",
+          "storedAs": "material-maps/mat-mx7w1dus-h3hs/color.png"
+        },
+        "normal": {
+          "name": "10618571137_normal.png",
+          "token": "roblox:10618571137:53874",
+          "storedAs": "material-maps/mat-mx7w1dus-h3hs/normal.png"
+        },
+        "roughness": {
+          "name": "10618570909_roughness.png",
+          "token": "roblox:10618570909:14753",
+          "storedAs": "material-maps/mat-mx7w1dus-h3hs/roughness.png"
+        }
+      },
+      "createdAt": 1796322502756,
+      "updatedAt": 1796322502756
+    },
+    {
+      "id": "mat-mx7w1fzm-h9xs",
+      "name": "BellPepper_Low",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10618572646_color.png",
+          "token": "roblox:10618572646:64999",
+          "storedAs": "material-maps/mat-mx7w1fzm-h9xs/color.png"
+        },
+        "normal": {
+          "name": "10618572418_normal.png",
+          "token": "roblox:10618572418:68888",
+          "storedAs": "material-maps/mat-mx7w1fzm-h9xs/normal.png"
+        },
+        "roughness": {
+          "name": "10618572237_roughness.png",
+          "token": "roblox:10618572237:24146",
+          "storedAs": "material-maps/mat-mx7w1fzm-h9xs/roughness.png"
+        }
+      },
+      "createdAt": 1796322505523,
+      "updatedAt": 1796322505523
+    },
+    {
+      "id": "mat-mx7w1l31-k22a",
+      "name": "Bottle_A_Large_Combined",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "7091974556_color.png",
+          "token": "roblox:7091974556:663430",
+          "storedAs": "material-maps/mat-mx7w1l31-k22a/color.png"
+        },
+        "normal": {
+          "name": "7091973866_normal.png",
+          "token": "roblox:7091973866:708327",
+          "storedAs": "material-maps/mat-mx7w1l31-k22a/normal.png"
+        },
+        "roughness": {
+          "name": "7091973538_roughness.png",
+          "token": "roblox:7091973538:313319",
+          "storedAs": "material-maps/mat-mx7w1l31-k22a/roughness.png"
+        },
+        "metalness": {
+          "name": "7091974201_metalness.png",
+          "token": "roblox:7091974201:62263",
+          "storedAs": "material-maps/mat-mx7w1l31-k22a/metalness.png"
+        }
+      },
+      "createdAt": 1796322512126,
+      "updatedAt": 1796322512126
+    },
+    {
+      "id": "mat-mx7w1tnd-kllx",
+      "name": "Handle 3",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "6432976393_color.png",
+          "token": "roblox:6432976393:93534",
+          "storedAs": "material-maps/mat-mx7w1tnd-kllx/color.png"
+        },
+        "normal": {
+          "name": "6432976138_normal.png",
+          "token": "roblox:6432976138:103679",
+          "storedAs": "material-maps/mat-mx7w1tnd-kllx/normal.png"
+        },
+        "roughness": {
+          "name": "6994099966_roughness.png",
+          "token": "roblox:6994099966:37390",
+          "storedAs": "material-maps/mat-mx7w1tnd-kllx/roughness.png"
+        },
+        "metalness": {
+          "name": "6432976204_metalness.png",
+          "token": "roblox:6432976204:16648",
+          "storedAs": "material-maps/mat-mx7w1tnd-kllx/metalness.png"
+        }
+      },
+      "createdAt": 1796322523226,
+      "updatedAt": 1796322523226
+    },
+    {
+      "id": "mat-mx7w1wf9-gxss",
+      "name": "Thread_3",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10607051029_color.png",
+          "token": "roblox:10607051029:604754",
+          "storedAs": "material-maps/mat-mx7w1wf9-gxss/color.png"
+        },
+        "normal": {
+          "name": "10607056928_normal.png",
+          "token": "roblox:10607056928:1076892",
+          "storedAs": "material-maps/mat-mx7w1wf9-gxss/normal.png"
+        },
+        "roughness": {
+          "name": "10607022273_roughness.png",
+          "token": "roblox:10607022273:81322",
+          "storedAs": "material-maps/mat-mx7w1wf9-gxss/roughness.png"
+        },
+        "metalness": {
+          "name": "10607023157_metalness.png",
+          "token": "roblox:10607023157:19436",
+          "storedAs": "material-maps/mat-mx7w1wf9-gxss/metalness.png"
+        }
+      },
+      "createdAt": 1796322526822,
+      "updatedAt": 1796322526822
+    },
+    {
+      "id": "mat-mx7w24az-qf6j",
+      "name": "Fastner_1",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10562335988_color.png",
+          "token": "roblox:10562335988:124186",
+          "storedAs": "material-maps/mat-mx7w24az-qf6j/color.png"
+        },
+        "normal": {
+          "name": "10562335600_normal.png",
+          "token": "roblox:10562335600:110054",
+          "storedAs": "material-maps/mat-mx7w24az-qf6j/normal.png"
+        },
+        "roughness": {
+          "name": "10562335384_roughness.png",
+          "token": "roblox:10562335384:42494",
+          "storedAs": "material-maps/mat-mx7w24az-qf6j/roughness.png"
+        },
+        "metalness": {
+          "name": "10562335811_metalness.png",
+          "token": "roblox:10562335811:46530",
+          "storedAs": "material-maps/mat-mx7w24az-qf6j/metalness.png"
+        }
+      },
+      "createdAt": 1796322537036,
+      "updatedAt": 1796322537036
+    },
+    {
+      "id": "mat-mx7w26yc-z9dw",
+      "name": "Hat_Sunhat_001",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10277525367_color.png",
+          "token": "roblox:10277525367:84521",
+          "storedAs": "material-maps/mat-mx7w26yc-z9dw/color.png"
+        },
+        "normal": {
+          "name": "10277515718_normal.png",
+          "token": "roblox:10277515718:121710",
+          "storedAs": "material-maps/mat-mx7w26yc-z9dw/normal.png"
+        },
+        "roughness": {
+          "name": "10277500476_roughness.png",
+          "token": "roblox:10277500476:22898",
+          "storedAs": "material-maps/mat-mx7w26yc-z9dw/roughness.png"
+        },
+        "metalness": {
+          "name": "10277515888_metalness.png",
+          "token": "roblox:10277515888:1519",
+          "storedAs": "material-maps/mat-mx7w26yc-z9dw/metalness.png"
+        }
+      },
+      "createdAt": 1796322540468,
+      "updatedAt": 1796322540468
+    },
+    {
+      "id": "mat-mx7w2ang-wpld",
+      "name": "Skirt_DressEvening_004_Hanged",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "8090232316_color.png",
+          "token": "roblox:8090232316:245495",
+          "storedAs": "material-maps/mat-mx7w2ang-wpld/color.png"
+        },
+        "normal": {
+          "name": "8090231546_normal.png",
+          "token": "roblox:8090231546:608819",
+          "storedAs": "material-maps/mat-mx7w2ang-wpld/normal.png"
+        },
+        "roughness": {
+          "name": "8090230635_roughness.png",
+          "token": "roblox:8090230635:83555",
+          "storedAs": "material-maps/mat-mx7w2ang-wpld/roughness.png"
+        },
+        "metalness": {
+          "name": "8090231770_metalness.png",
+          "token": "roblox:8090231770:711",
+          "storedAs": "material-maps/mat-mx7w2ang-wpld/metalness.png"
+        }
+      },
+      "createdAt": 1796322545261,
+      "updatedAt": 1796322545261
+    },
+    {
+      "id": "mat-mx7w2ese-8utl",
+      "name": "Top_DressEvening_003_hanging",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "8090254307_color.png",
+          "token": "roblox:8090254307:446117",
+          "storedAs": "material-maps/mat-mx7w2ese-8utl/color.png"
+        },
+        "normal": {
+          "name": "8090253471_normal.png",
+          "token": "roblox:8090253471:545827",
+          "storedAs": "material-maps/mat-mx7w2ese-8utl/normal.png"
+        },
+        "roughness": {
+          "name": "8090253119_roughness.png",
+          "token": "roblox:8090253119:121577",
+          "storedAs": "material-maps/mat-mx7w2ese-8utl/roughness.png"
+        },
+        "metalness": {
+          "name": "8090253696_metalness.png",
+          "token": "roblox:8090253696:5244",
+          "storedAs": "material-maps/mat-mx7w2ese-8utl/metalness.png"
+        }
+      },
+      "createdAt": 1796322550623,
+      "updatedAt": 1796322550623
+    },
+    {
+      "id": "mat-mx7w2gsb-dixt",
+      "name": "Support_A_Metals",
+      "baseMaterial": "Metal",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9912149691_color.png",
+          "token": "roblox:9912149691:1550768",
+          "storedAs": "material-maps/mat-mx7w2gsb-dixt/color.png"
+        },
+        "normal": {
+          "name": "9912161383_normal.png",
+          "token": "roblox:9912161383:1373432",
+          "storedAs": "material-maps/mat-mx7w2gsb-dixt/normal.png"
+        },
+        "metalness": {
+          "name": "9912155042_metalness.png",
+          "token": "roblox:9912155042:1829",
+          "storedAs": "material-maps/mat-mx7w2gsb-dixt/metalness.png"
+        }
+      },
+      "createdAt": 1796322553212,
+      "updatedAt": 1796322553212
+    },
+    {
+      "id": "mat-mx7w2kiy-jugc",
+      "name": "Onion",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10529924255_color.png",
+          "token": "roblox:10529924255:54297",
+          "storedAs": "material-maps/mat-mx7w2kiy-jugc/color.png"
+        },
+        "normal": {
+          "name": "10529878968_normal.png",
+          "token": "roblox:10529878968:68817",
+          "storedAs": "material-maps/mat-mx7w2kiy-jugc/normal.png"
+        },
+        "roughness": {
+          "name": "10529878742_roughness.png",
+          "token": "roblox:10529878742:18962",
+          "storedAs": "material-maps/mat-mx7w2kiy-jugc/roughness.png"
+        }
+      },
+      "createdAt": 1796322558059,
+      "updatedAt": 1796322558059
+    },
+    {
+      "id": "mat-mx7w2naw-pev5",
+      "name": "Carrot_low",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10618794929_color.png",
+          "token": "roblox:10618794929:60138",
+          "storedAs": "material-maps/mat-mx7w2naw-pev5/color.png"
+        },
+        "normal": {
+          "name": "10618571863_normal.png",
+          "token": "roblox:10618571863:72580",
+          "storedAs": "material-maps/mat-mx7w2naw-pev5/normal.png"
+        },
+        "roughness": {
+          "name": "10618571582_roughness.png",
+          "token": "roblox:10618571582:25070",
+          "storedAs": "material-maps/mat-mx7w2naw-pev5/roughness.png"
+        }
+      },
+      "createdAt": 1796322561656,
+      "updatedAt": 1796322561656
+    },
+    {
+      "id": "mat-mx7w2r45-3nen",
+      "name": "Coffee_Cup",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "7172689996_color.png",
+          "token": "roblox:7172689996:567295",
+          "storedAs": "material-maps/mat-mx7w2r45-3nen/color.png"
+        },
+        "normal": {
+          "name": "7172689260_normal.png",
+          "token": "roblox:7172689260:715317",
+          "storedAs": "material-maps/mat-mx7w2r45-3nen/normal.png"
+        },
+        "roughness": {
+          "name": "7172688875_roughness.png",
+          "token": "roblox:7172688875:493504",
+          "storedAs": "material-maps/mat-mx7w2r45-3nen/roughness.png"
+        },
+        "metalness": {
+          "name": "7172689605_metalness.png",
+          "token": "roblox:7172689605:16045",
+          "storedAs": "material-maps/mat-mx7w2r45-3nen/metalness.png"
+        }
+      },
+      "createdAt": 1796322566597,
+      "updatedAt": 1796322566597
+    },
+    {
+      "id": "mat-mx7w2uk2-vrd5",
+      "name": "Cart_Bottle_C_Combined",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "6904578340_color.png",
+          "token": "roblox:6904578340:1054218",
+          "storedAs": "material-maps/mat-mx7w2uk2-vrd5/color.png"
+        },
+        "normal": {
+          "name": "6843082503_normal.png",
+          "token": "roblox:6843082503:1097026",
+          "storedAs": "material-maps/mat-mx7w2uk2-vrd5/normal.png"
+        },
+        "roughness": {
+          "name": "6843082374_roughness.png",
+          "token": "roblox:6843082374:491723",
+          "storedAs": "material-maps/mat-mx7w2uk2-vrd5/roughness.png"
+        },
+        "metalness": {
+          "name": "6843082583_metalness.png",
+          "token": "roblox:6843082583:5159",
+          "storedAs": "material-maps/mat-mx7w2uk2-vrd5/metalness.png"
+        }
+      },
+      "createdAt": 1796322571058,
+      "updatedAt": 1796322571058
+    },
+    {
+      "id": "mat-mx7w2xrf-ipko",
+      "name": "Tray",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "roughness": {
+          "name": "9350884455_roughness.png",
+          "token": "roblox:9350884455:418982",
+          "storedAs": "material-maps/mat-mx7w2xrf-ipko/roughness.png"
+        }
+      },
+      "createdAt": 1796322575212,
+      "updatedAt": 1796322575212
+    },
+    {
+      "id": "mat-mx7w383i-cdsz",
+      "name": "PhotoAlbum",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "8603601005_color.png",
+          "token": "roblox:8603601005:1830109",
+          "storedAs": "material-maps/mat-mx7w383i-cdsz/color.png"
+        },
+        "normal": {
+          "name": "8603823571_normal.png",
+          "token": "roblox:8603823571:1504756",
+          "storedAs": "material-maps/mat-mx7w383i-cdsz/normal.png"
+        },
+        "roughness": {
+          "name": "8604815176_roughness.png",
+          "token": "roblox:8604815176:214257",
+          "storedAs": "material-maps/mat-mx7w383i-cdsz/roughness.png"
+        },
+        "metalness": {
+          "name": "8604815513_metalness.png",
+          "token": "roblox:8604815513:49685",
+          "storedAs": "material-maps/mat-mx7w383i-cdsz/metalness.png"
+        }
+      },
+      "createdAt": 1796322588606,
+      "updatedAt": 1796322588606
+    },
+    {
+      "id": "mat-mx7w3b02-x2ze",
+      "name": "Binding",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9847393882_color.png",
+          "token": "roblox:9847393882:89405",
+          "storedAs": "material-maps/mat-mx7w3b02-x2ze/color.png"
+        },
+        "normal": {
+          "name": "9847137155_normal.png",
+          "token": "roblox:9847137155:2584847",
+          "storedAs": "material-maps/mat-mx7w3b02-x2ze/normal.png"
+        }
+      },
+      "createdAt": 1796322592371,
+      "updatedAt": 1796322592371
+    },
+    {
+      "id": "mat-mx7w3cxe-lnex",
+      "name": "MotherPainting_Geo",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10384588404_color.png",
+          "token": "roblox:10384588404:824886",
+          "storedAs": "material-maps/mat-mx7w3cxe-lnex/color.png"
+        }
+      },
+      "createdAt": 1796322594867,
+      "updatedAt": 1796322594867
+    },
+    {
+      "id": "mat-mx7w3eaw-iskc",
+      "name": "A Witches’ Sabbath_Geo",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9172303159_color.png",
+          "token": "roblox:9172303159:449291",
+          "storedAs": "material-maps/mat-mx7w3eaw-iskc/color.png"
+        }
+      },
+      "createdAt": 1796322596648,
+      "updatedAt": 1796322596649
+    },
+    {
+      "id": "mat-mx7w3fgp-xfr6",
+      "name": "Apex Oculus_Geo",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9172302880_color.png",
+          "token": "roblox:9172302880:1505766",
+          "storedAs": "material-maps/mat-mx7w3fgp-xfr6/color.png"
+        }
+      },
+      "createdAt": 1796322598154,
+      "updatedAt": 1796322598154
+    },
+    {
+      "id": "mat-mx7w3j5h-ahny",
+      "name": "Cork",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "8713266530_color.png",
+          "token": "roblox:8713266530:78215",
+          "storedAs": "material-maps/mat-mx7w3j5h-ahny/color.png"
+        },
+        "normal": {
+          "name": "8713265670_normal.png",
+          "token": "roblox:8713265670:315792",
+          "storedAs": "material-maps/mat-mx7w3j5h-ahny/normal.png"
+        },
+        "roughness": {
+          "name": "8713492146_roughness.png",
+          "token": "roblox:8713492146:36550",
+          "storedAs": "material-maps/mat-mx7w3j5h-ahny/roughness.png"
+        }
+      },
+      "createdAt": 1796322602934,
+      "updatedAt": 1796322602934
+    },
+    {
+      "id": "mat-mx7w3o2x-3qc7",
+      "name": "The Witches’ Cauldron or Incantation_Geo",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9172303045_color.png",
+          "token": "roblox:9172303045:1102237",
+          "storedAs": "material-maps/mat-mx7w3o2x-3qc7/color.png"
+        }
+      },
+      "createdAt": 1796322609322,
+      "updatedAt": 1796322609322
+    },
+    {
+      "id": "mat-mx7w3v6q-b0xs",
+      "name": "Statue_Slab",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10382180431_color.png",
+          "token": "roblox:10382180431:1407275",
+          "storedAs": "material-maps/mat-mx7w3v6q-b0xs/color.png"
+        },
+        "normal": {
+          "name": "10359985975_normal.png",
+          "token": "roblox:10359985975:2214369",
+          "storedAs": "material-maps/mat-mx7w3v6q-b0xs/normal.png"
+        },
+        "roughness": {
+          "name": "10359952316_roughness.png",
+          "token": "roblox:10359952316:495870",
+          "storedAs": "material-maps/mat-mx7w3v6q-b0xs/roughness.png"
+        },
+        "metalness": {
+          "name": "10359846905_metalness.png",
+          "token": "roblox:10359846905:1981",
+          "storedAs": "material-maps/mat-mx7w3v6q-b0xs/metalness.png"
+        }
+      },
+      "createdAt": 1796322618530,
+      "updatedAt": 1796322618530
+    },
+    {
+      "id": "mat-mx7w3yfa-u66a",
+      "name": "rebar",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "9299853896_normal.png",
+          "token": "roblox:9299853896:1883571",
+          "storedAs": "material-maps/mat-mx7w3yfa-u66a/normal.png"
+        },
+        "roughness": {
+          "name": "9299853700_roughness.png",
+          "token": "roblox:9299853700:683183",
+          "storedAs": "material-maps/mat-mx7w3yfa-u66a/roughness.png"
+        },
+        "metalness": {
+          "name": "9299853995_metalness.png",
+          "token": "roblox:9299853995:82072",
+          "storedAs": "material-maps/mat-mx7w3yfa-u66a/metalness.png"
+        }
+      },
+      "createdAt": 1796322622727,
+      "updatedAt": 1796322622727
+    },
+    {
+      "id": "mat-mx7w412c-fmh0",
+      "name": "DogSculpture_Small",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9913568758_color.png",
+          "token": "roblox:9913568758:269340",
+          "storedAs": "material-maps/mat-mx7w412c-fmh0/color.png"
+        },
+        "normal": {
+          "name": "9913563647_normal.png",
+          "token": "roblox:9913563647:389243",
+          "storedAs": "material-maps/mat-mx7w412c-fmh0/normal.png"
+        },
+        "roughness": {
+          "name": "9913563371_roughness.png",
+          "token": "roblox:9913563371:110587",
+          "storedAs": "material-maps/mat-mx7w412c-fmh0/roughness.png"
+        }
+      },
+      "createdAt": 1796322626149,
+      "updatedAt": 1796322626149
+    },
+    {
+      "id": "mat-mx7w46jn-maw2",
+      "name": "CanopicJars_03",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10203998658_color.png",
+          "token": "roblox:10203998658:501429",
+          "storedAs": "material-maps/mat-mx7w46jn-maw2/color.png"
+        },
+        "normal": {
+          "name": "10203998380_normal.png",
+          "token": "roblox:10203998380:564165",
+          "storedAs": "material-maps/mat-mx7w46jn-maw2/normal.png"
+        },
+        "roughness": {
+          "name": "10203998162_roughness.png",
+          "token": "roblox:10203998162:203886",
+          "storedAs": "material-maps/mat-mx7w46jn-maw2/roughness.png"
+        }
+      },
+      "createdAt": 1796322633252,
+      "updatedAt": 1796322633252
+    },
+    {
+      "id": "mat-mx7w4bg3-cs27",
+      "name": "CanopicJars_01",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10204000896_color.png",
+          "token": "roblox:10204000896:509511",
+          "storedAs": "material-maps/mat-mx7w4bg3-cs27/color.png"
+        },
+        "normal": {
+          "name": "10204000405_normal.png",
+          "token": "roblox:10204000405:570662",
+          "storedAs": "material-maps/mat-mx7w4bg3-cs27/normal.png"
+        },
+        "roughness": {
+          "name": "10204000050_roughness.png",
+          "token": "roblox:10204000050:209284",
+          "storedAs": "material-maps/mat-mx7w4bg3-cs27/roughness.png"
+        }
+      },
+      "createdAt": 1796322639604,
+      "updatedAt": 1796322639604
+    },
+    {
+      "id": "mat-mx7w4eme-w3zy",
+      "name": "CeramicDiscAztec_02",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10126999861_color.png",
+          "token": "roblox:10126999861:492256",
+          "storedAs": "material-maps/mat-mx7w4eme-w3zy/color.png"
+        },
+        "normal": {
+          "name": "10126999519_normal.png",
+          "token": "roblox:10126999519:608353",
+          "storedAs": "material-maps/mat-mx7w4eme-w3zy/normal.png"
+        },
+        "roughness": {
+          "name": "10126999162_roughness.png",
+          "token": "roblox:10126999162:159657",
+          "storedAs": "material-maps/mat-mx7w4eme-w3zy/roughness.png"
+        }
+      },
+      "createdAt": 1796322643718,
+      "updatedAt": 1796322643718
+    },
+    {
+      "id": "mat-mx7w4i9d-dbuc",
+      "name": "base",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10274468604_color.png",
+          "token": "roblox:10274468604:223265",
+          "storedAs": "material-maps/mat-mx7w4i9d-dbuc/color.png"
+        },
+        "normal": {
+          "name": "10274468039_normal.png",
+          "token": "roblox:10274468039:173115",
+          "storedAs": "material-maps/mat-mx7w4i9d-dbuc/normal.png"
+        },
+        "roughness": {
+          "name": "10274467766_roughness.png",
+          "token": "roblox:10274467766:26586",
+          "storedAs": "material-maps/mat-mx7w4i9d-dbuc/roughness.png"
+        }
+      },
+      "createdAt": 1796322648433,
+      "updatedAt": 1796322648433
+    },
+    {
+      "id": "mat-mx7w4mfc-s0g5",
+      "name": "CeramicDiscAztec_01",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10127000954_color.png",
+          "token": "roblox:10127000954:474071",
+          "storedAs": "material-maps/mat-mx7w4mfc-s0g5/color.png"
+        },
+        "normal": {
+          "name": "10127000551_normal.png",
+          "token": "roblox:10127000551:606451",
+          "storedAs": "material-maps/mat-mx7w4mfc-s0g5/normal.png"
+        },
+        "roughness": {
+          "name": "10127000096_roughness.png",
+          "token": "roblox:10127000096:160989",
+          "storedAs": "material-maps/mat-mx7w4mfc-s0g5/roughness.png"
+        }
+      },
+      "createdAt": 1796322653833,
+      "updatedAt": 1796322653833
+    },
+    {
+      "id": "mat-mx7w4qwx-cpn5",
+      "name": "ThailandArtifact_03",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10274466112_color.png",
+          "token": "roblox:10274466112:1218261",
+          "storedAs": "material-maps/mat-mx7w4qwx-cpn5/color.png"
+        },
+        "normal": {
+          "name": "10274465283_normal.png",
+          "token": "roblox:10274465283:538978",
+          "storedAs": "material-maps/mat-mx7w4qwx-cpn5/normal.png"
+        },
+        "roughness": {
+          "name": "10274464518_roughness.png",
+          "token": "roblox:10274464518:49515",
+          "storedAs": "material-maps/mat-mx7w4qwx-cpn5/roughness.png"
+        }
+      },
+      "createdAt": 1796322659650,
+      "updatedAt": 1796322659650
+    },
+    {
+      "id": "mat-mx7w4uuu-botk",
+      "name": "ThailandArtifact_02",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10274467508_color.png",
+          "token": "roblox:10274467508:408332",
+          "storedAs": "material-maps/mat-mx7w4uuu-botk/color.png"
+        },
+        "normal": {
+          "name": "10274466787_normal.png",
+          "token": "roblox:10274466787:574977",
+          "storedAs": "material-maps/mat-mx7w4uuu-botk/normal.png"
+        },
+        "roughness": {
+          "name": "10274466340_roughness.png",
+          "token": "roblox:10274466340:53236",
+          "storedAs": "material-maps/mat-mx7w4uuu-botk/roughness.png"
+        }
+      },
+      "createdAt": 1796322664759,
+      "updatedAt": 1796322664759
+    },
+    {
+      "id": "mat-mx7w4ylg-ujty",
+      "name": "top",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10274469687_color.png",
+          "token": "roblox:10274469687:250168",
+          "storedAs": "material-maps/mat-mx7w4ylg-ujty/color.png"
+        },
+        "normal": {
+          "name": "10274469265_normal.png",
+          "token": "roblox:10274469265:344592",
+          "storedAs": "material-maps/mat-mx7w4ylg-ujty/normal.png"
+        },
+        "roughness": {
+          "name": "10274468895_roughness.png",
+          "token": "roblox:10274468895:36979",
+          "storedAs": "material-maps/mat-mx7w4ylg-ujty/roughness.png"
+        }
+      },
+      "createdAt": 1796322669605,
+      "updatedAt": 1796322669605
+    },
+    {
+      "id": "mat-mx7w52t7-pf7d",
+      "name": "V04_Sculpture_Mans_Bust",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10012547680_color.png",
+          "token": "roblox:10012547680:411352",
+          "storedAs": "material-maps/mat-mx7w52t7-pf7d/color.png"
+        },
+        "normal": {
+          "name": "10012547014_normal.png",
+          "token": "roblox:10012547014:498095",
+          "storedAs": "material-maps/mat-mx7w52t7-pf7d/normal.png"
+        },
+        "roughness": {
+          "name": "10012546666_roughness.png",
+          "token": "roblox:10012546666:135770",
+          "storedAs": "material-maps/mat-mx7w52t7-pf7d/roughness.png"
+        },
+        "metalness": {
+          "name": "10012547288_metalness.png",
+          "token": "roblox:10012547288:53653",
+          "storedAs": "material-maps/mat-mx7w52t7-pf7d/metalness.png"
+        }
+      },
+      "createdAt": 1796322675067,
+      "updatedAt": 1796322675067
+    },
+    {
+      "id": "mat-mx7w56g5-szcb",
+      "name": "CanopicJars_02",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10203999852_color.png",
+          "token": "roblox:10203999852:474648",
+          "storedAs": "material-maps/mat-mx7w56g5-szcb/color.png"
+        },
+        "normal": {
+          "name": "10203999631_normal.png",
+          "token": "roblox:10203999631:546666",
+          "storedAs": "material-maps/mat-mx7w56g5-szcb/normal.png"
+        },
+        "roughness": {
+          "name": "10203999236_roughness.png",
+          "token": "roblox:10203999236:196928",
+          "storedAs": "material-maps/mat-mx7w56g5-szcb/roughness.png"
+        }
+      },
+      "createdAt": 1796322679781,
+      "updatedAt": 1796322679781
+    },
+    {
+      "id": "mat-mx7w5acb-kij9",
+      "name": "Collar",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9922689379_color.png",
+          "token": "roblox:9922689379:256025",
+          "storedAs": "material-maps/mat-mx7w5acb-kij9/color.png"
+        },
+        "normal": {
+          "name": "9922689207_normal.png",
+          "token": "roblox:9922689207:378731",
+          "storedAs": "material-maps/mat-mx7w5acb-kij9/normal.png"
+        },
+        "roughness": {
+          "name": "9922698316_roughness.png",
+          "token": "roblox:9922698316:95348",
+          "storedAs": "material-maps/mat-mx7w5acb-kij9/roughness.png"
+        }
+      },
+      "createdAt": 1796322684828,
+      "updatedAt": 1796322684828
+    },
+    {
+      "id": "mat-mx7w5d3s-kstc",
+      "name": "TaxidermyBison",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10055045869_color.png",
+          "token": "roblox:10055045869:293142",
+          "storedAs": "material-maps/mat-mx7w5d3s-kstc/color.png"
+        },
+        "roughness": {
+          "name": "10055045540_roughness.png",
+          "token": "roblox:10055045540:154770",
+          "storedAs": "material-maps/mat-mx7w5d3s-kstc/roughness.png"
+        }
+      },
+      "createdAt": 1796322688409,
+      "updatedAt": 1796322688409
+    },
+    {
+      "id": "mat-mx7w5i1v-5cf2",
+      "name": "Prop_RavenTaxidermy",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "8580836830_color.png",
+          "token": "roblox:8580836830:415805",
+          "storedAs": "material-maps/mat-mx7w5i1v-5cf2/color.png"
+        },
+        "normal": {
+          "name": "8580836688_normal.png",
+          "token": "roblox:8580836688:407137",
+          "storedAs": "material-maps/mat-mx7w5i1v-5cf2/normal.png"
+        },
+        "roughness": {
+          "name": "8580836549_roughness.png",
+          "token": "roblox:8580836549:139825",
+          "storedAs": "material-maps/mat-mx7w5i1v-5cf2/roughness.png"
+        }
+      },
+      "createdAt": 1796322694820,
+      "updatedAt": 1796322694820
+    },
+    {
+      "id": "mat-mx7w5m76-dqle",
+      "name": "bottle_1",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10012613613_color.png",
+          "token": "roblox:10012613613:339623",
+          "storedAs": "material-maps/mat-mx7w5m76-dqle/color.png"
+        },
+        "normal": {
+          "name": "10012612947_normal.png",
+          "token": "roblox:10012612947:383658",
+          "storedAs": "material-maps/mat-mx7w5m76-dqle/normal.png"
+        },
+        "roughness": {
+          "name": "10012568453_roughness.png",
+          "token": "roblox:10012568453:411570",
+          "storedAs": "material-maps/mat-mx7w5m76-dqle/roughness.png"
+        },
+        "metalness": {
+          "name": "10012613251_metalness.png",
+          "token": "roblox:10012613251:25221",
+          "storedAs": "material-maps/mat-mx7w5m76-dqle/metalness.png"
+        }
+      },
+      "createdAt": 1796322700194,
+      "updatedAt": 1796322700194
+    },
+    {
+      "id": "mat-mx7w5qcp-j8to",
+      "name": "Candelabra_Low",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10322542169_color.png",
+          "token": "roblox:10322542169:412769",
+          "storedAs": "material-maps/mat-mx7w5qcp-j8to/color.png"
+        },
+        "normal": {
+          "name": "10322541598_normal.png",
+          "token": "roblox:10322541598:339265",
+          "storedAs": "material-maps/mat-mx7w5qcp-j8to/normal.png"
+        },
+        "roughness": {
+          "name": "10322541318_roughness.png",
+          "token": "roblox:10322541318:46812",
+          "storedAs": "material-maps/mat-mx7w5qcp-j8to/roughness.png"
+        },
+        "metalness": {
+          "name": "10322541866_metalness.png",
+          "token": "roblox:10322541866:54037",
+          "storedAs": "material-maps/mat-mx7w5qcp-j8to/metalness.png"
+        }
+      },
+      "createdAt": 1796322705578,
+      "updatedAt": 1796322705578
+    },
+    {
+      "id": "mat-mx7w5t63-rpq5",
+      "name": "Gramophone_With_A_Wooden_Sound_Horn",
       "baseMaterial": "Wood",
       "studsPerTileU": 3,
       "studsPerTileV": 3,
       "tint": null,
       "maps": {
         "color": {
-          "name": "Y2kWoodtiles1_diff.png",
-          "token": "Y2kWoodtiles1_diff.png:5076:1796236838156",
-          "storedAs": "material-maps/mat-mx6i60av-f3sr/color.png"
+          "name": "10012568453_color.png",
+          "token": "roblox:10012568453:411570",
+          "storedAs": "material-maps/mat-mx7w5t63-rpq5/color.png"
+        },
+        "normal": {
+          "name": "10012567959_normal.png",
+          "token": "roblox:10012567959:348852",
+          "storedAs": "material-maps/mat-mx7w5t63-rpq5/normal.png"
+        },
+        "roughness": {
+          "name": "10012567689_roughness.png",
+          "token": "roblox:10012567689:110729",
+          "storedAs": "material-maps/mat-mx7w5t63-rpq5/roughness.png"
+        },
+        "metalness": {
+          "name": "10012568171_metalness.png",
+          "token": "roblox:10012568171:7368",
+          "storedAs": "material-maps/mat-mx7w5t63-rpq5/metalness.png"
         }
       },
-      "createdAt": 1796238737672,
-      "updatedAt": 1796238737672
+      "createdAt": 1796322709228,
+      "updatedAt": 1796322709228
     },
     {
-      "id": "mat-mx6i60d9-ypm1",
-      "name": "YogaMat1",
+      "id": "mat-mx7w5txx-v6uk",
+      "name": "Cobweb_B",
       "baseMaterial": "Plastic",
       "studsPerTileU": 3,
       "studsPerTileV": 3,
       "tint": null,
       "maps": {
         "color": {
-          "name": "YogaMat1_diff.png",
-          "token": "YogaMat1_diff.png:465:1796236838142",
-          "storedAs": "material-maps/mat-mx6i60d9-ypm1/color.png"
+          "name": "9304611236_color.png",
+          "token": "roblox:9304611236:72547",
+          "storedAs": "material-maps/mat-mx7w5txx-v6uk/color.png"
+        },
+        "roughness": {
+          "name": "9304611236_roughness.png",
+          "token": "roblox:9304611236:72547",
+          "storedAs": "material-maps/mat-mx7w5txx-v6uk/roughness.png"
+        },
+        "metalness": {
+          "name": "9304611236_metalness.png",
+          "token": "roblox:9304611236:72547",
+          "storedAs": "material-maps/mat-mx7w5txx-v6uk/metalness.png"
         }
       },
-      "createdAt": 1796238737757,
-      "updatedAt": 1796238737757
+      "createdAt": 1796322710230,
+      "updatedAt": 1796322710230
     },
     {
-      "id": "mat-mx6i60fv-fth7",
-      "name": "Carpetpatterndots1",
-      "baseMaterial": "Carpet",
-      "studsPerTileU": 3,
-      "studsPerTileV": 3,
-      "tint": null,
-      "maps": {
-        "color": {
-          "name": "Carpetpatterndots1_diff.png",
-          "token": "Carpetpatterndots1_diff.png:5251:1796236837540",
-          "storedAs": "material-maps/mat-mx6i60fv-fth7/color.png"
-        }
-      },
-      "createdAt": 1796238737852,
-      "updatedAt": 1796238737852
-    },
-    {
-      "id": "mat-mx6i60ih-3bey",
-      "name": "Fabric20221",
-      "baseMaterial": "Fabric",
-      "studsPerTileU": 3,
-      "studsPerTileV": 3,
-      "tint": null,
-      "maps": {
-        "color": {
-          "name": "Fabric20221_diff.png",
-          "token": "Fabric20221_diff.png:1387461:1796236837702",
-          "storedAs": "material-maps/mat-mx6i60ih-3bey/color.png"
-        }
-      },
-      "createdAt": 1796238737946,
-      "updatedAt": 1796238737946
-    },
-    {
-      "id": "mat-mx6i60kw-7umc",
-      "name": "MetalTiles21",
-      "baseMaterial": "Metal",
-      "studsPerTileU": 3,
-      "studsPerTileV": 3,
-      "tint": null,
-      "maps": {
-        "color": {
-          "name": "MetalTiles21_diff.png",
-          "token": "MetalTiles21_diff.png:5584:1796236837708",
-          "storedAs": "material-maps/mat-mx6i60kw-7umc/color.png"
-        }
-      },
-      "createdAt": 1796238738033,
-      "updatedAt": 1796238738033
-    },
-    {
-      "id": "mat-mx6i60mv-sh8h",
-      "name": "ScuffedMetal1",
-      "baseMaterial": "Metal",
-      "studsPerTileU": 3,
-      "studsPerTileV": 3,
-      "tint": null,
-      "maps": {
-        "color": {
-          "name": "ScuffedMetal1_diff.png",
-          "token": "ScuffedMetal1_diff.png:693:1796236837706",
-          "storedAs": "material-maps/mat-mx6i60mv-sh8h/color.png"
-        }
-      },
-      "createdAt": 1796238738103,
-      "updatedAt": 1796238738103
-    },
-    {
-      "id": "mat-mx6i60qd-wz0r",
-      "name": "SlateCliffRock1",
-      "baseMaterial": "Slate",
-      "studsPerTileU": 3,
-      "studsPerTileV": 3,
-      "tint": null,
-      "maps": {
-        "color": {
-          "name": "SlateCliffRock1_diff.png",
-          "token": "SlateCliffRock1_diff.png:6068:1796236837916",
-          "storedAs": "material-maps/mat-mx6i60qd-wz0r/color.png"
-        }
-      },
-      "createdAt": 1796238738230,
-      "updatedAt": 1796238738230
-    },
-    {
-      "id": "mat-mx6i60so-3nfw",
-      "name": "WornPaintedCement1",
+      "id": "mat-mx7w5ws8-t4n5",
+      "name": "Swamp Plant",
       "baseMaterial": "Plastic",
       "studsPerTileU": 3,
       "studsPerTileV": 3,
       "tint": null,
       "maps": {
         "color": {
-          "name": "WornPaintedCement1_diff.png",
-          "token": "WornPaintedCement1_diff.png:5803:1796236837703",
-          "storedAs": "material-maps/mat-mx6i60so-3nfw/color.png"
+          "name": "477810299_color.png",
+          "token": "roblox:477810299:1571659",
+          "storedAs": "material-maps/mat-mx7w5ws8-t4n5/color.png"
+        },
+        "normal": {
+          "name": "5164022093_normal.png",
+          "token": "roblox:5164022093:1444208",
+          "storedAs": "material-maps/mat-mx7w5ws8-t4n5/normal.png"
+        },
+        "roughness": {
+          "name": "5164022409_roughness.png",
+          "token": "roblox:5164022409:320421",
+          "storedAs": "material-maps/mat-mx7w5ws8-t4n5/roughness.png"
         }
       },
-      "createdAt": 1796238738313,
-      "updatedAt": 1796238738313
+      "createdAt": 1796322713913,
+      "updatedAt": 1796322713913
     },
     {
-      "id": "mat-mx6i60v4-wnrg",
-      "name": "Y2kStonebrick1",
+      "id": "mat-mx7w61bm-mpog",
+      "name": "Leaves",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5164052164_color.png",
+          "token": "roblox:5164052164:83765",
+          "storedAs": "material-maps/mat-mx7w61bm-mpog/color.png"
+        },
+        "normal": {
+          "name": "5164052422_normal.png",
+          "token": "roblox:5164052422:81208",
+          "storedAs": "material-maps/mat-mx7w61bm-mpog/normal.png"
+        },
+        "roughness": {
+          "name": "5164052512_roughness.png",
+          "token": "roblox:5164052512:23915",
+          "storedAs": "material-maps/mat-mx7w61bm-mpog/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7w61bm-mpog/metalness.png"
+        }
+      },
+      "createdAt": 1796322719795,
+      "updatedAt": 1796322719795
+    },
+    {
+      "id": "mat-mx7w6482-9mzk",
+      "name": "Trunk",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5164052608_color.png",
+          "token": "roblox:5164052608:146415",
+          "storedAs": "material-maps/mat-mx7w6482-9mzk/color.png"
+        },
+        "normal": {
+          "name": "5164052752_normal.png",
+          "token": "roblox:5164052752:140078",
+          "storedAs": "material-maps/mat-mx7w6482-9mzk/normal.png"
+        },
+        "roughness": {
+          "name": "5164052818_roughness.png",
+          "token": "roblox:5164052818:43344",
+          "storedAs": "material-maps/mat-mx7w6482-9mzk/roughness.png"
+        }
+      },
+      "createdAt": 1796322723555,
+      "updatedAt": 1796322723555
+    },
+    {
+      "id": "mat-mx7w66e0-u76b",
+      "name": "Trunk 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5023000888_color.png",
+          "token": "roblox:5023000888:603691",
+          "storedAs": "material-maps/mat-mx7w66e0-u76b/color.png"
+        },
+        "normal": {
+          "name": "5022686165_normal.png",
+          "token": "roblox:5022686165:614786",
+          "storedAs": "material-maps/mat-mx7w66e0-u76b/normal.png"
+        },
+        "roughness": {
+          "name": "5022686366_roughness.png",
+          "token": "roblox:5022686366:155004",
+          "storedAs": "material-maps/mat-mx7w66e0-u76b/roughness.png"
+        },
+        "metalness": {
+          "name": "5004526382_metalness.png",
+          "token": "roblox:5004526382:182",
+          "storedAs": "material-maps/mat-mx7w66e0-u76b/metalness.png"
+        }
+      },
+      "createdAt": 1796322726361,
+      "updatedAt": 1796322726361
+    },
+    {
+      "id": "mat-mx7w68a3-e6om",
+      "name": "Leaves 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5224401386_normal.png",
+          "token": "roblox:5224401386:704173",
+          "storedAs": "material-maps/mat-mx7w68a3-e6om/normal.png"
+        },
+        "roughness": {
+          "name": "5224401677_roughness.png",
+          "token": "roblox:5224401677:255709",
+          "storedAs": "material-maps/mat-mx7w68a3-e6om/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7w68a3-e6om/metalness.png"
+        }
+      },
+      "createdAt": 1796322728811,
+      "updatedAt": 1796322728811
+    },
+    {
+      "id": "mat-mx7w6b9n-4ckw",
+      "name": "Trunk 3",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5224402344_color.png",
+          "token": "roblox:5224402344:604390",
+          "storedAs": "material-maps/mat-mx7w6b9n-4ckw/color.png"
+        },
+        "normal": {
+          "name": "5224403038_normal.png",
+          "token": "roblox:5224403038:614786",
+          "storedAs": "material-maps/mat-mx7w6b9n-4ckw/normal.png"
+        },
+        "roughness": {
+          "name": "5224403332_roughness.png",
+          "token": "roblox:5224403332:155004",
+          "storedAs": "material-maps/mat-mx7w6b9n-4ckw/roughness.png"
+        }
+      },
+      "createdAt": 1796322732684,
+      "updatedAt": 1796322732684
+    },
+    {
+      "id": "mat-mx7w6c59-9ayj",
+      "name": "Leaves 3",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5224401386_normal.png",
+          "token": "roblox:5224401386:704173",
+          "storedAs": "material-maps/mat-mx7w6c59-9ayj/normal.png"
+        },
+        "roughness": {
+          "name": "5224401677_roughness.png",
+          "token": "roblox:5224401677:255709",
+          "storedAs": "material-maps/mat-mx7w6c59-9ayj/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7w6c59-9ayj/metalness.png"
+        }
+      },
+      "createdAt": 1796322733821,
+      "updatedAt": 1796322733821
+    },
+    {
+      "id": "mat-mx7w6clt-5v1s",
+      "name": "Leaves 4",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5224401386_normal.png",
+          "token": "roblox:5224401386:704173",
+          "storedAs": "material-maps/mat-mx7w6clt-5v1s/normal.png"
+        },
+        "roughness": {
+          "name": "5022684984_roughness.png",
+          "token": "roblox:5022684984:285386",
+          "storedAs": "material-maps/mat-mx7w6clt-5v1s/roughness.png"
+        }
+      },
+      "createdAt": 1796322734418,
+      "updatedAt": 1796322734418
+    },
+    {
+      "id": "mat-mx7w6fxa-1ci4",
+      "name": "Furniture_Bench",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9588484612_color.png",
+          "token": "roblox:9588484612:1223384",
+          "storedAs": "material-maps/mat-mx7w6fxa-1ci4/color.png"
+        },
+        "normal": {
+          "name": "9588483506_normal.png",
+          "token": "roblox:9588483506:566151",
+          "storedAs": "material-maps/mat-mx7w6fxa-1ci4/normal.png"
+        },
+        "roughness": {
+          "name": "9588482609_roughness.png",
+          "token": "roblox:9588482609:101839",
+          "storedAs": "material-maps/mat-mx7w6fxa-1ci4/roughness.png"
+        }
+      },
+      "createdAt": 1796322738719,
+      "updatedAt": 1796322738719
+    },
+    {
+      "id": "mat-mx7w6jsg-r5mg",
+      "name": "Leaf",
+      "baseMaterial": "LeafyGrass",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5553452747_color.png",
+          "token": "roblox:5553452747:809086",
+          "storedAs": "material-maps/mat-mx7w6jsg-r5mg/color.png"
+        },
+        "normal": {
+          "name": "5552835753_normal.png",
+          "token": "roblox:5552835753:1159726",
+          "storedAs": "material-maps/mat-mx7w6jsg-r5mg/normal.png"
+        },
+        "roughness": {
+          "name": "5552836316_roughness.png",
+          "token": "roblox:5552836316:411513",
+          "storedAs": "material-maps/mat-mx7w6jsg-r5mg/roughness.png"
+        }
+      },
+      "createdAt": 1796322743729,
+      "updatedAt": 1796322743729
+    },
+    {
+      "id": "mat-mx7w6mka-y7ne",
+      "name": "Trunk 4",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5130733943_color.png",
+          "token": "roblox:5130733943:1169874",
+          "storedAs": "material-maps/mat-mx7w6mka-y7ne/color.png"
+        },
+        "normal": {
+          "name": "5130735072_normal.png",
+          "token": "roblox:5130735072:1336570",
+          "storedAs": "material-maps/mat-mx7w6mka-y7ne/normal.png"
+        },
+        "roughness": {
+          "name": "5130735510_roughness.png",
+          "token": "roblox:5130735510:310145",
+          "storedAs": "material-maps/mat-mx7w6mka-y7ne/roughness.png"
+        }
+      },
+      "createdAt": 1796322747323,
+      "updatedAt": 1796322747323
+    },
+    {
+      "id": "mat-mx7w6ofk-rck9",
+      "name": "soilbag",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9994912985_color.png",
+          "token": "roblox:9994912985:718217",
+          "storedAs": "material-maps/mat-mx7w6ofk-rck9/color.png"
+        },
+        "normal": {
+          "name": "9994651541_normal.png",
+          "token": "roblox:9994651541:684313",
+          "storedAs": "material-maps/mat-mx7w6ofk-rck9/normal.png"
+        },
+        "roughness": {
+          "name": "9994651338_roughness.png",
+          "token": "roblox:9994651338:185161",
+          "storedAs": "material-maps/mat-mx7w6ofk-rck9/roughness.png"
+        }
+      },
+      "createdAt": 1796322749745,
+      "updatedAt": 1796322749745
+    },
+    {
+      "id": "mat-mx7w6w4n-54db",
+      "name": "Crosswalk_Indicator_01_A",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5909933638_color.png",
+          "token": "roblox:5909933638:1024316",
+          "storedAs": "material-maps/mat-mx7w6w4n-54db/color.png"
+        },
+        "normal": {
+          "name": "5825776424_normal.png",
+          "token": "roblox:5825776424:1006283",
+          "storedAs": "material-maps/mat-mx7w6w4n-54db/normal.png"
+        },
+        "roughness": {
+          "name": "5909933964_roughness.png",
+          "token": "roblox:5909933964:521474",
+          "storedAs": "material-maps/mat-mx7w6w4n-54db/roughness.png"
+        },
+        "metalness": {
+          "name": "5825776078_metalness.png",
+          "token": "roblox:5825776078:186393",
+          "storedAs": "material-maps/mat-mx7w6w4n-54db/metalness.png"
+        }
+      },
+      "createdAt": 1796322759720,
+      "updatedAt": 1796322759720
+    },
+    {
+      "id": "mat-mx7w6xym-8796",
+      "name": "Meshes/Dogwood Trees 01_Leaf",
+      "baseMaterial": "Wood",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5058677144_color.png",
+          "token": "roblox:5058677144:1028274",
+          "storedAs": "material-maps/mat-mx7w6xym-8796/color.png"
+        },
+        "normal": {
+          "name": "5058677660_normal.png",
+          "token": "roblox:5058677660:1205169",
+          "storedAs": "material-maps/mat-mx7w6xym-8796/normal.png"
+        },
+        "roughness": {
+          "name": "5058678265_roughness.png",
+          "token": "roblox:5058678265:607663",
+          "storedAs": "material-maps/mat-mx7w6xym-8796/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7w6xym-8796/metalness.png"
+        }
+      },
+      "createdAt": 1796322762094,
+      "updatedAt": 1796322762094
+    },
+    {
+      "id": "mat-mx7w6zh6-3lg3",
+      "name": "Meshes/Dogwood Trees 01_Trunk",
+      "baseMaterial": "Wood",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5058679416_color.png",
+          "token": "roblox:5058679416:622239",
+          "storedAs": "material-maps/mat-mx7w6zh6-3lg3/color.png"
+        },
+        "normal": {
+          "name": "5058679991_normal.png",
+          "token": "roblox:5058679991:577707",
+          "storedAs": "material-maps/mat-mx7w6zh6-3lg3/normal.png"
+        },
+        "roughness": {
+          "name": "5058680263_roughness.png",
+          "token": "roblox:5058680263:157401",
+          "storedAs": "material-maps/mat-mx7w6zh6-3lg3/roughness.png"
+        }
+      },
+      "createdAt": 1796322764059,
+      "updatedAt": 1796322764059
+    },
+    {
+      "id": "mat-mx7w6zr2-ckq3",
+      "name": "Meshes/Dogwood Trees 01_Leaf 2",
+      "baseMaterial": "Wood",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5058677660_normal.png",
+          "token": "roblox:5058677660:1205169",
+          "storedAs": "material-maps/mat-mx7w6zr2-ckq3/normal.png"
+        },
+        "roughness": {
+          "name": "5058678265_roughness.png",
+          "token": "roblox:5058678265:607663",
+          "storedAs": "material-maps/mat-mx7w6zr2-ckq3/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7w6zr2-ckq3/metalness.png"
+        }
+      },
+      "createdAt": 1796322764414,
+      "updatedAt": 1796322764414
+    },
+    {
+      "id": "mat-mx7w71m6-qhn3",
+      "name": "Needles",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "6033775915_color.png",
+          "token": "roblox:6033775915:1859196",
+          "storedAs": "material-maps/mat-mx7w71m6-qhn3/color.png"
+        },
+        "normal": {
+          "name": "6033774926_normal.png",
+          "token": "roblox:6033774926:1166893",
+          "storedAs": "material-maps/mat-mx7w71m6-qhn3/normal.png"
+        },
+        "roughness": {
+          "name": "6033773691_roughness.png",
+          "token": "roblox:6033773691:598146",
+          "storedAs": "material-maps/mat-mx7w71m6-qhn3/roughness.png"
+        }
+      },
+      "createdAt": 1796322766831,
+      "updatedAt": 1796322766831
+    },
+    {
+      "id": "mat-mx7w7322-03dd",
+      "name": "GEO_Dragonfly_01",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5424156561_color.png",
+          "token": "roblox:5424156561:133434",
+          "storedAs": "material-maps/mat-mx7w7322-03dd/color.png"
+        }
+      },
+      "createdAt": 1796322768699,
+      "updatedAt": 1796322768699
+    },
+    {
+      "id": "mat-mx7w75wl-1oe0",
+      "name": "meshblock",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "roughness": {
+          "name": "5164022409_roughness.png",
+          "token": "roblox:5164022409:320421",
+          "storedAs": "material-maps/mat-mx7w75wl-1oe0/roughness.png"
+        }
+      },
+      "createdAt": 1796322772390,
+      "updatedAt": 1796322772390
+    },
+    {
+      "id": "mat-mx7w7840-esye",
+      "name": "Large Bush I",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "841665563_color.png",
+          "token": "roblox:841665563:346675",
+          "storedAs": "material-maps/mat-mx7w7840-esye/color.png"
+        }
+      },
+      "createdAt": 1796322775248,
+      "updatedAt": 1796322775248
+    },
+    {
+      "id": "mat-mx7w78wg-208p",
+      "name": "Large Bush H",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "841665741_color.png",
+          "token": "roblox:841665741:145393",
+          "storedAs": "material-maps/mat-mx7w78wg-208p/color.png"
+        }
+      },
+      "createdAt": 1796322776272,
+      "updatedAt": 1796322776272
+    },
+    {
+      "id": "mat-mx7w7a84-zj8r",
+      "name": "Planter_V1",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10004724636_color.png",
+          "token": "roblox:10004724636:542559",
+          "storedAs": "material-maps/mat-mx7w7a84-zj8r/color.png"
+        },
+        "normal": {
+          "name": "10004724479_normal.png",
+          "token": "roblox:10004724479:554394",
+          "storedAs": "material-maps/mat-mx7w7a84-zj8r/normal.png"
+        },
+        "roughness": {
+          "name": "10004724210_roughness.png",
+          "token": "roblox:10004724210:136972",
+          "storedAs": "material-maps/mat-mx7w7a84-zj8r/roughness.png"
+        }
+      },
+      "createdAt": 1796322777989,
+      "updatedAt": 1796322777989
+    },
+    {
+      "id": "mat-mx7w7bp7-eugu",
+      "name": "Flowering_Shrub_04",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10212914232_color.png",
+          "token": "roblox:10212914232:373733",
+          "storedAs": "material-maps/mat-mx7w7bp7-eugu/color.png"
+        },
+        "normal": {
+          "name": "9423694873_normal.png",
+          "token": "roblox:9423694873:218700",
+          "storedAs": "material-maps/mat-mx7w7bp7-eugu/normal.png"
+        },
+        "roughness": {
+          "name": "9423694762_roughness.png",
+          "token": "roblox:9423694762:96142",
+          "storedAs": "material-maps/mat-mx7w7bp7-eugu/roughness.png"
+        }
+      },
+      "createdAt": 1796322779900,
+      "updatedAt": 1796322779900
+    },
+    {
+      "id": "mat-mx7w7dyv-78br",
+      "name": "Drawer_02_Knob",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "8713905987_color.png",
+          "token": "roblox:8713905987:37247",
+          "storedAs": "material-maps/mat-mx7w7dyv-78br/color.png"
+        },
+        "normal": {
+          "name": "8713435759_normal.png",
+          "token": "roblox:8713435759:49691",
+          "storedAs": "material-maps/mat-mx7w7dyv-78br/normal.png"
+        },
+        "roughness": {
+          "name": "8713435628_roughness.png",
+          "token": "roblox:8713435628:14448",
+          "storedAs": "material-maps/mat-mx7w7dyv-78br/roughness.png"
+        },
+        "metalness": {
+          "name": "8713441867_metalness.png",
+          "token": "roblox:8713441867:11209",
+          "storedAs": "material-maps/mat-mx7w7dyv-78br/metalness.png"
+        }
+      },
+      "createdAt": 1796322782840,
+      "updatedAt": 1796322782840
+    },
+    {
+      "id": "mat-mx7w7ewq-wuc3",
+      "name": "Furniture_KidsBedroom_FullBedQuilt",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9736023984_color.png",
+          "token": "roblox:9736023984:511127",
+          "storedAs": "material-maps/mat-mx7w7ewq-wuc3/color.png"
+        },
+        "normal": {
+          "name": "9736024107_normal.png",
+          "token": "roblox:9736024107:610411",
+          "storedAs": "material-maps/mat-mx7w7ewq-wuc3/normal.png"
+        },
+        "roughness": {
+          "name": "9736023797_roughness.png",
+          "token": "roblox:9736023797:74304",
+          "storedAs": "material-maps/mat-mx7w7ewq-wuc3/roughness.png"
+        }
+      },
+      "createdAt": 1796322784059,
+      "updatedAt": 1796322784059
+    },
+    {
+      "id": "mat-mx7w7hvp-cmai",
+      "name": "HangingBasket_Metal",
+      "baseMaterial": "Metal",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9305265230_color.png",
+          "token": "roblox:9305265230:1696184",
+          "storedAs": "material-maps/mat-mx7w7hvp-cmai/color.png"
+        },
+        "normal": {
+          "name": "9299853896_normal.png",
+          "token": "roblox:9299853896:1883571",
+          "storedAs": "material-maps/mat-mx7w7hvp-cmai/normal.png"
+        },
+        "roughness": {
+          "name": "9299853700_roughness.png",
+          "token": "roblox:9299853700:683183",
+          "storedAs": "material-maps/mat-mx7w7hvp-cmai/roughness.png"
+        },
+        "metalness": {
+          "name": "9299853995_metalness.png",
+          "token": "roblox:9299853995:82072",
+          "storedAs": "material-maps/mat-mx7w7hvp-cmai/metalness.png"
+        }
+      },
+      "createdAt": 1796322787910,
+      "updatedAt": 1796322787910
+    },
+    {
+      "id": "mat-mx7w7qxc-s92i",
+      "name": "Meshes/LargeAlienTree_VinesnSoil",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "7132698522_color.png",
+          "token": "roblox:7132698522:1879770",
+          "storedAs": "material-maps/mat-mx7w7qxc-s92i/color.png"
+        },
+        "normal": {
+          "name": "7132697302_normal.png",
+          "token": "roblox:7132697302:1653458",
+          "storedAs": "material-maps/mat-mx7w7qxc-s92i/normal.png"
+        },
+        "roughness": {
+          "name": "7132696957_roughness.png",
+          "token": "roblox:7132696957:492949",
+          "storedAs": "material-maps/mat-mx7w7qxc-s92i/roughness.png"
+        },
+        "metalness": {
+          "name": "7132697633_metalness.png",
+          "token": "roblox:7132697633:220",
+          "storedAs": "material-maps/mat-mx7w7qxc-s92i/metalness.png"
+        }
+      },
+      "createdAt": 1796322799633,
+      "updatedAt": 1796322799633
+    },
+    {
+      "id": "mat-mx7w7urf-c0sa",
+      "name": "TrunkBottom",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "7132696537_color.png",
+          "token": "roblox:7132696537:1536359",
+          "storedAs": "material-maps/mat-mx7w7urf-c0sa/color.png"
+        },
+        "normal": {
+          "name": "7132695845_normal.png",
+          "token": "roblox:7132695845:2262998",
+          "storedAs": "material-maps/mat-mx7w7urf-c0sa/normal.png"
+        },
+        "roughness": {
+          "name": "7132695403_roughness.png",
+          "token": "roblox:7132695403:627138",
+          "storedAs": "material-maps/mat-mx7w7urf-c0sa/roughness.png"
+        },
+        "metalness": {
+          "name": "7132696160_metalness.png",
+          "token": "roblox:7132696160:220",
+          "storedAs": "material-maps/mat-mx7w7urf-c0sa/metalness.png"
+        }
+      },
+      "createdAt": 1796322804604,
+      "updatedAt": 1796322804604
+    },
+    {
+      "id": "mat-mx7w7xvn-5rcx",
+      "name": "TrunkTop",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "7132694914_color.png",
+          "token": "roblox:7132694914:1421457",
+          "storedAs": "material-maps/mat-mx7w7xvn-5rcx/color.png"
+        },
+        "normal": {
+          "name": "7132694194_normal.png",
+          "token": "roblox:7132694194:2207455",
+          "storedAs": "material-maps/mat-mx7w7xvn-5rcx/normal.png"
+        },
+        "roughness": {
+          "name": "7132693770_roughness.png",
+          "token": "roblox:7132693770:512618",
+          "storedAs": "material-maps/mat-mx7w7xvn-5rcx/roughness.png"
+        },
+        "metalness": {
+          "name": "7132694521_metalness.png",
+          "token": "roblox:7132694521:220",
+          "storedAs": "material-maps/mat-mx7w7xvn-5rcx/metalness.png"
+        }
+      },
+      "createdAt": 1796322808644,
+      "updatedAt": 1796322808644
+    },
+    {
+      "id": "mat-mx7w7zvh-vtd5",
+      "name": "Mailbox_01_A",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5951734204_color.png",
+          "token": "roblox:5951734204:1596524",
+          "storedAs": "material-maps/mat-mx7w7zvh-vtd5/color.png"
+        },
+        "normal": {
+          "name": "5951703270_normal.png",
+          "token": "roblox:5951703270:734073",
+          "storedAs": "material-maps/mat-mx7w7zvh-vtd5/normal.png"
+        },
+        "roughness": {
+          "name": "5951735265_roughness.png",
+          "token": "roblox:5951735265:591007",
+          "storedAs": "material-maps/mat-mx7w7zvh-vtd5/roughness.png"
+        },
+        "metalness": {
+          "name": "5951702858_metalness.png",
+          "token": "roblox:5951702858:418159",
+          "storedAs": "material-maps/mat-mx7w7zvh-vtd5/metalness.png"
+        }
+      },
+      "createdAt": 1796322811230,
+      "updatedAt": 1796322811230
+    },
+    {
+      "id": "mat-mx7w82qy-n7h8",
+      "name": "Trunk 5",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5552840132_color.png",
+          "token": "roblox:5552840132:1094278",
+          "storedAs": "material-maps/mat-mx7w82qy-n7h8/color.png"
+        },
+        "normal": {
+          "name": "5552841769_normal.png",
+          "token": "roblox:5552841769:1031241",
+          "storedAs": "material-maps/mat-mx7w82qy-n7h8/normal.png"
+        },
+        "roughness": {
+          "name": "5552842491_roughness.png",
+          "token": "roblox:5552842491:272774",
+          "storedAs": "material-maps/mat-mx7w82qy-n7h8/roughness.png"
+        }
+      },
+      "createdAt": 1796322814955,
+      "updatedAt": 1796322814955
+    },
+    {
+      "id": "mat-mx7w82zv-s4hj",
+      "name": "OuterLeaves",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5552835753_normal.png",
+          "token": "roblox:5552835753:1159726",
+          "storedAs": "material-maps/mat-mx7w82zv-s4hj/normal.png"
+        },
+        "roughness": {
+          "name": "5552836316_roughness.png",
+          "token": "roblox:5552836316:411513",
+          "storedAs": "material-maps/mat-mx7w82zv-s4hj/roughness.png"
+        }
+      },
+      "createdAt": 1796322815276,
+      "updatedAt": 1796322815276
+    },
+    {
+      "id": "mat-mx7w877e-060m",
+      "name": "WeedBunch_5",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9483462174_color.png",
+          "token": "roblox:9483462174:209444",
+          "storedAs": "material-maps/mat-mx7w877e-060m/color.png"
+        },
+        "normal": {
+          "name": "9424171288_normal.png",
+          "token": "roblox:9424171288:148994",
+          "storedAs": "material-maps/mat-mx7w877e-060m/normal.png"
+        },
+        "roughness": {
+          "name": "9424171182_roughness.png",
+          "token": "roblox:9424171182:81843",
+          "storedAs": "material-maps/mat-mx7w877e-060m/roughness.png"
+        }
+      },
+      "createdAt": 1796322820731,
+      "updatedAt": 1796322820731
+    },
+    {
+      "id": "mat-mx7w8j7m-zypx",
+      "name": "Trunk 6",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5099981959_color.png",
+          "token": "roblox:5099981959:390499",
+          "storedAs": "material-maps/mat-mx7w8j7m-zypx/color.png"
+        },
+        "roughness": {
+          "name": "5100001901_roughness.png",
+          "token": "roblox:5100001901:134156",
+          "storedAs": "material-maps/mat-mx7w8j7m-zypx/roughness.png"
+        }
+      },
+      "createdAt": 1796322836290,
+      "updatedAt": 1796322836290
+    },
+    {
+      "id": "mat-mx7w8kvv-7662",
+      "name": "Leaf 2",
+      "baseMaterial": "LeafyGrass",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5099981959_color.png",
+          "token": "roblox:5099981959:390499",
+          "storedAs": "material-maps/mat-mx7w8kvv-7662/color.png"
+        },
+        "normal": {
+          "name": "5099982930_normal.png",
+          "token": "roblox:5099982930:407367",
+          "storedAs": "material-maps/mat-mx7w8kvv-7662/normal.png"
+        },
+        "roughness": {
+          "name": "5126484437_roughness.png",
+          "token": "roblox:5126484437:131552",
+          "storedAs": "material-maps/mat-mx7w8kvv-7662/roughness.png"
+        }
+      },
+      "createdAt": 1796322838459,
+      "updatedAt": 1796322838459
+    },
+    {
+      "id": "mat-mx7w8rqj-z8q5",
+      "name": "Stump",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5123570391_color.png",
+          "token": "roblox:5123570391:1400847",
+          "storedAs": "material-maps/mat-mx7w8rqj-z8q5/color.png"
+        },
+        "normal": {
+          "name": "5123572208_normal.png",
+          "token": "roblox:5123572208:2205599",
+          "storedAs": "material-maps/mat-mx7w8rqj-z8q5/normal.png"
+        },
+        "roughness": {
+          "name": "5123572879_roughness.png",
+          "token": "roblox:5123572879:523786",
+          "storedAs": "material-maps/mat-mx7w8rqj-z8q5/roughness.png"
+        }
+      },
+      "createdAt": 1796322847339,
+      "updatedAt": 1796322847339
+    },
+    {
+      "id": "mat-mx7w8ryh-lgs7",
+      "name": "Needles 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5349749467_color.png",
+          "token": "roblox:5349749467:897415",
+          "storedAs": "material-maps/mat-mx7w8ryh-lgs7/color.png"
+        },
+        "normal": {
+          "name": "6033774926_normal.png",
+          "token": "roblox:6033774926:1166893",
+          "storedAs": "material-maps/mat-mx7w8ryh-lgs7/normal.png"
+        },
+        "roughness": {
+          "name": "6033773691_roughness.png",
+          "token": "roblox:6033773691:598146",
+          "storedAs": "material-maps/mat-mx7w8ryh-lgs7/roughness.png"
+        }
+      },
+      "createdAt": 1796322847625,
+      "updatedAt": 1796322847625
+    },
+    {
+      "id": "mat-mx7w8vfx-96x6",
+      "name": "OuterLeaves 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5123498730_color.png",
+          "token": "roblox:5123498730:1456373",
+          "storedAs": "material-maps/mat-mx7w8vfx-96x6/color.png"
+        },
+        "normal": {
+          "name": "5123499256_normal.png",
+          "token": "roblox:5123499256:1166971",
+          "storedAs": "material-maps/mat-mx7w8vfx-96x6/normal.png"
+        },
+        "roughness": {
+          "name": "5123499477_roughness.png",
+          "token": "roblox:5123499477:527871",
+          "storedAs": "material-maps/mat-mx7w8vfx-96x6/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7w8vfx-96x6/metalness.png"
+        }
+      },
+      "createdAt": 1796322852142,
+      "updatedAt": 1796322852142
+    },
+    {
+      "id": "mat-mx7w8ydz-s6qe",
+      "name": "Trunk 7",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5131733537_color.png",
+          "token": "roblox:5131733537:877497",
+          "storedAs": "material-maps/mat-mx7w8ydz-s6qe/color.png"
+        },
+        "normal": {
+          "name": "5131734398_normal.png",
+          "token": "roblox:5131734398:960254",
+          "storedAs": "material-maps/mat-mx7w8ydz-s6qe/normal.png"
+        },
+        "roughness": {
+          "name": "5131734708_roughness.png",
+          "token": "roblox:5131734708:261004",
+          "storedAs": "material-maps/mat-mx7w8ydz-s6qe/roughness.png"
+        }
+      },
+      "createdAt": 1796322855960,
+      "updatedAt": 1796322855960
+    },
+    {
+      "id": "mat-mx7w8yn4-7shs",
+      "name": "OuterLeaves 3",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5123499256_normal.png",
+          "token": "roblox:5123499256:1166971",
+          "storedAs": "material-maps/mat-mx7w8yn4-7shs/normal.png"
+        },
+        "roughness": {
+          "name": "5123499477_roughness.png",
+          "token": "roblox:5123499477:527871",
+          "storedAs": "material-maps/mat-mx7w8yn4-7shs/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7w8yn4-7shs/metalness.png"
+        }
+      },
+      "createdAt": 1796322856289,
+      "updatedAt": 1796322856289
+    },
+    {
+      "id": "mat-mx7w8z9x-9j4b",
+      "name": "OuterLeaves 4",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5123498730_color.png",
+          "token": "roblox:5123498730:1456373",
+          "storedAs": "material-maps/mat-mx7w8z9x-9j4b/color.png"
+        },
+        "normal": {
+          "name": "5123499256_normal.png",
+          "token": "roblox:5123499256:1166971",
+          "storedAs": "material-maps/mat-mx7w8z9x-9j4b/normal.png"
+        },
+        "roughness": {
+          "name": "5123499477_roughness.png",
+          "token": "roblox:5123499477:527871",
+          "storedAs": "material-maps/mat-mx7w8z9x-9j4b/roughness.png"
+        }
+      },
+      "createdAt": 1796322857110,
+      "updatedAt": 1796322857110
+    },
+    {
+      "id": "mat-mx7w92yk-0x29",
+      "name": "leaves 5",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5349765801_color.png",
+          "token": "roblox:5349765801:907420",
+          "storedAs": "material-maps/mat-mx7w92yk-0x29/color.png"
+        },
+        "normal": {
+          "name": "5224401386_normal.png",
+          "token": "roblox:5224401386:704173",
+          "storedAs": "material-maps/mat-mx7w92yk-0x29/normal.png"
+        },
+        "roughness": {
+          "name": "5224401677_roughness.png",
+          "token": "roblox:5224401677:255709",
+          "storedAs": "material-maps/mat-mx7w92yk-0x29/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7w92yk-0x29/metalness.png"
+        }
+      },
+      "createdAt": 1796322861885,
+      "updatedAt": 1796322861885
+    },
+    {
+      "id": "mat-mx7w960v-j5gs",
+      "name": "Ivy_D",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "roughness": {
+          "name": "9468749692_roughness.png",
+          "token": "roblox:9468749692:140836",
+          "storedAs": "material-maps/mat-mx7w960v-j5gs/roughness.png"
+        }
+      },
+      "createdAt": 1796322865856,
+      "updatedAt": 1796322865856
+    },
+    {
+      "id": "mat-mx7wbke9-jxhr",
+      "name": "Redwood_Trees_Snowy01_Trunk",
+      "baseMaterial": "Wood",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "6033775484_color.png",
+          "token": "roblox:6033775484:914509",
+          "storedAs": "material-maps/mat-mx7wbke9-jxhr/color.png"
+        },
+        "normal": {
+          "name": "6033773437_normal.png",
+          "token": "roblox:6033773437:960157",
+          "storedAs": "material-maps/mat-mx7wbke9-jxhr/normal.png"
+        },
+        "roughness": {
+          "name": "6033772924_roughness.png",
+          "token": "roblox:6033772924:260911",
+          "storedAs": "material-maps/mat-mx7wbke9-jxhr/roughness.png"
+        }
+      },
+      "createdAt": 1796322977794,
+      "updatedAt": 1796322977794
+    },
+    {
+      "id": "mat-mx7wbl7o-y5wy",
+      "name": "Trunk 8",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "477833858_color.png",
+          "token": "roblox:477833858:1077282",
+          "storedAs": "material-maps/mat-mx7wbl7o-y5wy/color.png"
+        }
+      },
+      "createdAt": 1796322978852,
+      "updatedAt": 1796322978852
+    },
+    {
+      "id": "mat-mx7we3vk-q5xy",
+      "name": "Leaf 3",
+      "baseMaterial": "LeafyGrass",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5099982930_normal.png",
+          "token": "roblox:5099982930:407367",
+          "storedAs": "material-maps/mat-mx7we3vk-q5xy/normal.png"
+        },
+        "roughness": {
+          "name": "5126484437_roughness.png",
+          "token": "roblox:5126484437:131552",
+          "storedAs": "material-maps/mat-mx7we3vk-q5xy/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7we3vk-q5xy/metalness.png"
+        }
+      },
+      "createdAt": 1796323096353,
+      "updatedAt": 1796323096353
+    },
+    {
+      "id": "mat-mx7we4ev-1t87",
+      "name": "Leaf 4",
+      "baseMaterial": "LeafyGrass",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5099981959_color.png",
+          "token": "roblox:5099981959:390499",
+          "storedAs": "material-maps/mat-mx7we4ev-1t87/color.png"
+        },
+        "normal": {
+          "name": "5099982930_normal.png",
+          "token": "roblox:5099982930:407367",
+          "storedAs": "material-maps/mat-mx7we4ev-1t87/normal.png"
+        },
+        "roughness": {
+          "name": "9801451358_roughness.png",
+          "token": "roblox:9801451358:357685",
+          "storedAs": "material-maps/mat-mx7we4ev-1t87/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7we4ev-1t87/metalness.png"
+        }
+      },
+      "createdAt": 1796323097048,
+      "updatedAt": 1796323097048
+    },
+    {
+      "id": "mat-mx7we8qx-19bv",
+      "name": "Newspaper_Stand_01_A",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "6432642404_color.png",
+          "token": "roblox:6432642404:1612053",
+          "storedAs": "material-maps/mat-mx7we8qx-19bv/color.png"
+        },
+        "roughness": {
+          "name": "5951813893_roughness.png",
+          "token": "roblox:5951813893:542207",
+          "storedAs": "material-maps/mat-mx7we8qx-19bv/roughness.png"
+        },
+        "metalness": {
+          "name": "5951811350_metalness.png",
+          "token": "roblox:5951811350:491247",
+          "storedAs": "material-maps/mat-mx7we8qx-19bv/metalness.png"
+        }
+      },
+      "createdAt": 1796323102665,
+      "updatedAt": 1796323102665
+    },
+    {
+      "id": "mat-mx7weav7-l3b1",
+      "name": "Newspaper_Stand_01_A 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5951836916_color.png",
+          "token": "roblox:5951836916:1475962",
+          "storedAs": "material-maps/mat-mx7weav7-l3b1/color.png"
+        },
+        "normal": {
+          "name": "5951812025_normal.png",
+          "token": "roblox:5951812025:672518",
+          "storedAs": "material-maps/mat-mx7weav7-l3b1/normal.png"
+        },
+        "roughness": {
+          "name": "5951813893_roughness.png",
+          "token": "roblox:5951813893:542207",
+          "storedAs": "material-maps/mat-mx7weav7-l3b1/roughness.png"
+        },
+        "metalness": {
+          "name": "5951811350_metalness.png",
+          "token": "roblox:5951811350:491247",
+          "storedAs": "material-maps/mat-mx7weav7-l3b1/metalness.png"
+        }
+      },
+      "createdAt": 1796323105412,
+      "updatedAt": 1796323105412
+    },
+    {
+      "id": "mat-mx7webnz-wt0t",
+      "name": "Newspaper_Stand_01_A 3",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5951834581_color.png",
+          "token": "roblox:5951834581:1477465",
+          "storedAs": "material-maps/mat-mx7webnz-wt0t/color.png"
+        },
+        "normal": {
+          "name": "5951812025_normal.png",
+          "token": "roblox:5951812025:672518",
+          "storedAs": "material-maps/mat-mx7webnz-wt0t/normal.png"
+        },
+        "roughness": {
+          "name": "5951813893_roughness.png",
+          "token": "roblox:5951813893:542207",
+          "storedAs": "material-maps/mat-mx7webnz-wt0t/roughness.png"
+        },
+        "metalness": {
+          "name": "5951811350_metalness.png",
+          "token": "roblox:5951811350:491247",
+          "storedAs": "material-maps/mat-mx7webnz-wt0t/metalness.png"
+        }
+      },
+      "createdAt": 1796323106448,
+      "updatedAt": 1796323106448
+    },
+    {
+      "id": "mat-mx7wecqz-q01e",
+      "name": "Newspaper_Stand_01_A 4",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5951835256_color.png",
+          "token": "roblox:5951835256:1585566",
+          "storedAs": "material-maps/mat-mx7wecqz-q01e/color.png"
+        },
+        "normal": {
+          "name": "5951812025_normal.png",
+          "token": "roblox:5951812025:672518",
+          "storedAs": "material-maps/mat-mx7wecqz-q01e/normal.png"
+        },
+        "roughness": {
+          "name": "5951813893_roughness.png",
+          "token": "roblox:5951813893:542207",
+          "storedAs": "material-maps/mat-mx7wecqz-q01e/roughness.png"
+        },
+        "metalness": {
+          "name": "5951811350_metalness.png",
+          "token": "roblox:5951811350:491247",
+          "storedAs": "material-maps/mat-mx7wecqz-q01e/metalness.png"
+        }
+      },
+      "createdAt": 1796323107852,
+      "updatedAt": 1796323107852
+    },
+    {
+      "id": "mat-mx7welod-fgfh",
+      "name": "Leaf 5",
+      "baseMaterial": "LeafyGrass",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5022684590_normal.png",
+          "token": "roblox:5022684590:704173",
+          "storedAs": "material-maps/mat-mx7welod-fgfh/normal.png"
+        },
+        "roughness": {
+          "name": "5022684984_roughness.png",
+          "token": "roblox:5022684984:285386",
+          "storedAs": "material-maps/mat-mx7welod-fgfh/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7welod-fgfh/metalness.png"
+        }
+      },
+      "createdAt": 1796323119422,
+      "updatedAt": 1796323119422
+    },
+    {
+      "id": "mat-mx7wer99-c9gq",
+      "name": "Pedestal_01_A",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5909895563_color.png",
+          "token": "roblox:5909895563:1862725",
+          "storedAs": "material-maps/mat-mx7wer99-c9gq/color.png"
+        },
+        "normal": {
+          "name": "5850379919_normal.png",
+          "token": "roblox:5850379919:2060486",
+          "storedAs": "material-maps/mat-mx7wer99-c9gq/normal.png"
+        },
+        "roughness": {
+          "name": "5850380250_roughness.png",
+          "token": "roblox:5850380250:631981",
+          "storedAs": "material-maps/mat-mx7wer99-c9gq/roughness.png"
+        },
+        "metalness": {
+          "name": "5850379084_metalness.png",
+          "token": "roblox:5850379084:170952",
+          "storedAs": "material-maps/mat-mx7wer99-c9gq/metalness.png"
+        }
+      },
+      "createdAt": 1796323126654,
+      "updatedAt": 1796323126654
+    },
+    {
+      "id": "mat-mx7wetpa-f76f",
+      "name": "Marigold_A",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10194188018_color.png",
+          "token": "roblox:10194188018:400541",
+          "storedAs": "material-maps/mat-mx7wetpa-f76f/color.png"
+        }
+      },
+      "createdAt": 1796323129823,
+      "updatedAt": 1796323129823
+    },
+    {
+      "id": "mat-mx7wev4a-ex83",
+      "name": "Chinese_Evergreen",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10162541790_color.png",
+          "token": "roblox:10162541790:228768",
+          "storedAs": "material-maps/mat-mx7wev4a-ex83/color.png"
+        },
+        "normal": {
+          "name": "10162541531_normal.png",
+          "token": "roblox:10162541531:319434",
+          "storedAs": "material-maps/mat-mx7wev4a-ex83/normal.png"
+        },
+        "roughness": {
+          "name": "10162541173_roughness.png",
+          "token": "roblox:10162541173:123712",
+          "storedAs": "material-maps/mat-mx7wev4a-ex83/roughness.png"
+        }
+      },
+      "createdAt": 1796323131659,
+      "updatedAt": 1796323131659
+    },
+    {
+      "id": "mat-mx7wew9h-aj6s",
+      "name": "Fern_OuterLeaves",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5548259390_color.png",
+          "token": "roblox:5548259390:238037",
+          "storedAs": "material-maps/mat-mx7wew9h-aj6s/color.png"
+        },
+        "normal": {
+          "name": "5548170153_normal.png",
+          "token": "roblox:5548170153:161786",
+          "storedAs": "material-maps/mat-mx7wew9h-aj6s/normal.png"
+        },
+        "roughness": {
+          "name": "5548170334_roughness.png",
+          "token": "roblox:5548170334:94031",
+          "storedAs": "material-maps/mat-mx7wew9h-aj6s/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7wew9h-aj6s/metalness.png"
+        }
+      },
+      "createdAt": 1796323133142,
+      "updatedAt": 1796323133142
+    },
+    {
+      "id": "mat-mx7wexzb-0iy6",
+      "name": "Planter_V3",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9992938550_color.png",
+          "token": "roblox:9992938550:296007",
+          "storedAs": "material-maps/mat-mx7wexzb-0iy6/color.png"
+        },
+        "normal": {
+          "name": "9992938219_normal.png",
+          "token": "roblox:9992938219:403757",
+          "storedAs": "material-maps/mat-mx7wexzb-0iy6/normal.png"
+        },
+        "roughness": {
+          "name": "9992937963_roughness.png",
+          "token": "roblox:9992937963:112623",
+          "storedAs": "material-maps/mat-mx7wexzb-0iy6/roughness.png"
+        }
+      },
+      "createdAt": 1796323135367,
+      "updatedAt": 1796323135367
+    },
+    {
+      "id": "mat-mx7weydj-qo9h",
+      "name": "Ivy_E",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "roughness": {
+          "name": "9468749692_roughness.png",
+          "token": "roblox:9468749692:140836",
+          "storedAs": "material-maps/mat-mx7weydj-qo9h/roughness.png"
+        }
+      },
+      "createdAt": 1796323135879,
+      "updatedAt": 1796323135879
+    },
+    {
+      "id": "mat-mx7wf4k3-t7f2",
+      "name": "Trunk 9",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5164022511_color.png",
+          "token": "roblox:5164022511:140338",
+          "storedAs": "material-maps/mat-mx7wf4k3-t7f2/color.png"
+        },
+        "normal": {
+          "name": "5164022594_normal.png",
+          "token": "roblox:5164022594:113825",
+          "storedAs": "material-maps/mat-mx7wf4k3-t7f2/normal.png"
+        },
+        "roughness": {
+          "name": "5164022664_roughness.png",
+          "token": "roblox:5164022664:35848",
+          "storedAs": "material-maps/mat-mx7wf4k3-t7f2/roughness.png"
+        }
+      },
+      "createdAt": 1796323143892,
+      "updatedAt": 1796323143892
+    },
+    {
+      "id": "mat-mx7wf57f-chk6",
+      "name": "Leaves 6",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5164021540_color.png",
+          "token": "roblox:5164021540:1237614",
+          "storedAs": "material-maps/mat-mx7wf57f-chk6/color.png"
+        },
+        "normal": {
+          "name": "5164022093_normal.png",
+          "token": "roblox:5164022093:1444208",
+          "storedAs": "material-maps/mat-mx7wf57f-chk6/normal.png"
+        },
+        "roughness": {
+          "name": "5164022409_roughness.png",
+          "token": "roblox:5164022409:320421",
+          "storedAs": "material-maps/mat-mx7wf57f-chk6/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7wf57f-chk6/metalness.png"
+        }
+      },
+      "createdAt": 1796323144732,
+      "updatedAt": 1796323144732
+    },
+    {
+      "id": "mat-mx7wf677-edk4",
+      "name": "dracaena_marginata_Leaves001",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10228839838_color.png",
+          "token": "roblox:10228839838:80852",
+          "storedAs": "material-maps/mat-mx7wf677-edk4/color.png"
+        },
+        "normal": {
+          "name": "10228839619_normal.png",
+          "token": "roblox:10228839619:131470",
+          "storedAs": "material-maps/mat-mx7wf677-edk4/normal.png"
+        },
+        "roughness": {
+          "name": "10228839435_roughness.png",
+          "token": "roblox:10228839435:37765",
+          "storedAs": "material-maps/mat-mx7wf677-edk4/roughness.png"
+        }
+      },
+      "createdAt": 1796323146020,
+      "updatedAt": 1796323146020
+    },
+    {
+      "id": "mat-mx7wf7h8-tam2",
+      "name": "dracaena_marginata_Trunk001",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10229070229_color.png",
+          "token": "roblox:10229070229:335582",
+          "storedAs": "material-maps/mat-mx7wf7h8-tam2/color.png"
+        },
+        "normal": {
+          "name": "10229070001_normal.png",
+          "token": "roblox:10229070001:525308",
+          "storedAs": "material-maps/mat-mx7wf7h8-tam2/normal.png"
+        },
+        "roughness": {
+          "name": "10229069679_roughness.png",
+          "token": "roblox:10229069679:131123",
+          "storedAs": "material-maps/mat-mx7wf7h8-tam2/roughness.png"
+        }
+      },
+      "createdAt": 1796323147677,
+      "updatedAt": 1796323147677
+    },
+    {
+      "id": "mat-mx7wfayo-inyc",
+      "name": "Prop_FirewoodHolderLogs",
+      "baseMaterial": "Wood",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10131524690_color.png",
+          "token": "roblox:10131524690:478884",
+          "storedAs": "material-maps/mat-mx7wfayo-inyc/color.png"
+        },
+        "normal": {
+          "name": "10131524109_normal.png",
+          "token": "roblox:10131524109:487422",
+          "storedAs": "material-maps/mat-mx7wfayo-inyc/normal.png"
+        },
+        "roughness": {
+          "name": "10131523889_roughness.png",
+          "token": "roblox:10131523889:133410",
+          "storedAs": "material-maps/mat-mx7wfayo-inyc/roughness.png"
+        }
+      },
+      "createdAt": 1796323152193,
+      "updatedAt": 1796323152193
+    },
+    {
+      "id": "mat-mx7wfbrl-50hk",
+      "name": "Philodendron Xanadu",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10202669422_color.png",
+          "token": "roblox:10202669422:268823",
+          "storedAs": "material-maps/mat-mx7wfbrl-50hk/color.png"
+        }
+      },
+      "createdAt": 1796323153233,
+      "updatedAt": 1796323153233
+    },
+    {
+      "id": "mat-mx7wfewd-pnud",
+      "name": "Railing_Post_01_A",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5894109232_color.png",
+          "token": "roblox:5894109232:551409",
+          "storedAs": "material-maps/mat-mx7wfewd-pnud/color.png"
+        },
+        "normal": {
+          "name": "5894096220_normal.png",
+          "token": "roblox:5894096220:1866113",
+          "storedAs": "material-maps/mat-mx7wfewd-pnud/normal.png"
+        },
+        "roughness": {
+          "name": "5894095524_roughness.png",
+          "token": "roblox:5894095524:668068",
+          "storedAs": "material-maps/mat-mx7wfewd-pnud/roughness.png"
+        },
+        "metalness": {
+          "name": "5894095524_metalness.png",
+          "token": "roblox:5894095524:668068",
+          "storedAs": "material-maps/mat-mx7wfewd-pnud/metalness.png"
+        }
+      },
+      "createdAt": 1796323157294,
+      "updatedAt": 1796323157294
+    },
+    {
+      "id": "mat-mx7wff5m-roe1",
+      "name": "Leaf 6",
+      "baseMaterial": "LeafyGrass",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5099982930_normal.png",
+          "token": "roblox:5099982930:407367",
+          "storedAs": "material-maps/mat-mx7wff5m-roe1/normal.png"
+        },
+        "roughness": {
+          "name": "5126484437_roughness.png",
+          "token": "roblox:5126484437:131552",
+          "storedAs": "material-maps/mat-mx7wff5m-roe1/roughness.png"
+        }
+      },
+      "createdAt": 1796323157627,
+      "updatedAt": 1796323157627
+    },
+    {
+      "id": "mat-mx7wfu4p-dxe6",
+      "name": "Leaf 7",
+      "baseMaterial": "LeafyGrass",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5022684590_normal.png",
+          "token": "roblox:5022684590:704173",
+          "storedAs": "material-maps/mat-mx7wfu4p-dxe6/normal.png"
+        },
+        "roughness": {
+          "name": "5022684984_roughness.png",
+          "token": "roblox:5022684984:285386",
+          "storedAs": "material-maps/mat-mx7wfu4p-dxe6/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7wfu4p-dxe6/metalness.png"
+        }
+      },
+      "createdAt": 1796323177034,
+      "updatedAt": 1796323177034
+    },
+    {
+      "id": "mat-mx7wfwjg-f2kb",
+      "name": "SnowPile",
+      "baseMaterial": "Snow",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5123500461_normal.png",
+          "token": "roblox:5123500461:1915863",
+          "storedAs": "material-maps/mat-mx7wfwjg-f2kb/normal.png"
+        },
+        "roughness": {
+          "name": "5123500699_roughness.png",
+          "token": "roblox:5123500699:598239",
+          "storedAs": "material-maps/mat-mx7wfwjg-f2kb/roughness.png"
+        }
+      },
+      "createdAt": 1796323180157,
+      "updatedAt": 1796323180157
+    },
+    {
+      "id": "mat-mx7wfz8a-631f",
+      "name": "Flower",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5168153794_color.png",
+          "token": "roblox:5168153794:87960",
+          "storedAs": "material-maps/mat-mx7wfz8a-631f/color.png"
+        },
+        "normal": {
+          "name": "5168153894_normal.png",
+          "token": "roblox:5168153894:82149",
+          "storedAs": "material-maps/mat-mx7wfz8a-631f/normal.png"
+        }
+      },
+      "createdAt": 1796323183643,
+      "updatedAt": 1796323183643
+    },
+    {
+      "id": "mat-mx7wfzhl-lz9k",
+      "name": "BeechwoodTree02_Leaves_Static",
+      "baseMaterial": "Wood",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5349765801_color.png",
+          "token": "roblox:5349765801:907420",
+          "storedAs": "material-maps/mat-mx7wfzhl-lz9k/color.png"
+        },
+        "normal": {
+          "name": "5224401386_normal.png",
+          "token": "roblox:5224401386:704173",
+          "storedAs": "material-maps/mat-mx7wfzhl-lz9k/normal.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7wfzhl-lz9k/metalness.png"
+        }
+      },
+      "createdAt": 1796323183978,
+      "updatedAt": 1796323183978
+    },
+    {
+      "id": "mat-mx7wfzsa-ph3i",
+      "name": "BeechwoodTree02_Trunk_Static",
+      "baseMaterial": "Wood",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5224402344_color.png",
+          "token": "roblox:5224402344:604390",
+          "storedAs": "material-maps/mat-mx7wfzsa-ph3i/color.png"
+        },
+        "normal": {
+          "name": "5224403038_normal.png",
+          "token": "roblox:5224403038:614786",
+          "storedAs": "material-maps/mat-mx7wfzsa-ph3i/normal.png"
+        }
+      },
+      "createdAt": 1796323184363,
+      "updatedAt": 1796323184363
+    },
+    {
+      "id": "mat-mx7wg4bc-icu4",
+      "name": "Street Barrel",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5644659244_color.png",
+          "token": "roblox:5644659244:440451",
+          "storedAs": "material-maps/mat-mx7wg4bc-icu4/color.png"
+        },
+        "normal": {
+          "name": "5644659467_normal.png",
+          "token": "roblox:5644659467:294411",
+          "storedAs": "material-maps/mat-mx7wg4bc-icu4/normal.png"
+        },
+        "roughness": {
+          "name": "5644659603_roughness.png",
+          "token": "roblox:5644659603:152084",
+          "storedAs": "material-maps/mat-mx7wg4bc-icu4/roughness.png"
+        },
+        "metalness": {
+          "name": "5644659296_metalness.png",
+          "token": "roblox:5644659296:175",
+          "storedAs": "material-maps/mat-mx7wg4bc-icu4/metalness.png"
+        }
+      },
+      "createdAt": 1796323190232,
+      "updatedAt": 1796323190232
+    },
+    {
+      "id": "mat-mx7wg7h4-m7wg",
+      "name": "Telephone_Pole_01_A",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5820968866_color.png",
+          "token": "roblox:5820968866:1365100",
+          "storedAs": "material-maps/mat-mx7wg7h4-m7wg/color.png"
+        },
+        "normal": {
+          "name": "5820969930_normal.png",
+          "token": "roblox:5820969930:1543115",
+          "storedAs": "material-maps/mat-mx7wg7h4-m7wg/normal.png"
+        },
+        "roughness": {
+          "name": "5820970547_roughness.png",
+          "token": "roblox:5820970547:563982",
+          "storedAs": "material-maps/mat-mx7wg7h4-m7wg/roughness.png"
+        },
+        "metalness": {
+          "name": "5820969059_metalness.png",
+          "token": "roblox:5820969059:150512",
+          "storedAs": "material-maps/mat-mx7wg7h4-m7wg/metalness.png"
+        }
+      },
+      "createdAt": 1796323194329,
+      "updatedAt": 1796323194329
+    },
+    {
+      "id": "mat-mx7wgelc-93ey",
+      "name": "May_Flower_Geo",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10194376610_color.png",
+          "token": "roblox:10194376610:256940",
+          "storedAs": "material-maps/mat-mx7wgelc-93ey/color.png"
+        }
+      },
+      "createdAt": 1796323203553,
+      "updatedAt": 1796323203553
+    },
+    {
+      "id": "mat-mx7wgfxq-8iou",
+      "name": "Daisy",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10192128974_color.png",
+          "token": "roblox:10192128974:39080",
+          "storedAs": "material-maps/mat-mx7wgfxq-8iou/color.png"
+        },
+        "normal": {
+          "name": "5197149444_normal.png",
+          "token": "roblox:5197149444:38824",
+          "storedAs": "material-maps/mat-mx7wgfxq-8iou/normal.png"
+        },
+        "roughness": {
+          "name": "5197149518_roughness.png",
+          "token": "roblox:5197149518:21898",
+          "storedAs": "material-maps/mat-mx7wgfxq-8iou/roughness.png"
+        }
+      },
+      "createdAt": 1796323205294,
+      "updatedAt": 1796323205294
+    },
+    {
+      "id": "mat-mx7wgg0u-5g37",
+      "name": "Colorful Flowers",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10212914232_color.png",
+          "token": "roblox:10212914232:373733",
+          "storedAs": "material-maps/mat-mx7wgg0u-5g37/color.png"
+        },
+        "normal": {
+          "name": "9423694873_normal.png",
+          "token": "roblox:9423694873:218700",
+          "storedAs": "material-maps/mat-mx7wgg0u-5g37/normal.png"
+        }
+      },
+      "createdAt": 1796323205407,
+      "updatedAt": 1796323205407
+    },
+    {
+      "id": "mat-mx7wgg92-d7hk",
+      "name": "May_Flower_Geo 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "10194376610_color.png",
+          "token": "roblox:10194376610:256940",
+          "storedAs": "material-maps/mat-mx7wgg92-d7hk/color.png"
+        }
+      },
+      "createdAt": 1796323205703,
+      "updatedAt": 1796323205703
+    },
+    {
+      "id": "mat-mx7wimyh-r9ct",
+      "name": "Ashtray Stand",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "474422734_color.png",
+          "token": "roblox:474422734:146709",
+          "storedAs": "material-maps/mat-mx7wimyh-r9ct/color.png"
+        }
+      },
+      "createdAt": 1796323307705,
+      "updatedAt": 1796323307705
+    },
+    {
+      "id": "mat-mx7wipbs-d310",
+      "name": "Bamboo",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "roughness": {
+          "name": "5164022409_roughness.png",
+          "token": "roblox:5164022409:320421",
+          "storedAs": "material-maps/mat-mx7wipbs-d310/roughness.png"
+        }
+      },
+      "createdAt": 1796323310776,
+      "updatedAt": 1796323310776
+    },
+    {
+      "id": "mat-mx7wiyzi-bb4i",
+      "name": "Boulder",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5197034067_color.png",
+          "token": "roblox:5197034067:1562615",
+          "storedAs": "material-maps/mat-mx7wiyzi-bb4i/color.png"
+        },
+        "normal": {
+          "name": "5197034855_normal.png",
+          "token": "roblox:5197034855:2074550",
+          "storedAs": "material-maps/mat-mx7wiyzi-bb4i/normal.png"
+        },
+        "roughness": {
+          "name": "5197035114_roughness.png",
+          "token": "roblox:5197035114:532717",
+          "storedAs": "material-maps/mat-mx7wiyzi-bb4i/roughness.png"
+        },
+        "metalness": {
+          "name": "5197034292_metalness.png",
+          "token": "roblox:5197034292:304661",
+          "storedAs": "material-maps/mat-mx7wiyzi-bb4i/metalness.png"
+        }
+      },
+      "createdAt": 1796323323295,
+      "updatedAt": 1796323323295
+    },
+    {
+      "id": "mat-mx7wj40l-11e4",
+      "name": "Boulder 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5196965320_color.png",
+          "token": "roblox:5196965320:1828053",
+          "storedAs": "material-maps/mat-mx7wj40l-11e4/color.png"
+        },
+        "normal": {
+          "name": "5196969863_normal.png",
+          "token": "roblox:5196969863:2300860",
+          "storedAs": "material-maps/mat-mx7wj40l-11e4/normal.png"
+        },
+        "roughness": {
+          "name": "5196970401_roughness.png",
+          "token": "roblox:5196970401:606903",
+          "storedAs": "material-maps/mat-mx7wj40l-11e4/roughness.png"
+        },
+        "metalness": {
+          "name": "5196976314_metalness.png",
+          "token": "roblox:5196976314:306186",
+          "storedAs": "material-maps/mat-mx7wj40l-11e4/metalness.png"
+        }
+      },
+      "createdAt": 1796323329814,
+      "updatedAt": 1796323329814
+    },
+    {
+      "id": "mat-mx7wj7lm-b7os",
+      "name": "Branch",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5196945867_color.png",
+          "token": "roblox:5196945867:453639",
+          "storedAs": "material-maps/mat-mx7wj7lm-b7os/color.png"
+        },
+        "normal": {
+          "name": "5196946070_normal.png",
+          "token": "roblox:5196946070:464981",
+          "storedAs": "material-maps/mat-mx7wj7lm-b7os/normal.png"
+        },
+        "roughness": {
+          "name": "5196946150_roughness.png",
+          "token": "roblox:5196946150:147148",
+          "storedAs": "material-maps/mat-mx7wj7lm-b7os/roughness.png"
+        }
+      },
+      "createdAt": 1796323334459,
+      "updatedAt": 1796323334459
+    },
+    {
+      "id": "mat-mx7wj9z8-r72y",
+      "name": "Brick_Angled",
       "baseMaterial": "Brick",
       "studsPerTileU": 3,
       "studsPerTileV": 3,
       "tint": null,
       "maps": {
         "color": {
-          "name": "Y2kStonebrick1_diff.png",
-          "token": "Y2kStonebrick1_diff.png:5351:1796236837913",
-          "storedAs": "material-maps/mat-mx6i60v4-wnrg/color.png"
+          "name": "9007297591_color.png",
+          "token": "roblox:9007297591:1809612",
+          "storedAs": "material-maps/mat-mx7wj9z8-r72y/color.png"
+        },
+        "normal": {
+          "name": "9007297293_normal.png",
+          "token": "roblox:9007297293:2637636",
+          "storedAs": "material-maps/mat-mx7wj9z8-r72y/normal.png"
         }
       },
-      "createdAt": 1796238738401,
-      "updatedAt": 1796238738401
+      "createdAt": 1796323337541,
+      "updatedAt": 1796323337541
+    },
+    {
+      "id": "mat-mx7wjb61-ksoc",
+      "name": "Brick_AngledLarge",
+      "baseMaterial": "Brick",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9007297591_color.png",
+          "token": "roblox:9007297591:1809612",
+          "storedAs": "material-maps/mat-mx7wjb61-ksoc/color.png"
+        },
+        "normal": {
+          "name": "9007297293_normal.png",
+          "token": "roblox:9007297293:2637636",
+          "storedAs": "material-maps/mat-mx7wjb61-ksoc/normal.png"
+        },
+        "roughness": {
+          "name": "9007297038_roughness.png",
+          "token": "roblox:9007297038:668139",
+          "storedAs": "material-maps/mat-mx7wjb61-ksoc/roughness.png"
+        }
+      },
+      "createdAt": 1796323339082,
+      "updatedAt": 1796323339082
+    },
+    {
+      "id": "mat-mx7wjcm9-e0k0",
+      "name": "Bush",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "roughness": {
+          "name": "5164022409_roughness.png",
+          "token": "roblox:5164022409:320421",
+          "storedAs": "material-maps/mat-mx7wjcm9-e0k0/roughness.png"
+        }
+      },
+      "createdAt": 1796323340961,
+      "updatedAt": 1796323340961
+    },
+    {
+      "id": "mat-mx7wjcuy-rhd7",
+      "name": "Bush 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "roughness": {
+          "name": "5164022409_roughness.png",
+          "token": "roblox:5164022409:320421",
+          "storedAs": "material-maps/mat-mx7wjcuy-rhd7/roughness.png"
+        }
+      },
+      "createdAt": 1796323341275,
+      "updatedAt": 1796323341275
+    },
+    {
+      "id": "mat-mx7wjn9y-lvbn",
+      "name": "Clover Patch",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5037664907_normal.png",
+          "token": "roblox:5037664907:50512",
+          "storedAs": "material-maps/mat-mx7wjn9y-lvbn/normal.png"
+        },
+        "roughness": {
+          "name": "5196606585_roughness.png",
+          "token": "roblox:5196606585:10976",
+          "storedAs": "material-maps/mat-mx7wjn9y-lvbn/roughness.png"
+        }
+      },
+      "createdAt": 1796323354774,
+      "updatedAt": 1796323354774
+    },
+    {
+      "id": "mat-mx7wjnht-m8wv",
+      "name": "Clover Patch 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5037664907_normal.png",
+          "token": "roblox:5037664907:50512",
+          "storedAs": "material-maps/mat-mx7wjnht-m8wv/normal.png"
+        },
+        "roughness": {
+          "name": "5196606585_roughness.png",
+          "token": "roblox:5196606585:10976",
+          "storedAs": "material-maps/mat-mx7wjnht-m8wv/roughness.png"
+        }
+      },
+      "createdAt": 1796323355057,
+      "updatedAt": 1796323355057
+    },
+    {
+      "id": "mat-mx7wjnqe-bp12",
+      "name": "Clover Patch 3",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5037664907_normal.png",
+          "token": "roblox:5037664907:50512",
+          "storedAs": "material-maps/mat-mx7wjnqe-bp12/normal.png"
+        },
+        "roughness": {
+          "name": "5196606585_roughness.png",
+          "token": "roblox:5196606585:10976",
+          "storedAs": "material-maps/mat-mx7wjnqe-bp12/roughness.png"
+        }
+      },
+      "createdAt": 1796323355367,
+      "updatedAt": 1796323355367
+    },
+    {
+      "id": "mat-mx7wjor9-ha9n",
+      "name": "Clover Patch 4",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5168245663_color.png",
+          "token": "roblox:5168245663:86443",
+          "storedAs": "material-maps/mat-mx7wjor9-ha9n/color.png"
+        },
+        "normal": {
+          "name": "5037664907_normal.png",
+          "token": "roblox:5037664907:50512",
+          "storedAs": "material-maps/mat-mx7wjor9-ha9n/normal.png"
+        },
+        "roughness": {
+          "name": "5196606585_roughness.png",
+          "token": "roblox:5196606585:10976",
+          "storedAs": "material-maps/mat-mx7wjor9-ha9n/roughness.png"
+        }
+      },
+      "createdAt": 1796323356694,
+      "updatedAt": 1796323356694
+    },
+    {
+      "id": "mat-mx7wjpf9-6hxi",
+      "name": "Clover Patch 5",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9802236039_color.png",
+          "token": "roblox:9802236039:62849",
+          "storedAs": "material-maps/mat-mx7wjpf9-6hxi/color.png"
+        },
+        "normal": {
+          "name": "5037664907_normal.png",
+          "token": "roblox:5037664907:50512",
+          "storedAs": "material-maps/mat-mx7wjpf9-6hxi/normal.png"
+        },
+        "roughness": {
+          "name": "9801451358_roughness.png",
+          "token": "roblox:9801451358:357685",
+          "storedAs": "material-maps/mat-mx7wjpf9-6hxi/roughness.png"
+        }
+      },
+      "createdAt": 1796323357558,
+      "updatedAt": 1796323357558
+    },
+    {
+      "id": "mat-mx7wjpq1-fzva",
+      "name": "Clover Patch 6",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5037664907_normal.png",
+          "token": "roblox:5037664907:50512",
+          "storedAs": "material-maps/mat-mx7wjpq1-fzva/normal.png"
+        },
+        "roughness": {
+          "name": "5196606585_roughness.png",
+          "token": "roblox:5196606585:10976",
+          "storedAs": "material-maps/mat-mx7wjpq1-fzva/roughness.png"
+        }
+      },
+      "createdAt": 1796323357946,
+      "updatedAt": 1796323357946
+    },
+    {
+      "id": "mat-mx7wjujr-uz6x",
+      "name": "Crosswalk_01_A",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5829229701_color.png",
+          "token": "roblox:5829229701:1851197",
+          "storedAs": "material-maps/mat-mx7wjujr-uz6x/color.png"
+        },
+        "normal": {
+          "name": "5828565846_normal.png",
+          "token": "roblox:5828565846:1414806",
+          "storedAs": "material-maps/mat-mx7wjujr-uz6x/normal.png"
+        },
+        "roughness": {
+          "name": "5828482286_roughness.png",
+          "token": "roblox:5828482286:550831",
+          "storedAs": "material-maps/mat-mx7wjujr-uz6x/roughness.png"
+        }
+      },
+      "createdAt": 1796323364199,
+      "updatedAt": 1796323364199
+    },
+    {
+      "id": "mat-mx7wk645-td3r",
+      "name": "Daisies",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5197149333_color.png",
+          "token": "roblox:5197149333:40962",
+          "storedAs": "material-maps/mat-mx7wk645-td3r/color.png"
+        },
+        "normal": {
+          "name": "5197149444_normal.png",
+          "token": "roblox:5197149444:38824",
+          "storedAs": "material-maps/mat-mx7wk645-td3r/normal.png"
+        },
+        "roughness": {
+          "name": "5197149518_roughness.png",
+          "token": "roblox:5197149518:21898",
+          "storedAs": "material-maps/mat-mx7wk645-td3r/roughness.png"
+        }
+      },
+      "createdAt": 1796323379190,
+      "updatedAt": 1796323379190
+    },
+    {
+      "id": "mat-mx7wkclj-3g0g",
+      "name": "Dense Leaf patch",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5131536529_color.png",
+          "token": "roblox:5131536529:144189",
+          "storedAs": "material-maps/mat-mx7wkclj-3g0g/color.png"
+        },
+        "normal": {
+          "name": "5023125803_normal.png",
+          "token": "roblox:5023125803:505002",
+          "storedAs": "material-maps/mat-mx7wkclj-3g0g/normal.png"
+        },
+        "roughness": {
+          "name": "5023125917_roughness.png",
+          "token": "roblox:5023125917:125736",
+          "storedAs": "material-maps/mat-mx7wkclj-3g0g/roughness.png"
+        },
+        "metalness": {
+          "name": "5023121744_metalness.png",
+          "token": "roblox:5023121744:415095",
+          "storedAs": "material-maps/mat-mx7wkclj-3g0g/metalness.png"
+        }
+      },
+      "createdAt": 1796323387592,
+      "updatedAt": 1796323387592
+    },
+    {
+      "id": "mat-mx7wkcuo-enm7",
+      "name": "Dense Leaf patch 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5023125803_normal.png",
+          "token": "roblox:5023125803:505002",
+          "storedAs": "material-maps/mat-mx7wkcuo-enm7/normal.png"
+        },
+        "roughness": {
+          "name": "5023125917_roughness.png",
+          "token": "roblox:5023125917:125736",
+          "storedAs": "material-maps/mat-mx7wkcuo-enm7/roughness.png"
+        },
+        "metalness": {
+          "name": "5023121744_metalness.png",
+          "token": "roblox:5023121744:415095",
+          "storedAs": "material-maps/mat-mx7wkcuo-enm7/metalness.png"
+        }
+      },
+      "createdAt": 1796323387921,
+      "updatedAt": 1796323387921
+    },
+    {
+      "id": "mat-mx7wkmgc-zjuu",
+      "name": "FallenTree",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5127683646_color.png",
+          "token": "roblox:5127683646:792373",
+          "storedAs": "material-maps/mat-mx7wkmgc-zjuu/color.png"
+        },
+        "normal": {
+          "name": "5123581084_normal.png",
+          "token": "roblox:5123581084:945459",
+          "storedAs": "material-maps/mat-mx7wkmgc-zjuu/normal.png"
+        },
+        "roughness": {
+          "name": "5123578842_roughness.png",
+          "token": "roblox:5123578842:264520",
+          "storedAs": "material-maps/mat-mx7wkmgc-zjuu/roughness.png"
+        }
+      },
+      "createdAt": 1796323400366,
+      "updatedAt": 1796323400366
+    },
+    {
+      "id": "mat-mx7wkpze-tmbt",
+      "name": "FallenTree 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5224657190_color.png",
+          "token": "roblox:5224657190:746322",
+          "storedAs": "material-maps/mat-mx7wkpze-tmbt/color.png"
+        },
+        "normal": {
+          "name": "5224655903_normal.png",
+          "token": "roblox:5224655903:1088942",
+          "storedAs": "material-maps/mat-mx7wkpze-tmbt/normal.png"
+        },
+        "roughness": {
+          "name": "5224658282_roughness.png",
+          "token": "roblox:5224658282:218373",
+          "storedAs": "material-maps/mat-mx7wkpze-tmbt/roughness.png"
+        },
+        "metalness": {
+          "name": "5224657720_metalness.png",
+          "token": "roblox:5224657720:124106",
+          "storedAs": "material-maps/mat-mx7wkpze-tmbt/metalness.png"
+        }
+      },
+      "createdAt": 1796323404939,
+      "updatedAt": 1796323404939
+    },
+    {
+      "id": "mat-mx7wkq8l-e3ks",
+      "name": "FallenTree 3",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5224655903_normal.png",
+          "token": "roblox:5224655903:1088942",
+          "storedAs": "material-maps/mat-mx7wkq8l-e3ks/normal.png"
+        },
+        "roughness": {
+          "name": "5224658282_roughness.png",
+          "token": "roblox:5224658282:218373",
+          "storedAs": "material-maps/mat-mx7wkq8l-e3ks/roughness.png"
+        },
+        "metalness": {
+          "name": "5224657720_metalness.png",
+          "token": "roblox:5224657720:124106",
+          "storedAs": "material-maps/mat-mx7wkq8l-e3ks/metalness.png"
+        }
+      },
+      "createdAt": 1796323405270,
+      "updatedAt": 1796323405270
+    },
+    {
+      "id": "mat-mx7wkrhx-du9f",
+      "name": "Fern 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "roughness": {
+          "name": "5164022409_roughness.png",
+          "token": "roblox:5164022409:320421",
+          "storedAs": "material-maps/mat-mx7wkrhx-du9f/roughness.png"
+        }
+      },
+      "createdAt": 1796323406901,
+      "updatedAt": 1796323406901
+    },
+    {
+      "id": "mat-mx7wktxt-985k",
+      "name": "FernLeavesOuter",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "994137321_color.png",
+          "token": "roblox:994137321:1084023",
+          "storedAs": "material-maps/mat-mx7wktxt-985k/color.png"
+        }
+      },
+      "createdAt": 1796323410065,
+      "updatedAt": 1796323410065
+    },
+    {
+      "id": "mat-mx7wku04-iv73",
+      "name": "FernLeavesOuter 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "477810299_color.png",
+          "token": "roblox:477810299:1571659",
+          "storedAs": "material-maps/mat-mx7wku04-iv73/color.png"
+        }
+      },
+      "createdAt": 1796323410149,
+      "updatedAt": 1796323410149
+    },
+    {
+      "id": "mat-mx7wkva6-sfwe",
+      "name": "FernLeavesOuter 3",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "841648122_color.png",
+          "token": "roblox:841648122:479774",
+          "storedAs": "material-maps/mat-mx7wkva6-sfwe/color.png"
+        }
+      },
+      "createdAt": 1796323411807,
+      "updatedAt": 1796323411807
+    },
+    {
+      "id": "mat-mx7wkvpb-sdft",
+      "name": "FernLeavesOuter 4",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "841626522_color.png",
+          "token": "roblox:841626522:239118",
+          "storedAs": "material-maps/mat-mx7wkvpb-sdft/color.png"
+        }
+      },
+      "createdAt": 1796323412352,
+      "updatedAt": 1796323412352
+    },
+    {
+      "id": "mat-mx7wkxaa-svlh",
+      "name": "FernLeavesOuter 5",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5168435355_color.png",
+          "token": "roblox:5168435355:280786",
+          "storedAs": "material-maps/mat-mx7wkxaa-svlh/color.png"
+        },
+        "normal": {
+          "name": "5103794614_normal.png",
+          "token": "roblox:5103794614:226555",
+          "storedAs": "material-maps/mat-mx7wkxaa-svlh/normal.png"
+        },
+        "roughness": {
+          "name": "5103794742_roughness.png",
+          "token": "roblox:5103794742:61412",
+          "storedAs": "material-maps/mat-mx7wkxaa-svlh/roughness.png"
+        }
+      },
+      "createdAt": 1796323414403,
+      "updatedAt": 1796323414403
+    },
+    {
+      "id": "mat-mx7wkxvs-3bgp",
+      "name": "FernLeavesOuter 6",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5548259390_color.png",
+          "token": "roblox:5548259390:238037",
+          "storedAs": "material-maps/mat-mx7wkxvs-3bgp/color.png"
+        },
+        "normal": {
+          "name": "5548170153_normal.png",
+          "token": "roblox:5548170153:161786",
+          "storedAs": "material-maps/mat-mx7wkxvs-3bgp/normal.png"
+        },
+        "roughness": {
+          "name": "10195348930_roughness.png",
+          "token": "roblox:10195348930:74",
+          "storedAs": "material-maps/mat-mx7wkxvs-3bgp/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7wkxvs-3bgp/metalness.png"
+        }
+      },
+      "createdAt": 1796323415176,
+      "updatedAt": 1796323415176
+    },
+    {
+      "id": "mat-mx7wkyf6-t70w",
+      "name": "FernLeavesOuter 7",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "1200419284_color.png",
+          "token": "roblox:1200419284:352961",
+          "storedAs": "material-maps/mat-mx7wkyf6-t70w/color.png"
+        }
+      },
+      "createdAt": 1796323415875,
+      "updatedAt": 1796323415875
+    },
+    {
+      "id": "mat-mx7wl0ha-o402",
+      "name": "FireHydrantRed",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "6409437383_color.png",
+          "token": "roblox:6409437383:1221186",
+          "storedAs": "material-maps/mat-mx7wl0ha-o402/color.png"
+        }
+      },
+      "createdAt": 1796323418543,
+      "updatedAt": 1796323418543
+    },
+    {
+      "id": "mat-mx7wl5jc-bhew",
+      "name": "Flower 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5197138153_color.png",
+          "token": "roblox:5197138153:54100",
+          "storedAs": "material-maps/mat-mx7wl5jc-bhew/color.png"
+        },
+        "normal": {
+          "name": "5197138234_normal.png",
+          "token": "roblox:5197138234:49715",
+          "storedAs": "material-maps/mat-mx7wl5jc-bhew/normal.png"
+        },
+        "roughness": {
+          "name": "5197138279_roughness.png",
+          "token": "roblox:5197138279:22218",
+          "storedAs": "material-maps/mat-mx7wl5jc-bhew/roughness.png"
+        }
+      },
+      "createdAt": 1796323425097,
+      "updatedAt": 1796323425097
+    },
+    {
+      "id": "mat-mx7wl6mw-qpq2",
+      "name": "Flower 3",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5197157502_color.png",
+          "token": "roblox:5197157502:31844",
+          "storedAs": "material-maps/mat-mx7wl6mw-qpq2/color.png"
+        },
+        "normal": {
+          "name": "5197157643_normal.png",
+          "token": "roblox:5197157643:34796",
+          "storedAs": "material-maps/mat-mx7wl6mw-qpq2/normal.png"
+        },
+        "roughness": {
+          "name": "5197157730_roughness.png",
+          "token": "roblox:5197157730:10193",
+          "storedAs": "material-maps/mat-mx7wl6mw-qpq2/roughness.png"
+        }
+      },
+      "createdAt": 1796323426521,
+      "updatedAt": 1796323426521
+    },
+    {
+      "id": "mat-mx7wl6zu-35k1",
+      "name": "Flower 4",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5168153794_color.png",
+          "token": "roblox:5168153794:87960",
+          "storedAs": "material-maps/mat-mx7wl6zu-35k1/color.png"
+        },
+        "normal": {
+          "name": "5168153894_normal.png",
+          "token": "roblox:5168153894:82149",
+          "storedAs": "material-maps/mat-mx7wl6zu-35k1/normal.png"
+        },
+        "roughness": {
+          "name": "5168153963_roughness.png",
+          "token": "roblox:5168153963:24706",
+          "storedAs": "material-maps/mat-mx7wl6zu-35k1/roughness.png"
+        }
+      },
+      "createdAt": 1796323426987,
+      "updatedAt": 1796323426987
+    },
+    {
+      "id": "mat-mx7wlaou-nl42",
+      "name": "Garbage_Bin_01",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "6036809671_color.png",
+          "token": "roblox:6036809671:1624625",
+          "storedAs": "material-maps/mat-mx7wlaou-nl42/color.png"
+        },
+        "normal": {
+          "name": "5849066934_normal.png",
+          "token": "roblox:5849066934:1316025",
+          "storedAs": "material-maps/mat-mx7wlaou-nl42/normal.png"
+        },
+        "roughness": {
+          "name": "5849067270_roughness.png",
+          "token": "roblox:5849067270:719199",
+          "storedAs": "material-maps/mat-mx7wlaou-nl42/roughness.png"
+        },
+        "metalness": {
+          "name": "5849066216_metalness.png",
+          "token": "roblox:5849066216:450359",
+          "storedAs": "material-maps/mat-mx7wlaou-nl42/metalness.png"
+        }
+      },
+      "createdAt": 1796323431775,
+      "updatedAt": 1796323431775
+    },
+    {
+      "id": "mat-mx7wlfmg-vssk",
+      "name": "GardenBedRounded",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "9245443985_color.png",
+          "token": "roblox:9245443985:1274033",
+          "storedAs": "material-maps/mat-mx7wlfmg-vssk/color.png"
+        },
+        "normal": {
+          "name": "9245409846_normal.png",
+          "token": "roblox:9245409846:2533095",
+          "storedAs": "material-maps/mat-mx7wlfmg-vssk/normal.png"
+        },
+        "roughness": {
+          "name": "9351018284_roughness.png",
+          "token": "roblox:9351018284:636016",
+          "storedAs": "material-maps/mat-mx7wlfmg-vssk/roughness.png"
+        },
+        "metalness": {
+          "name": "9245410013_metalness.png",
+          "token": "roblox:9245410013:207",
+          "storedAs": "material-maps/mat-mx7wlfmg-vssk/metalness.png"
+        }
+      },
+      "createdAt": 1796323438169,
+      "updatedAt": 1796323438169
+    },
+    {
+      "id": "mat-mx7wlj9v-dpwo",
+      "name": "Grain Basket 01 Lid",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "468785218_color.png",
+          "token": "roblox:468785218:357679",
+          "storedAs": "material-maps/mat-mx7wlj9v-dpwo/color.png"
+        }
+      },
+      "createdAt": 1796323442900,
+      "updatedAt": 1796323442900
+    },
+    {
+      "id": "mat-mx7wlztw-8fc0",
+      "name": "Ivy",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "477754029_color.png",
+          "token": "roblox:477754029:1790737",
+          "storedAs": "material-maps/mat-mx7wlztw-8fc0/color.png"
+        }
+      },
+      "createdAt": 1796323464357,
+      "updatedAt": 1796323464357
+    },
+    {
+      "id": "mat-mx7wm1hp-l7f8",
+      "name": "Jims Wood Barrel",
+      "baseMaterial": "Wood",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "475090082_color.png",
+          "token": "roblox:475090082:353961",
+          "storedAs": "material-maps/mat-mx7wm1hp-l7f8/color.png"
+        }
+      },
+      "createdAt": 1796323466510,
+      "updatedAt": 1796323466510
+    },
+    {
+      "id": "mat-mx7wm49u-4ect",
+      "name": "Large Bush D",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "841626522_color.png",
+          "token": "roblox:841626522:239118",
+          "storedAs": "material-maps/mat-mx7wm49u-4ect/color.png"
+        }
+      },
+      "createdAt": 1796323470115,
+      "updatedAt": 1796323470115
+    },
+    {
+      "id": "mat-mx7wm51w-gbjv",
+      "name": "Large Bush D 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "841659361_color.png",
+          "token": "roblox:841659361:266466",
+          "storedAs": "material-maps/mat-mx7wm51w-gbjv/color.png"
+        }
+      },
+      "createdAt": 1796323471125,
+      "updatedAt": 1796323471125
+    },
+    {
+      "id": "mat-mx7wma47-7aaa",
+      "name": "LargeBoulder01",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5127576858_color.png",
+          "token": "roblox:5127576858:1895946",
+          "storedAs": "material-maps/mat-mx7wma47-7aaa/color.png"
+        },
+        "normal": {
+          "name": "5127579260_normal.png",
+          "token": "roblox:5127579260:2233192",
+          "storedAs": "material-maps/mat-mx7wma47-7aaa/normal.png"
+        },
+        "roughness": {
+          "name": "5127579824_roughness.png",
+          "token": "roblox:5127579824:468912",
+          "storedAs": "material-maps/mat-mx7wma47-7aaa/roughness.png"
+        },
+        "metalness": {
+          "name": "5123540033_metalness.png",
+          "token": "roblox:5123540033:411185",
+          "storedAs": "material-maps/mat-mx7wma47-7aaa/metalness.png"
+        }
+      },
+      "createdAt": 1796323477687,
+      "updatedAt": 1796323477687
+    },
+    {
+      "id": "mat-mx7wma9h-lt66",
+      "name": "Leaf 8",
+      "baseMaterial": "LeafyGrass",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5099981959_color.png",
+          "token": "roblox:5099981959:390499",
+          "storedAs": "material-maps/mat-mx7wma9h-lt66/color.png"
+        },
+        "normal": {
+          "name": "5099982930_normal.png",
+          "token": "roblox:5099982930:407367",
+          "storedAs": "material-maps/mat-mx7wma9h-lt66/normal.png"
+        },
+        "roughness": {
+          "name": "5126484437_roughness.png",
+          "token": "roblox:5126484437:131552",
+          "storedAs": "material-maps/mat-mx7wma9h-lt66/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7wma9h-lt66/metalness.png"
+        }
+      },
+      "createdAt": 1796323477878,
+      "updatedAt": 1796323477878
+    },
+    {
+      "id": "mat-mx7wmdsi-jy0g",
+      "name": "LeafOverlay_Large",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "8730369551_color.png",
+          "token": "roblox:8730369551:2243266",
+          "storedAs": "material-maps/mat-mx7wmdsi-jy0g/color.png"
+        },
+        "normal": {
+          "name": "8730367829_normal.png",
+          "token": "roblox:8730367829:1913385",
+          "storedAs": "material-maps/mat-mx7wmdsi-jy0g/normal.png"
+        }
+      },
+      "createdAt": 1796323482451,
+      "updatedAt": 1796323482451
+    },
+    {
+      "id": "mat-mx7wmexh-srpw",
+      "name": "Leaves 7",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5164021540_color.png",
+          "token": "roblox:5164021540:1237614",
+          "storedAs": "material-maps/mat-mx7wmexh-srpw/color.png"
+        },
+        "normal": {
+          "name": "5164022093_normal.png",
+          "token": "roblox:5164022093:1444208",
+          "storedAs": "material-maps/mat-mx7wmexh-srpw/normal.png"
+        },
+        "roughness": {
+          "name": "9801451358_roughness.png",
+          "token": "roblox:9801451358:357685",
+          "storedAs": "material-maps/mat-mx7wmexh-srpw/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7wmexh-srpw/metalness.png"
+        }
+      },
+      "createdAt": 1796323483926,
+      "updatedAt": 1796323483926
+    },
+    {
+      "id": "mat-mx7wmf65-g98a",
+      "name": "Leaves 8",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5164022093_normal.png",
+          "token": "roblox:5164022093:1444208",
+          "storedAs": "material-maps/mat-mx7wmf65-g98a/normal.png"
+        },
+        "roughness": {
+          "name": "5164022409_roughness.png",
+          "token": "roblox:5164022409:320421",
+          "storedAs": "material-maps/mat-mx7wmf65-g98a/roughness.png"
+        },
+        "metalness": {
+          "name": "6036394111_metalness.png",
+          "token": "roblox:6036394111:82",
+          "storedAs": "material-maps/mat-mx7wmf65-g98a/metalness.png"
+        }
+      },
+      "createdAt": 1796323484238,
+      "updatedAt": 1796323484238
+    },
+    {
+      "id": "mat-mx7wmgf7-dmk4",
+      "name": "Light 3 off",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "473360684_color.png",
+          "token": "roblox:473360684:189835",
+          "storedAs": "material-maps/mat-mx7wmgf7-dmk4/color.png"
+        },
+        "metalness": {
+          "name": "473360684_metalness.png",
+          "token": "roblox:473360684:189835",
+          "storedAs": "material-maps/mat-mx7wmgf7-dmk4/metalness.png"
+        }
+      },
+      "createdAt": 1796323485860,
+      "updatedAt": 1796323485860
+    },
+    {
+      "id": "mat-mx7wmkdl-i2t0",
+      "name": "Medium Moss Boulder 01",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "normal": {
+          "name": "5023755977_normal.png",
+          "token": "roblox:5023755977:1912655",
+          "storedAs": "material-maps/mat-mx7wmkdl-i2t0/normal.png"
+        },
+        "roughness": {
+          "name": "5023756257_roughness.png",
+          "token": "roblox:5023756257:486371",
+          "storedAs": "material-maps/mat-mx7wmkdl-i2t0/roughness.png"
+        },
+        "metalness": {
+          "name": "5004526382_metalness.png",
+          "token": "roblox:5004526382:182",
+          "storedAs": "material-maps/mat-mx7wmkdl-i2t0/metalness.png"
+        }
+      },
+      "createdAt": 1796323490986,
+      "updatedAt": 1796323490986
+    },
+    {
+      "id": "mat-mx7wmld2-t862",
+      "name": "Medium Moss Boulder 01 2",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5023755574_color.png",
+          "token": "roblox:5023755574:1537040",
+          "storedAs": "material-maps/mat-mx7wmld2-t862/color.png"
+        },
+        "normal": {
+          "name": "5023755977_normal.png",
+          "token": "roblox:5023755977:1912655",
+          "storedAs": "material-maps/mat-mx7wmld2-t862/normal.png"
+        },
+        "metalness": {
+          "name": "5004526382_metalness.png",
+          "token": "roblox:5004526382:182",
+          "storedAs": "material-maps/mat-mx7wmld2-t862/metalness.png"
+        }
+      },
+      "createdAt": 1796323492263,
+      "updatedAt": 1796323492263
+    },
+    {
+      "id": "mat-mx7wmlij-u9e2",
+      "name": "Medium Moss Boulder 01 3",
+      "baseMaterial": "Plastic",
+      "studsPerTileU": 3,
+      "studsPerTileV": 3,
+      "tint": null,
+      "maps": {
+        "color": {
+          "name": "5023755574_color.png",
+          "token": "roblox:5023755574:1537040",
+          "storedAs": "material-maps/mat-mx7wmlij-u9e2/color.png"
+        },
+        "normal": {
+          "name": "5023755977_normal.png",
+          "token": "roblox:5023755977:1912655",
+          "storedAs": "material-maps/mat-mx7wmlij-u9e2/normal.png"
+        },
+        "roughness": {
+          "name": "5023756257_roughness.png",
+          "token": "roblox:5023756257:486371",
+          "storedAs": "material-maps/mat-mx7wmlij-u9e2/roughness.png"
+        },
+        "metalness": {
+          "name": "5004526382_metalness.png",
+          "token": "roblox:5004526382:182",
+          "storedAs": "material-maps/mat-mx7wmlij-u9e2/metalness.png"
+        }
+      },
+      "createdAt": 1796323492460,
+      "updatedAt": 1796323492460
     }
   ],
   "textures": [],
-  "updatedAt": 1796319183186
+  "updatedAt": 1796325756377
 }

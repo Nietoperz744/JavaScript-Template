@@ -182,6 +182,35 @@ LOW RES`). Roblox's own map assets are often 64×64, and some are 4×4 flat
 colours; when that number is small the blur is the source file, not the
 renderer.
 
+### Re-exporting Roblox materials at their real quality
+
+Exporting geometry from Studio does not bring the material with it. A
+SurfaceAppearance's maps are cloud assets, not files, so Studio's OBJ/glTF
+export has nothing to write and produces a tiny black placeholder — commonly
+32×32. That placeholder is what ends up in `material-maps/`, and importing it
+again only brings the blur back.
+
+The reliable path is to export the **asset ids** and let the app download the
+real images:
+
+1. Open the place in Studio and enable View → Command Bar.
+2. Paste all of `tools/roblox-material-ids.lua` into it and press Enter. It
+   prints one line per MaterialVariant and SurfaceAppearance
+   (`Grass 2K: ColorMap 123 NormalMap 456 RoughnessMap 789 MetalnessMap 111`)
+   and copies the same text to the clipboard.
+3. In the app: EDIT MODE → Material Manager → ROBLOX IMPORT, paste that text
+   into the box and press PULL FROM IDS. Each line becomes a MaterialVariant
+   with every map downloaded at the resolution Roblox stores for it.
+4. Or save the MaterialVariant / SurfaceAppearance instances with Studio's
+   "Save to File" and open the `.rbxm` / `.rbxmx` here; SurfaceAppearance
+   instances are read as materials and named after their part.
+
+`PULL FROM IDS` accepts a plain image id, a texture-pack id (expands to all
+four maps) or a Creator Store material-pack model id (the SurfaceAppearance
+inside it is expanded). Resolution is whatever Roblox keeps for that asset:
+recent uploads are stored up to 4096×4096, older packs are often capped at
+1024×1024 — no export step can restore more than the asset holds.
+
 ## Deployment
 
 Run `npm run build`, then deploy the generated `dist/` folder to a static host such as GitHub Pages, Netlify, or Cloudflare Pages.
