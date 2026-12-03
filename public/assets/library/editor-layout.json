@@ -35,9 +35,9 @@
   },
   {
     "id": "asset-2",
-    "name": "camera",
-    "parentId": "model-4",
-    "assetId": "asset-mx7skc95-z04lp",
+    "name": "optymizowany robal",
+    "parentId": "model-3",
+    "assetId": "asset-mx6bldch-3xfyc",
     "assetKind": "model",
     "primitiveType": null,
     "isTrigger": false,
@@ -48,42 +48,8 @@
     "type": "asset",
     "position": [
       0,
-      -0.19846510887145996,
+      -2.913862690567612,
       0
-    ],
-    "rotation": [
-      0,
-      0,
-      0
-    ],
-    "scale": [
-      1,
-      1,
-      1
-    ],
-    "color": "#a3a2a5",
-    "material": "mat-mx6i4iqt-1ffq",
-    "transparency": 0,
-    "texture": null,
-    "centered": true
-  },
-  {
-    "id": "asset-3",
-    "name": "phone",
-    "parentId": null,
-    "assetId": "asset-mx7skbv9-cno4f",
-    "assetKind": "model",
-    "primitiveType": null,
-    "isTrigger": false,
-    "trigger": null,
-    "isLight": false,
-    "lightType": null,
-    "light": null,
-    "type": "asset",
-    "position": [
-      -2,
-      0,
-      -5
     ],
     "rotation": [
       0,
@@ -102,7 +68,7 @@
     "centered": true
   },
   {
-    "id": "model-4",
+    "id": "model-3",
     "name": "Model",
     "parentId": null,
     "assetId": null,
@@ -115,9 +81,9 @@
     "light": null,
     "type": "model",
     "position": [
-      -3,
-      0.4,
-      -5
+      -6,
+      2.913862690567612,
+      -1
     ],
     "rotation": [
       0,
@@ -125,9 +91,9 @@
       0
     ],
     "scale": [
-      1.8,
-      1.8,
-      1.8
+      1.1,
+      0.9,
+      1
     ],
     "color": null,
     "material": null,

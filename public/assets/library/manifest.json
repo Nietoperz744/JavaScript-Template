@@ -248,6 +248,28 @@
         }
       ],
       "thumbnailPath": "thumbnails/asset-mx7skc95-z04lp.png"
+    },
+    {
+      "id": "asset-mx6bldch-3xfyc",
+      "name": "optymizowany robal",
+      "kind": "model",
+      "format": "glb",
+      "entry": "optymizowany robal.glb",
+      "hash": "7b27c794153f79d0379b4c4002de565b90432b7776d89fac3e38ab768ee5d645",
+      "pieces": 1,
+      "size": 6482264,
+      "createdAt": 1796227697105,
+      "updatedAt": 1796227700292,
+      "files": [
+        {
+          "name": "optymizowany robal.glb",
+          "path": "optymizowany robal.glb",
+          "type": "",
+          "size": 6482264,
+          "storedAs": "models/asset-mx6bldch-3xfyc/0-optymizowany_robal.glb"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx6bldch-3xfyc.png"
     }
   ],
   "materials": [
@@ -24047,5 +24069,5 @@
     }
   ],
   "textures": [],
-  "updatedAt": 1796316673223
+  "updatedAt": 1796319183186
 }
