@@ -20,7 +20,7 @@
     "rotation": [
       0,
       0,
-      1.5707963267948966
+      0
     ],
     "scale": [
       1,
@@ -28,37 +28,28 @@
       1
     ],
     "color": null,
-    "material": "mat-mx6i0ym8-68ra",
+    "material": null,
     "transparency": 0,
     "texture": null,
     "centered": true
   },
   {
-    "id": "light-1",
-    "name": "SpotLight",
-    "parentId": "cube-1",
-    "assetId": null,
-    "assetKind": null,
+    "id": "asset-2",
+    "name": "camera",
+    "parentId": "model-4",
+    "assetId": "asset-mx7skc95-z04lp",
+    "assetKind": "model",
     "primitiveType": null,
     "isTrigger": false,
     "trigger": null,
-    "isLight": true,
-    "lightType": "spot",
-    "light": {
-      "type": "spot",
-      "enabled": true,
-      "color": "#ffffff",
-      "brightness": 1,
-      "range": 16,
-      "shadows": false,
-      "angle": 90,
-      "face": "Front"
-    },
-    "type": "light",
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "asset",
     "position": [
       0,
-      0,
-      -0.5
+      -0.19846510887145996,
+      0
     ],
     "rotation": [
       0,
@@ -69,6 +60,74 @@
       1,
       1,
       1
+    ],
+    "color": "#a3a2a5",
+    "material": "mat-mx6i4iqt-1ffq",
+    "transparency": 0,
+    "texture": null,
+    "centered": true
+  },
+  {
+    "id": "asset-3",
+    "name": "phone",
+    "parentId": null,
+    "assetId": "asset-mx7skbv9-cno4f",
+    "assetKind": "model",
+    "primitiveType": null,
+    "isTrigger": false,
+    "trigger": null,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "asset",
+    "position": [
+      -2,
+      0,
+      -5
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "color": null,
+    "material": null,
+    "transparency": 0,
+    "texture": null,
+    "centered": true
+  },
+  {
+    "id": "model-4",
+    "name": "Model",
+    "parentId": null,
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": null,
+    "isTrigger": false,
+    "trigger": null,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "model",
+    "position": [
+      -3,
+      0.4,
+      -5
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1.8,
+      1.8,
+      1.8
     ],
     "color": null,
     "material": null,

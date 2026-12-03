@@ -1,0 +1,46 @@
+newmtl SamsungGalaxyA531Mtl
+Material Color
+Ka 0.804559 0.804559 0.84337
+Kd 0.804559 0.804559 0.84337
+Ks 0.299738 0.299738 0.314197 
+
+d 1
+
+Ns 255
+
+map_Ka SamsungGalaxyA531_diff.png
+map_Kd SamsungGalaxyA531_diff.png
+map_d SamsungGalaxyA531_diff.png
+
+map_Bump SamsungGalaxyA531_nmap.png
+
+map_Ns SamsungGalaxyA531_spec.png
+
+newmtl SamsungGalaxyA532Mtl
+Material Color
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.372549 0.372549 0.372549 
+
+d 1
+
+Ns 255
+
+map_Ka SamsungGalaxyA532_diff.png
+map_Kd SamsungGalaxyA532_diff.png
+map_d SamsungGalaxyA532_diff.png
+
+newmtl SamsungGalaxyA533Mtl
+Material Color
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.372549 0.372549 0.372549 
+
+d 1
+
+Ns 255
+
+map_Ka SamsungGalaxyA533_diff.png
+map_Kd SamsungGalaxyA533_diff.png
+map_d SamsungGalaxyA533_diff.png
+

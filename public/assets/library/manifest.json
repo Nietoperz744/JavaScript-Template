@@ -36,6 +36,218 @@
         }
       ],
       "thumbnailPath": "thumbnails/asset-mx7prwef-8p0cx.png"
+    },
+    {
+      "id": "asset-mx7skbv9-cno4f",
+      "name": "phone",
+      "kind": "model",
+      "format": "obj",
+      "entry": "phone.obj",
+      "hash": "005d874fcdc6edf8960f9bbff51a7e3be4fd070dbd1e63dc498a5a1ebcef1264:0cedb2f7d57a13953d7d5c91ec4ce166b1aad3945bc3bd5d453712dab3b99215:105afab90409824bab54479f0bceea8074a6dc594774537f0d94f1690b3be94f:19ee83ad5144fd6c3583f1ae9f06af3d17fadac0e3531c9218f8c76f3f87d399:53d887ffcde6dc8fa4a2a410a1c7789e2d0c352248a428c9f7efb6112940b176:53daff9a5af9e31c68e18760590a8b13df516281f47e7954a17c6d4dcee46169:7807fef4f9b23737b31bb5d8627a738bed15f78fadaa3e70885c63be26a4623e:8f139306baeed0fefb4439c490d7ea1e058887abeae615d56ecdb1cb691343bc:a20c965f4b0614870660df81356edac8d3d566d68198d43c1deccc6f8048768e:bd1c7193cda7d753e7049bd3657676bfa670f5d5a528162d6ed0ce0b30ed9f73:c08b3721f2de08ff323b6c1f6650a5b475f6c461fa8c5a0aed88c914fce44d79:d524017d8ff99ed88b88be1915966482de988a11c597d4c1f3165e36cacc4c04:d8786d5bb026ca3bced9f2928b319e9171959253124832a910db4111f0b2b8c6",
+      "pieces": 3,
+      "size": 1816013,
+      "createdAt": 1796316668181,
+      "updatedAt": 1796316673102,
+      "files": [
+        {
+          "name": "phone.obj",
+          "path": "phone.obj",
+          "type": "",
+          "size": 72237,
+          "storedAs": "models/asset-mx7skbv9-cno4f/0-phone.obj"
+        },
+        {
+          "name": "phone.mtl",
+          "path": "phone.mtl",
+          "type": "",
+          "size": 782,
+          "storedAs": "models/asset-mx7skbv9-cno4f/1-phone.mtl"
+        },
+        {
+          "name": "SamsungGalaxyA531_diff.png",
+          "path": "SamsungGalaxyA531_diff.png",
+          "type": "image/png",
+          "size": 313315,
+          "storedAs": "models/asset-mx7skbv9-cno4f/2-SamsungGalaxyA531_diff.png"
+        },
+        {
+          "name": "SamsungGalaxyA531_nmap.png",
+          "path": "SamsungGalaxyA531_nmap.png",
+          "type": "image/png",
+          "size": 711419,
+          "storedAs": "models/asset-mx7skbv9-cno4f/3-SamsungGalaxyA531_nmap.png"
+        },
+        {
+          "name": "SamsungGalaxyA531_spec.png",
+          "path": "SamsungGalaxyA531_spec.png",
+          "type": "image/png",
+          "size": 1939,
+          "storedAs": "models/asset-mx7skbv9-cno4f/4-SamsungGalaxyA531_spec.png"
+        },
+        {
+          "name": "SamsungGalaxyA532_diff.png",
+          "path": "SamsungGalaxyA532_diff.png",
+          "type": "image/png",
+          "size": 67276,
+          "storedAs": "models/asset-mx7skbv9-cno4f/5-SamsungGalaxyA532_diff.png"
+        },
+        {
+          "name": "SamsungGalaxyA533_diff.png",
+          "path": "SamsungGalaxyA533_diff.png",
+          "type": "image/png",
+          "size": 14042,
+          "storedAs": "models/asset-mx7skbv9-cno4f/6-SamsungGalaxyA533_diff.png"
+        },
+        {
+          "name": "camera.mtl",
+          "path": "camera.mtl",
+          "type": "",
+          "size": 438,
+          "storedAs": "models/asset-mx7skbv9-cno4f/7-camera.mtl"
+        },
+        {
+          "name": "camera.obj",
+          "path": "camera.obj",
+          "type": "",
+          "size": 147938,
+          "storedAs": "models/asset-mx7skbv9-cno4f/8-camera.obj"
+        },
+        {
+          "name": "Camera01camera0101_diff.png",
+          "path": "Camera01camera0101_diff.png",
+          "type": "image/png",
+          "size": 103478,
+          "storedAs": "models/asset-mx7skbv9-cno4f/9-Camera01camera0101_diff.png"
+        },
+        {
+          "name": "Camera01camera0101_emap.png",
+          "path": "Camera01camera0101_emap.png",
+          "type": "image/png",
+          "size": 3144,
+          "storedAs": "models/asset-mx7skbv9-cno4f/10-Camera01camera0101_emap.png"
+        },
+        {
+          "name": "Camera01camera0101_nmap.png",
+          "path": "Camera01camera0101_nmap.png",
+          "type": "image/png",
+          "size": 360734,
+          "storedAs": "models/asset-mx7skbv9-cno4f/11-Camera01camera0101_nmap.png"
+        },
+        {
+          "name": "Camera01camera0101_spec.png",
+          "path": "Camera01camera0101_spec.png",
+          "type": "image/png",
+          "size": 19271,
+          "storedAs": "models/asset-mx7skbv9-cno4f/12-Camera01camera0101_spec.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx7skbv9-cno4f.png"
+    },
+    {
+      "id": "asset-mx7skc95-z04lp",
+      "name": "camera",
+      "kind": "model",
+      "format": "obj",
+      "entry": "camera.obj",
+      "hash": "005d874fcdc6edf8960f9bbff51a7e3be4fd070dbd1e63dc498a5a1ebcef1264:0cedb2f7d57a13953d7d5c91ec4ce166b1aad3945bc3bd5d453712dab3b99215:105afab90409824bab54479f0bceea8074a6dc594774537f0d94f1690b3be94f:19ee83ad5144fd6c3583f1ae9f06af3d17fadac0e3531c9218f8c76f3f87d399:53d887ffcde6dc8fa4a2a410a1c7789e2d0c352248a428c9f7efb6112940b176:53daff9a5af9e31c68e18760590a8b13df516281f47e7954a17c6d4dcee46169:7807fef4f9b23737b31bb5d8627a738bed15f78fadaa3e70885c63be26a4623e:8f139306baeed0fefb4439c490d7ea1e058887abeae615d56ecdb1cb691343bc:a20c965f4b0614870660df81356edac8d3d566d68198d43c1deccc6f8048768e:bd1c7193cda7d753e7049bd3657676bfa670f5d5a528162d6ed0ce0b30ed9f73:c08b3721f2de08ff323b6c1f6650a5b475f6c461fa8c5a0aed88c914fce44d79:d524017d8ff99ed88b88be1915966482de988a11c597d4c1f3165e36cacc4c04:d8786d5bb026ca3bced9f2928b319e9171959253124832a910db4111f0b2b8c6",
+      "pieces": 1,
+      "size": 1816013,
+      "createdAt": 1796316668681,
+      "updatedAt": 1796316673167,
+      "files": [
+        {
+          "name": "camera.obj",
+          "path": "camera.obj",
+          "type": "",
+          "size": 147938,
+          "storedAs": "models/asset-mx7skc95-z04lp/0-camera.obj"
+        },
+        {
+          "name": "phone.mtl",
+          "path": "phone.mtl",
+          "type": "",
+          "size": 782,
+          "storedAs": "models/asset-mx7skc95-z04lp/1-phone.mtl"
+        },
+        {
+          "name": "phone.obj",
+          "path": "phone.obj",
+          "type": "",
+          "size": 72237,
+          "storedAs": "models/asset-mx7skc95-z04lp/2-phone.obj"
+        },
+        {
+          "name": "SamsungGalaxyA531_diff.png",
+          "path": "SamsungGalaxyA531_diff.png",
+          "type": "image/png",
+          "size": 313315,
+          "storedAs": "models/asset-mx7skc95-z04lp/3-SamsungGalaxyA531_diff.png"
+        },
+        {
+          "name": "SamsungGalaxyA531_nmap.png",
+          "path": "SamsungGalaxyA531_nmap.png",
+          "type": "image/png",
+          "size": 711419,
+          "storedAs": "models/asset-mx7skc95-z04lp/4-SamsungGalaxyA531_nmap.png"
+        },
+        {
+          "name": "SamsungGalaxyA531_spec.png",
+          "path": "SamsungGalaxyA531_spec.png",
+          "type": "image/png",
+          "size": 1939,
+          "storedAs": "models/asset-mx7skc95-z04lp/5-SamsungGalaxyA531_spec.png"
+        },
+        {
+          "name": "SamsungGalaxyA532_diff.png",
+          "path": "SamsungGalaxyA532_diff.png",
+          "type": "image/png",
+          "size": 67276,
+          "storedAs": "models/asset-mx7skc95-z04lp/6-SamsungGalaxyA532_diff.png"
+        },
+        {
+          "name": "SamsungGalaxyA533_diff.png",
+          "path": "SamsungGalaxyA533_diff.png",
+          "type": "image/png",
+          "size": 14042,
+          "storedAs": "models/asset-mx7skc95-z04lp/7-SamsungGalaxyA533_diff.png"
+        },
+        {
+          "name": "camera.mtl",
+          "path": "camera.mtl",
+          "type": "",
+          "size": 438,
+          "storedAs": "models/asset-mx7skc95-z04lp/8-camera.mtl"
+        },
+        {
+          "name": "Camera01camera0101_diff.png",
+          "path": "Camera01camera0101_diff.png",
+          "type": "image/png",
+          "size": 103478,
+          "storedAs": "models/asset-mx7skc95-z04lp/9-Camera01camera0101_diff.png"
+        },
+        {
+          "name": "Camera01camera0101_emap.png",
+          "path": "Camera01camera0101_emap.png",
+          "type": "image/png",
+          "size": 3144,
+          "storedAs": "models/asset-mx7skc95-z04lp/10-Camera01camera0101_emap.png"
+        },
+        {
+          "name": "Camera01camera0101_nmap.png",
+          "path": "Camera01camera0101_nmap.png",
+          "type": "image/png",
+          "size": 360734,
+          "storedAs": "models/asset-mx7skc95-z04lp/11-Camera01camera0101_nmap.png"
+        },
+        {
+          "name": "Camera01camera0101_spec.png",
+          "path": "Camera01camera0101_spec.png",
+          "type": "image/png",
+          "size": 19271,
+          "storedAs": "models/asset-mx7skc95-z04lp/12-Camera01camera0101_spec.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx7skc95-z04lp.png"
     }
   ],
   "materials": [
@@ -23835,5 +24047,5 @@
     }
   ],
   "textures": [],
-  "updatedAt": 1796315898078
+  "updatedAt": 1796316673223
 }

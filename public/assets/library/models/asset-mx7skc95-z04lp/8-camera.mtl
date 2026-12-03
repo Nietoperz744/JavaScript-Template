@@ -1,0 +1,25 @@
+newmtl Camera01camera0101Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ke 1 1 1
+Ks 0.0322335 0.0318 0.03311 
+
+d 1
+
+Ns 255
+
+map_Ka Camera01camera0101_diff.png
+map_Kd Camera01camera0101_diff.png
+map_d Camera01camera0101_diff.png
+
+map_Bump Camera01camera0101_nmap.png
+
+map_Ns Camera01camera0101_spec.png
+
+map_Ke Camera01camera0101_emap.png
+
+rbx_doublesided 1
+
+rbx_alphamode overlay
+
