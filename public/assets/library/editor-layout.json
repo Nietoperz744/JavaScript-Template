@@ -18,9 +18,9 @@
     "light": null,
     "type": "asset",
     "position": [
-      0,
-      -2.913862690567612,
-      0
+      1.0191023698877189,
+      -4.9,
+      -0.7720852533126901
     ],
     "rotation": [
       0,
@@ -28,9 +28,9 @@
       0
     ],
     "scale": [
-      1,
-      1,
-      1
+      0.6000000000000001,
+      0.7000000000000001,
+      0.7000000000000001
     ],
     "color": null,
     "material": null,
@@ -58,8 +58,8 @@
     "light": null,
     "type": "model",
     "position": [
-      -6,
-      2.913862690567612,
+      -7,
+      2.3000000000000003,
       -1
     ],
     "rotation": [
@@ -68,12 +68,52 @@
       0
     ],
     "scale": [
-      1.1,
-      0.9,
-      1
+      0.6111111111111112,
+      0.5,
+      0.5555555555555556
     ],
     "color": null,
     "material": null,
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
+  },
+  {
+    "id": "cube-1",
+    "name": "Block",
+    "parentId": null,
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": "cube",
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "isSoundEmitter": false,
+    "sound": null,
+    "animation": null,
+    "interactable": false,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "part",
+    "position": [
+      -11.050000000000004,
+      4.300000000000002,
+      5.899999999999999
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      3.4000000000000004,
+      4,
+      1
+    ],
+    "color": "#f2f3f3",
+    "material": "Asphalt",
     "transparency": 0,
     "texture": null,
     "physics": null,
@@ -120,7 +160,47 @@
     "centered": true
   },
   {
-    "id": "asset-3",
+    "id": "asset-1",
+    "name": "camera",
+    "parentId": null,
+    "assetId": "asset-mx7skc95-z04lp",
+    "assetKind": "model",
+    "primitiveType": null,
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "isSoundEmitter": false,
+    "sound": null,
+    "animation": null,
+    "interactable": false,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "asset",
+    "position": [
+      -3,
+      0,
+      6
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "color": null,
+    "material": null,
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
+  },
+  {
+    "id": "asset-2-3",
     "name": "wozek",
     "parentId": null,
     "assetId": "asset-mx7prwef-8p0cx",
@@ -138,9 +218,9 @@
     "light": null,
     "type": "asset",
     "position": [
-      -2,
+      -4.121399688720703,
       0,
-      -3
+      3.1
     ],
     "rotation": [
       0,
@@ -148,9 +228,9 @@
       0
     ],
     "scale": [
-      0.4,
-      0.4,
-      0.4
+      0.7000000000000001,
+      0.6000000000000001,
+      0.7000000000000001
     ],
     "color": null,
     "material": null,
@@ -160,10 +240,348 @@
     "centered": true
   },
   {
-    "id": "asset-1",
-    "name": "robal_do_gry_poprawiona_glowa",
+    "id": "cube-5",
+    "name": "Block 4",
     "parentId": null,
-    "assetId": "asset-mx97j3s0-b7bun",
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": "cube",
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "isSoundEmitter": false,
+    "sound": null,
+    "animation": null,
+    "interactable": false,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "part",
+    "position": [
+      -11.050000000000004,
+      1.8000000000000016,
+      3.8499999999999983
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      3.4000000000000004,
+      1,
+      3.1
+    ],
+    "color": null,
+    "material": "Foil",
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
+  },
+  {
+    "id": "cube-4",
+    "name": "Block 3",
+    "parentId": null,
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": "cube",
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "isSoundEmitter": false,
+    "sound": null,
+    "animation": null,
+    "interactable": false,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "part",
+    "position": [
+      -11.050000000000004,
+      4.300000000000002,
+      1.7999999999999976
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      3.4000000000000004,
+      4,
+      1
+    ],
+    "color": "#f2f3f3",
+    "material": "Asphalt",
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
+  },
+  {
+    "id": "cube-5-6",
+    "name": "Block 4 2",
+    "parentId": null,
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": "cube",
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "isSoundEmitter": false,
+    "sound": null,
+    "animation": null,
+    "interactable": false,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "part",
+    "position": [
+      -11.050000000000004,
+      6.800000000000002,
+      3.8499999999999983
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      3.4000000000000004,
+      1,
+      3.1
+    ],
+    "color": "#f2f3f3",
+    "material": "Foil",
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
+  },
+  {
+    "id": "cube-7",
+    "name": "Block 3 2",
+    "parentId": null,
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": "cube",
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "isSoundEmitter": false,
+    "sound": null,
+    "animation": null,
+    "interactable": false,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "part",
+    "position": [
+      -13.200000000000003,
+      4.300000000000002,
+      3.9999999999999987
+    ],
+    "rotation": [
+      0,
+      1.5707963267948966,
+      0
+    ],
+    "scale": [
+      3.4000000000000004,
+      4,
+      0.9
+    ],
+    "color": "#f2f3f3",
+    "material": "Asphalt",
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
+  },
+  {
+    "id": "light-9",
+    "name": "SpotLight",
+    "parentId": null,
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": null,
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "isSoundEmitter": false,
+    "sound": null,
+    "animation": null,
+    "interactable": false,
+    "isLight": true,
+    "lightType": "spot",
+    "light": {
+      "type": "spot",
+      "enabled": true,
+      "color": "#ffffff",
+      "brightness": 1,
+      "range": 16,
+      "shadows": false,
+      "angle": 90,
+      "face": "Front"
+    },
+    "type": "light",
+    "position": [
+      -11.000000000000004,
+      7.800000000000003,
+      3.7999999999999976
+    ],
+    "rotation": [
+      -1.5707963267948968,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "color": null,
+    "material": "Asphalt",
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
+  },
+  {
+    "id": "light-11",
+    "name": "PointLight",
+    "parentId": null,
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": null,
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "isSoundEmitter": false,
+    "sound": null,
+    "animation": null,
+    "interactable": false,
+    "isLight": true,
+    "lightType": "point",
+    "light": {
+      "type": "point",
+      "enabled": true,
+      "color": "#ffffff",
+      "brightness": 1,
+      "range": 8,
+      "shadows": false,
+      "angle": 90,
+      "face": "Front"
+    },
+    "type": "light",
+    "position": [
+      -10.900000000000006,
+      6.200000000000002,
+      3.7999999999999976
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "color": null,
+    "material": "Asphalt",
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
+  },
+  {
+    "id": "cube-12",
+    "name": "Block 3 2 2",
+    "parentId": null,
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": "cube",
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "isSoundEmitter": false,
+    "sound": null,
+    "animation": null,
+    "interactable": false,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "part",
+    "position": [
+      -8.900000000000006,
+      4.300000000000002,
+      3.149999999999999
+    ],
+    "rotation": [
+      0,
+      1.5707963267948966,
+      0
+    ],
+    "scale": [
+      1.7000000000000002,
+      4,
+      0.9
+    ],
+    "color": "#f2f3f3",
+    "material": "Basalt",
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
+  },
+  {
+    "id": "cube-14",
+    "name": "Block 3 2 2 2",
+    "parentId": null,
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": "cube",
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "isSoundEmitter": false,
+    "sound": null,
+    "animation": null,
+    "interactable": false,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "part",
+    "position": [
+      -9.1,
+      4.3,
+      4.713191123249349
+    ],
+    "rotation": [
+      0,
+      1.5707963267948966,
+      0
+    ],
+    "scale": [
+      1.7000000000000002,
+      4,
+      0.9
+    ],
+    "color": "#f2f3f3",
+    "material": "Basalt",
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
+  },
+  {
+    "id": "asset-1-2",
+    "name": "robal_run",
+    "parentId": null,
+    "assetId": "asset-mx96schj-3kryc",
     "assetKind": "model",
     "primitiveType": null,
     "isTrigger": false,
@@ -183,9 +601,9 @@
     "light": null,
     "type": "asset",
     "position": [
-      -2,
-      1,
-      8
+      -22,
+      2,
+      -12.213191123249349
     ],
     "rotation": [
       0,
@@ -198,19 +616,19 @@
       1
     ],
     "color": null,
-    "material": null,
+    "material": "Asphalt",
     "transparency": 0,
     "texture": null,
     "physics": null,
     "centered": true
   },
   {
-    "id": "asset-5",
-    "name": "kartki",
+    "id": "cube-1-3",
+    "name": "Block 5",
     "parentId": null,
-    "assetId": "asset-mx9anjfp-w0lby",
-    "assetKind": "model",
-    "primitiveType": null,
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": "cube",
     "isTrigger": false,
     "trigger": null,
     "isEntryPoint": false,
@@ -221,11 +639,11 @@
     "isLight": false,
     "lightType": null,
     "light": null,
-    "type": "asset",
+    "type": "part",
     "position": [
-      6,
-      0,
-      -6
+      -11,
+      4.450000000000001,
+      2.3000000000000003
     ],
     "rotation": [
       0,
@@ -234,8 +652,48 @@
     ],
     "scale": [
       1,
+      1.3,
+      0.1
+    ],
+    "color": null,
+    "material": "Pavement",
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
+  },
+  {
+    "id": "cylinder-5",
+    "name": "Cylinder",
+    "parentId": null,
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": "cylinder",
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "isSoundEmitter": false,
+    "sound": null,
+    "animation": null,
+    "interactable": false,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "part",
+    "position": [
+      -10.830247361402957,
+      3.7000000000000006,
+      1.9636207467850184
+    ],
+    "rotation": [
+      1.5707963267948963,
+      0,
+      0
+    ],
+    "scale": [
+      0.2,
       1,
-      1
+      0.2
     ],
     "color": null,
     "material": null,
