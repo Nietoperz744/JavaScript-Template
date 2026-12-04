@@ -18,14 +18,12 @@ export const INTERACT_EVENT = 'world:interact';
  * subscribe without touching the player code.
  */
 export class InteractionSystem {
-  constructor({ camera, element, placements, isActive, onInteract = null, getNotice = null }) {
+  constructor({ camera, element, placements, isActive, onInteract = null }) {
     this.camera = camera;
     this.element = element;
     this.placements = placements;
     this.isActive = isActive ?? (() => true);
     this.onInteract = onInteract;
-    /** Another system's prompt, e.g. "Put down" while an object is carried. */
-    this.getNotice = getNotice;
     this.raycaster = new THREE.Raycaster();
     this.raycaster.near = 0.05;
     this.raycaster.far = REACH;
@@ -80,17 +78,14 @@ export class InteractionSystem {
   }
 
   /**
-   * The prompt is one element shared by the crosshair target and any system
-   * that owns a temporary action (carrying a prop). Only show it while the
-   * mouse is captured, so it never lingers behind the pause overlay.
+   * Only show the prompt while the mouse is captured, so it never lingers
+   * behind the pause overlay.
    */
   syncPrompt() {
     if (!this.prompt) return;
     const locked = document.pointerLockElement === this.element;
-    const notice = this.getNotice?.() ?? null;
-    this.prompt.hidden = !locked || (!notice && !this.target);
-    const label = notice
-      ?? (this.target?.beingCarried ? 'Put down' : this.target?.carryable ? 'Pick up' : 'Interact');
+    this.prompt.hidden = !locked || !this.target;
+    const label = this.target?.carryable ? 'Pick up' : 'Interact';
     if (this.promptLabel && this.promptLabel.textContent !== label) {
       this.promptLabel.textContent = label;
     }

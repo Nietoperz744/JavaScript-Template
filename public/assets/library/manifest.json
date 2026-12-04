@@ -2353,6 +2353,85 @@
         }
       ],
       "thumbnailPath": "thumbnails/asset-mx9gy1qf-6e8hw.png"
+    },
+    {
+      "id": "asset-mx9jabvp-kpvjn",
+      "name": "Untitled",
+      "kind": "model",
+      "format": "glb",
+      "entry": "Untitled.glb",
+      "hash": "size-59128124",
+      "pieces": 1,
+      "size": 59128124,
+      "createdAt": 1796422017445,
+      "updatedAt": 1796422021251,
+      "files": [
+        {
+          "name": "Untitled.glb",
+          "path": "Untitled.glb",
+          "type": "",
+          "size": 59128124,
+          "storedAs": "models/asset-mx9jabvp-kpvjn/0-Untitled.glb"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9jabvp-kpvjn.png"
+    },
+    {
+      "id": "asset-mx9klc8u-6lq22",
+      "name": "brama",
+      "kind": "model",
+      "format": "obj",
+      "entry": "brama.obj",
+      "hash": "size-1619:size-182051:size-189369:size-30853:size-315401:size-359",
+      "pieces": 1,
+      "size": 719652,
+      "createdAt": 1796424210751,
+      "updatedAt": 1796424214127,
+      "files": [
+        {
+          "name": "brama.obj",
+          "path": "brama.obj",
+          "type": "",
+          "size": 30853,
+          "storedAs": "models/asset-mx9klc8u-6lq22/0-brama.obj"
+        },
+        {
+          "name": "brama.mtl",
+          "path": "brama.mtl",
+          "type": "",
+          "size": 359,
+          "storedAs": "models/asset-mx9klc8u-6lq22/1-brama.mtl"
+        },
+        {
+          "name": "Meshpart1_spec.png",
+          "path": "Meshpart1_spec.png",
+          "type": "image/png",
+          "size": 315401,
+          "storedAs": "models/asset-mx9klc8u-6lq22/2-Meshpart1_spec.png"
+        },
+        {
+          "name": "Meshpart1_emap.png",
+          "path": "Meshpart1_emap.png",
+          "type": "image/png",
+          "size": 1619,
+          "storedAs": "models/asset-mx9klc8u-6lq22/3-Meshpart1_emap.png"
+        },
+        {
+          "name": "Meshpart1_nmap.png",
+          "path": "Meshpart1_nmap.png",
+          "type": "image/png",
+          "size": 189369,
+          "storedAs": "models/asset-mx9klc8u-6lq22/4-Meshpart1_nmap.png"
+        },
+        {
+          "name": "Meshpart1_diff.png",
+          "path": "Meshpart1_diff.png",
+          "type": "image/png",
+          "size": 182051,
+          "storedAs": "models/asset-mx9klc8u-6lq22/5-Meshpart1_diff.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9klc8u-6lq22.png"
     }
   ],
   "materials": [
@@ -30606,5 +30685,5 @@
     }
   ],
   "textures": [],
-  "updatedAt": 1796418086039
+  "updatedAt": 1796424214933
 }

@@ -106,7 +106,6 @@ export class Game {
     this.editor.triggers = this.triggers;
     this.carry = new CarrySystem({
       camera: this.sceneData.camera,
-      player: this.player,
       scene: this.sceneData.scene,
       collisions: this.collisions,
       placements: this.worldPlacements,
@@ -117,7 +116,6 @@ export class Game {
       element: this.container,
       placements: this.worldPlacements,
       isActive: () => Boolean(this.editor?.playing),
-      getNotice: () => this.carry?.promptLabel() ?? null,
     });
     this.player.setEnabled(false);
     this.initPhysicsDebug();

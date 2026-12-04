@@ -1184,8 +1184,8 @@ export class WorldEditor {
       if (!placement || placement.isTrigger || placement.isLight || placement.isEntryPoint
         || placement.isSoundEmitter || placement.isFolder) return;
       this.beginFieldEdit();
-      // A carryable prop can be picked up with E in play; a light nested in it
-      // shines only while it is held.
+      // A carryable prop can be picked up with E in play; everything nested in
+      // it (a projector's spotlight) comes along and stays as authored.
       placement.carryable = this.carryableSelect.value === 'yes';
       this.endFieldEdit();
       this.persist();
