@@ -113,7 +113,7 @@ export function parentLocalBounds(root) {
   const box = new THREE.Box3();
   const walk = (object) => {
     for (const child of object.children) {
-      if (child.userData.lightHelper || child.userData.triggerVolume) continue;
+      if (child.userData.lightHelper || child.userData.triggerVolume || child.userData.soundEmitter) continue;
       if (child.isMesh && child.geometry) {
         if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
         if (child.geometry.boundingBox) {

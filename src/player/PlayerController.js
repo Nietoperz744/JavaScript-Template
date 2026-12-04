@@ -39,6 +39,8 @@ export class PlayerController {
 
     this.verticalVelocity = 0;
     this.grounded = false;
+    /** Distance walked since the last footstep, so steps follow real ground speed. */
+    this.stepDistance = 0;
 
     this.onKeyDown = (event) => {
       if (!this.enabled) return;
@@ -130,6 +132,16 @@ export class PlayerController {
     this.grounded = this.controller.computedGrounded();
     if (this.grounded && this.verticalVelocity < 0) {
       this.verticalVelocity = -GROUND_STICK_SPEED;
+    }
+
+    // Footsteps are paced by distance covered, not by a timer, so they stop
+    // when the player stops and speed up when sprinting.
+    if (this.grounded && moving && this.speed > 0.2) {
+      this.stepDistance += this.speed * dt;
+      if (this.stepDistance >= (this.sprinting ? 2.6 : 1.9)) {
+        this.stepDistance = 0;
+        this.callbacks.onStep?.(this.sprinting);
+      }
     }
   }
 

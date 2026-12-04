@@ -1,0 +1,16 @@
+newmtl L2officepaperdebris0501Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0322335 0.0318 0.03311 
+
+d 1
+
+Ns 255
+
+map_Ka L2officepaperdebris0501_diff.png
+map_Kd L2officepaperdebris0501_diff.png
+map_d L2officepaperdebris0501_diff.png
+
+rbx_alphamode transparent
+

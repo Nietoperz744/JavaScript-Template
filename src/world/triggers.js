@@ -1,4 +1,9 @@
 import * as THREE from 'three';
+import { BUILTIN_SOUNDS, soundLabel } from '../audio/clips.js';
+import { SoundEngine } from '../audio/SoundEngine.js';
+
+export { BUILTIN_SOUNDS, soundLabel };
+export { listAudioClips, saveAudioClip, getAudioClip } from '../audio/clips.js';
 
 /**
  * Trigger volumes: invisible areas placed in edit mode that run one action when
@@ -9,6 +14,7 @@ export const TRIGGER_MODES = [
   { id: 'sound', label: 'SOUND', hint: 'Play a sound effect, change the background music, or stop it.' },
   { id: 'value', label: 'VALUE', hint: 'Change a player value such as move speed or vision.' },
   { id: 'object', label: 'OBJECT', hint: 'Show, hide or toggle another part or model in the world.' },
+  { id: 'animation', label: 'ANIMATION', hint: 'Start or stop an imported GLB/FBX animation on another model.' },
   { id: 'teleport', label: 'TELEPORT', hint: 'Send the player to an entry point somewhere else in the world.' },
   { id: 'scene', label: 'SCENE', hint: 'Switch the lighting to another time of day or mood.' },
 ];
@@ -18,6 +24,7 @@ export const TRIGGER_COLORS = {
   sound: { fill: 0xff8c1a, edge: 0xffc078 },
   value: { fill: 0x22cc6b, edge: 0x8cf5b3 },
   object: { fill: 0x2f7fff, edge: 0x8cc6ff },
+  animation: { fill: 0x9b5cff, edge: 0xd0b3ff },
   teleport: { fill: 0x22cc6b, edge: 0x7cffae },
   scene: { fill: 0xe63b3b, edge: 0xff9c9c },
 };
@@ -79,44 +86,6 @@ export const LIGHTING_CUSTOM_FIELDS = [
   { key: 'outdoorAmbient', label: 'OutdoorAmbient', type: 'color' },
 ];
 
-/**
- * Built-in sounds are synthesised, so a trigger works without importing a file.
- * Notes are [frequency, offset seconds, duration seconds, oscillator type].
- */
-export const BUILTIN_SOUNDS = [
-  {
-    id: 'builtin:chime', label: 'Chime', kind: 'sound',
-    notes: [[523.25, 0, 0.32], [659.25, 0.11, 0.34], [783.99, 0.22, 0.46]],
-  },
-  {
-    id: 'builtin:blip', label: 'Blip', kind: 'sound',
-    notes: [[880, 0, 0.09, 'square']],
-  },
-  {
-    id: 'builtin:powerup', label: 'Power up', kind: 'sound',
-    notes: [[392, 0, 0.1], [523.25, 0.09, 0.1], [659.25, 0.18, 0.1], [783.99, 0.27, 0.24]],
-  },
-  {
-    id: 'builtin:alarm', label: 'Alarm', kind: 'sound',
-    notes: [[466, 0, 0.18, 'sawtooth'], [349, 0.2, 0.18, 'sawtooth'], [466, 0.4, 0.18, 'sawtooth']],
-  },
-  {
-    id: 'builtin:thud', label: 'Thud', kind: 'sound',
-    notes: [[86, 0, 0.3, 'sine']],
-  },
-  {
-    id: 'builtin:calm', label: 'Calm loop', kind: 'music', loop: 6,
-    notes: [[261.63, 0, 1.4, 'sine'], [329.63, 0.9, 1.4, 'sine'], [392, 1.8, 1.6, 'sine'], [329.63, 3, 1.4, 'sine'], [293.66, 3.9, 2, 'sine']],
-  },
-  {
-    id: 'builtin:drive', label: 'Drive loop', kind: 'music', loop: 2.4,
-    notes: [[110, 0, 0.32, 'square'], [220, 0.3, 0.18, 'square'], [146.83, 0.6, 0.32, 'square'], [220, 0.9, 0.18, 'square'], [110, 1.2, 0.32, 'square'], [246.94, 1.5, 0.18, 'square'], [164.81, 1.8, 0.32, 'square'], [220, 2.1, 0.18, 'square']],
-  },
-];
-
-export function soundLabel(id) {
-  return BUILTIN_SOUNDS.find((sound) => sound.id === id)?.label ?? 'No sound';
-}
 
 /* -------------------------------------------------------------------------- */
 /* Config                                                                      */
@@ -126,9 +95,10 @@ export function createTriggerConfig() {
   return {
     mode: 'sound',
     once: false,
-    sound: { action: 'play', clip: 'builtin:chime', name: 'Chime', volume: 0.8, pitch: 1 },
+    sound: { action: 'play', clip: 'builtin:chime', name: 'Chime', volume: 0.8, pitch: 1, spatial: true },
     value: { stat: 'moveSpeed', operation: 'set', amount: 8, revertOnExit: false },
     object: { targetId: null, operation: 'toggle', restoreOnExit: false },
+    animation: { targetId: null, clip: null, action: 'play' },
     teleport: { entryId: null },
     scene: { preset: 'Sunset', custom: null },
   };
@@ -145,6 +115,7 @@ export function normalizeTrigger(raw) {
     sound: { ...base.sound, ...(raw.sound ?? {}) },
     value: { ...base.value, ...(raw.value ?? {}) },
     object: { ...base.object, ...(raw.object ?? {}) },
+    animation: { ...base.animation, ...(raw.animation ?? {}) },
     teleport: { ...base.teleport, ...(raw.teleport ?? {}) },
     scene: { ...base.scene, ...(raw.scene ?? {}) },
   };
@@ -162,6 +133,12 @@ export function normalizeTrigger(raw) {
   }
   trigger.sound.volume = THREE.MathUtils.clamp(Number(trigger.sound.volume) || 0, 0, 1);
   trigger.sound.pitch = THREE.MathUtils.clamp(Number(trigger.sound.pitch) || 1, 0.5, 2);
+  trigger.sound.spatial = trigger.sound.spatial !== false;
+  if (typeof trigger.animation.action !== 'string' || !['play', 'stop'].includes(trigger.animation.action)) {
+    trigger.animation.action = base.animation.action;
+  }
+  if (typeof trigger.animation.targetId !== 'string') trigger.animation.targetId = null;
+  if (typeof trigger.animation.clip !== 'string') trigger.animation.clip = null;
   trigger.value.revertOnExit = Boolean(trigger.value.revertOnExit);
   trigger.object.restoreOnExit = Boolean(trigger.object.restoreOnExit);
   if (!LIGHTING_PRESETS[trigger.scene.preset]) trigger.scene.preset = base.scene.preset;
@@ -202,6 +179,11 @@ export function describeTrigger(raw, placements = []) {
     const name = target?.name || 'no target';
     const verb = trigger.object.operation === 'show' ? 'Show' : trigger.object.operation === 'hide' ? 'Hide' : 'Toggle';
     return `${verb} · ${name}`;
+  }
+  if (trigger.mode === 'animation') {
+    const target = placements.find((item) => item.id === trigger.animation.targetId);
+    const clip = trigger.animation.clip ? ` · ${trigger.animation.clip}` : '';
+    return `${trigger.animation.action === 'stop' ? 'Stop' : 'Play'} animation · ${target?.name || 'no model'}${clip}`;
   }
   if (trigger.mode === 'teleport') {
     const entry = placements.find((item) => item.isEntryPoint && item.id === trigger.teleport.entryId);
@@ -290,174 +272,6 @@ const BOX_MIN = new THREE.Vector3(-0.5, -0.5, -0.5);
 const BOX_MAX = new THREE.Vector3(0.5, 0.5, 0.5);
 
 /* -------------------------------------------------------------------------- */
-/* Audio                                                                       */
-/* -------------------------------------------------------------------------- */
-
-const AUDIO_DB = 'browser-game-audio';
-const AUDIO_STORE = 'clips';
-
-function openAudioDb() {
-  return new Promise((resolve, reject) => {
-    if (typeof indexedDB === 'undefined') {
-      reject(new Error('IndexedDB is unavailable'));
-      return;
-    }
-    const request = indexedDB.open(AUDIO_DB, 1);
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(AUDIO_STORE)) db.createObjectStore(AUDIO_STORE, { keyPath: 'id' });
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-function clipId() {
-  if (globalThis.crypto?.randomUUID) return `clip-${globalThis.crypto.randomUUID()}`;
-  return `clip-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-export async function saveAudioClip({ name, blob }) {
-  const db = await openAudioDb();
-  const record = { id: clipId(), name: name || 'Sound', size: blob.size, blob, createdAt: Date.now() };
-  await new Promise((resolve, reject) => {
-    const request = db.transaction(AUDIO_STORE, 'readwrite').objectStore(AUDIO_STORE).put(record);
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
-  db.close();
-  return { id: record.id, name: record.name };
-}
-
-export async function listAudioClips() {
-  try {
-    const db = await openAudioDb();
-    const records = await new Promise((resolve, reject) => {
-      const request = db.transaction(AUDIO_STORE, 'readonly').objectStore(AUDIO_STORE).getAll();
-      request.onsuccess = () => resolve(request.result ?? []);
-      request.onerror = () => reject(request.error);
-    });
-    db.close();
-    return records.map(({ id, name, size }) => ({ id, name, size }));
-  } catch (error) {
-    console.warn('[Trigger] Could not read imported sounds.', error);
-    return [];
-  }
-}
-
-export async function getAudioClip(id) {
-  const db = await openAudioDb();
-  const record = await new Promise((resolve, reject) => {
-    const request = db.transaction(AUDIO_STORE, 'readonly').objectStore(AUDIO_STORE).get(id);
-    request.onsuccess = () => resolve(request.result ?? null);
-    request.onerror = () => reject(request.error);
-  });
-  db.close();
-  return record;
-}
-
-function playNotes(context, notes, volume, pitch = 1) {
-  const start = context.currentTime + 0.01;
-  for (const [frequency, offset, duration, type = 'triangle'] of notes) {
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = type;
-    oscillator.frequency.setValueAtTime(frequency * pitch, start + offset);
-    const peak = Math.max(0.0002, volume * 0.2);
-    gain.gain.setValueAtTime(0.0001, start + offset);
-    gain.gain.exponentialRampToValueAtTime(peak, start + offset + Math.min(0.03, duration * 0.3));
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + duration);
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start(start + offset);
-    oscillator.stop(start + offset + duration + 0.03);
-  }
-}
-
-class AudioEngine {
-  constructor() {
-    this.context = null;
-    this.musicElement = null;
-    this.musicTimer = null;
-    this.urlCache = new Map();
-  }
-
-  contextOrCreate() {
-    if (this.context) {
-      if (this.context.state === 'suspended') this.context.resume().catch(() => {});
-      return this.context;
-    }
-    const Ctor = window.AudioContext ?? window.webkitAudioContext;
-    if (!Ctor) return null;
-    this.context = new Ctor();
-    return this.context;
-  }
-
-  async clipUrl(id) {
-    if (this.urlCache.has(id)) return this.urlCache.get(id);
-    const record = await getAudioClip(id);
-    if (!record?.blob) return null;
-    const url = URL.createObjectURL(record.blob);
-    this.urlCache.set(id, url);
-    return url;
-  }
-
-  async playSound(id, volume = 0.8, pitch = 1) {
-    if (!id) return;
-    const preset = BUILTIN_SOUNDS.find((sound) => sound.id === id);
-    if (preset) {
-      const context = this.contextOrCreate();
-      if (context) playNotes(context, preset.notes, volume, pitch);
-      return;
-    }
-    const url = await this.clipUrl(id);
-    if (!url) return;
-    const element = new Audio(url);
-    element.volume = volume;
-    element.playbackRate = pitch;
-    element.play().catch(() => {});
-  }
-
-  stopMusic() {
-    if (this.musicTimer) {
-      window.clearInterval(this.musicTimer);
-      this.musicTimer = null;
-    }
-    if (this.musicElement) {
-      this.musicElement.pause();
-      this.musicElement = null;
-    }
-  }
-
-  async playMusic(id, volume = 0.8, pitch = 1) {
-    this.stopMusic();
-    if (!id) return;
-    const preset = BUILTIN_SOUNDS.find((sound) => sound.id === id);
-    if (preset) {
-      const context = this.contextOrCreate();
-      if (!context) return;
-      const loop = Math.max(1, preset.loop ?? 4);
-      const play = () => playNotes(context, preset.notes, volume * 0.8, pitch);
-      play();
-      this.musicTimer = window.setInterval(play, loop * 1000);
-      return;
-    }
-    const url = await this.clipUrl(id);
-    if (!url) return;
-    const element = new Audio(url);
-    element.loop = true;
-    element.volume = volume;
-    element.playbackRate = pitch;
-    this.musicElement = element;
-    element.play().catch(() => {});
-  }
-
-  stopAll() {
-    this.stopMusic();
-    if (this.context?.state === 'running') this.context.suspend().catch(() => {});
-  }
-}
-
-/* -------------------------------------------------------------------------- */
 /* Runtime                                                                     */
 /* -------------------------------------------------------------------------- */
 
@@ -485,7 +299,7 @@ function blendLighting(from, to, t) {
 }
 
 export class TriggerSystem {
-  constructor({ placements, player, camera, scene, renderer, sun, hemisphere, editor }) {
+  constructor({ placements, player, camera, scene, renderer, sun, hemisphere, editor, audio, animations }) {
     this.placements = placements;
     this.player = player;
     this.camera = camera;
@@ -494,7 +308,8 @@ export class TriggerSystem {
     this.sun = sun;
     this.hemisphere = hemisphere;
     this.editor = editor ?? null;
-    this.audio = new AudioEngine();
+    this.audio = audio ?? new SoundEngine({ camera });
+    this.animations = animations ?? null;
     this.inside = new Set();
     this.firedOnce = new Set();
     this.originalVisibility = new Map();
@@ -504,6 +319,7 @@ export class TriggerSystem {
     this.box = new THREE.Box3();
     this.point = new THREE.Vector3();
     this.teleportPoint = new THREE.Vector3();
+    this.soundPoint = new THREE.Vector3();
   }
 
   triggers() {
@@ -553,10 +369,30 @@ export class TriggerSystem {
 
   fire(placement, trigger = normalizeTrigger(placement.trigger)) {
     if (trigger.mode === 'sound') {
-      const { action, clip, volume, pitch } = trigger.sound;
-      if (action === 'stop') this.audio.stopMusic();
-      else if (action === 'music') this.audio.playMusic(clip, volume, pitch);
-      else this.audio.playSound(clip, volume, pitch);
+      const { action, clip, volume, pitch, spatial } = trigger.sound;
+      if (action === 'stop') {
+        this.audio.stopMusic();
+        return;
+      }
+      let position = null;
+      if (spatial !== false && placement.root) {
+        placement.root.updateWorldMatrix(true, false);
+        placement.root.getWorldPosition(this.soundPoint);
+        position = this.soundPoint.clone();
+      }
+      if (action === 'music') this.audio.playMusic(clip, volume, pitch);
+      else this.audio.playSound(clip, volume, pitch, position);
+      return;
+    }
+    if (trigger.mode === 'animation') {
+      const target = this.placements.find((item) => item.id === trigger.animation.targetId);
+      if (!target) return;
+      if (trigger.animation.action === 'stop') {
+        this.animations?.stop(target, trigger.animation.clip || null);
+        return;
+      }
+      const clip = trigger.animation.clip || this.animations?.ownerOf?.(target)?.animation?.clip || null;
+      this.animations?.play(target, clip, { restart: true });
       return;
     }
     if (trigger.mode === 'value') {

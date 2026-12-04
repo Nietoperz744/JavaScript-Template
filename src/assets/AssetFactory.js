@@ -1,10 +1,22 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { prepareTexture } from './texturePipeline.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 
-export const MODEL_FORMATS = ['glb', 'gltf', 'obj'];
+export const MODEL_FORMATS = ['glb', 'gltf', 'obj', 'fbx'];
+
+/**
+ * Skinned models cannot use Object3D.clone (bones would point at the original
+ * skeleton), so every placement clone goes through SkeletonUtils.
+ */
+export function cloneModelRoot(root) {
+  const clone = cloneSkinned(root);
+  if (Array.isArray(root.animations)) clone.animations = root.animations;
+  return clone;
+}
 export const IMAGE_FORMATS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'];
 
 export function formatOf(name = '') {
@@ -85,7 +97,10 @@ export class AssetFactory {
     const template = await this.getTemplate(record);
     const root = new THREE.Group();
     root.name = record.name || record.id;
-    root.add(template.root.clone(true));
+    const model = cloneModelRoot(template.root);
+    root.add(model);
+    // Animation clips are immutable and shared; every placement keeps a handle.
+    root.animations = template.animations ?? [];
     return root;
   }
 
@@ -96,16 +111,24 @@ export class AssetFactory {
       ?? record.files[0];
     const format = formatOf(entry.name);
 
-    if (format !== 'glb' && format !== 'gltf' && format !== 'obj') {
+    if (!MODEL_FORMATS.includes(format)) {
       throw new Error(`Unsupported model format ".${format}"`);
     }
 
     let model;
+    let animations = [];
     if (format === 'glb' || format === 'gltf') {
       const loader = new GLTFLoader(manager);
       const data = format === 'glb' ? await entry.blob.arrayBuffer() : await entry.blob.text();
       const gltf = await loader.parseAsync(data, '');
       model = gltf.scene;
+      animations = gltf.animations ?? [];
+    } else if (format === 'fbx') {
+      // FBX keeps its animation stack; textures referenced by the file are
+      // resolved through the same blob URL manager as glTF sidecars.
+      const loader = new FBXLoader(manager);
+      model = loader.parse(await entry.blob.arrayBuffer(), '');
+      animations = model.animations ?? [];
     } else {
       const loader = new OBJLoader(manager);
       const mtl = record.files.find((file) => formatOf(file.name) === 'mtl');
@@ -133,7 +156,10 @@ export class AssetFactory {
     // Textures are decoded by the time the loaders resolve; release the URLs later
     // so any late async texture still has a chance to finish.
     setTimeout(() => created.forEach((url) => URL.revokeObjectURL(url)), 8000);
-    return { root };
+    if (animations.length) {
+      console.info(`[Assets] "${record.name}" contains ${animations.length} animation clip(s): ${animations.map((clip) => clip.name).join(', ')}`);
+    }
+    return { root, animations };
   }
 
   async buildDecal(record) {

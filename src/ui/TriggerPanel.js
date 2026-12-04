@@ -243,6 +243,7 @@ export class TriggerPanel {
     if (trigger.mode === 'sound') this.renderSound(fields, trigger);
     else if (trigger.mode === 'value') this.renderValue(fields, trigger);
     else if (trigger.mode === 'object') this.renderObject(fields, trigger);
+    else if (trigger.mode === 'animation') this.renderAnimation(fields, trigger);
     else if (trigger.mode === 'teleport') this.renderTeleport(fields, trigger);
     else this.renderScene(fields, trigger);
 
@@ -318,6 +319,15 @@ export class TriggerPanel {
     container.appendChild(tools);
 
     this.customizeBlock(container, trigger, 'sound', (body) => {
+      body.appendChild(this.checkField(
+        '3D SOUND',
+        'Play from the trigger\'s position so it pans and bounces off nearby walls. Off plays it flat in your ears.',
+        sound.spatial !== false,
+        (checked) => {
+          sound.spatial = checked;
+          this.commit();
+        },
+      ));
       const pitchRow = document.createElement('label');
       pitchRow.className = 'trigger-field';
       const pitchLabel = document.createElement('span');
@@ -465,6 +475,80 @@ export class TriggerPanel {
     const note = document.createElement('p');
     note.className = 'trigger-note';
     note.textContent = 'Models and parts keep their saved visibility whenever play restarts.';
+    container.appendChild(note);
+  }
+
+  renderAnimation(container, trigger) {
+    const config = trigger.animation;
+    const animations = this.editor.animations;
+    const targets = this.editor.placements.filter((item) => animations?.clipsFor?.(item)?.length);
+    const options = targets.map((item) => [item.id, item.name || this.editor.displayName(item)]);
+    if (config.targetId && !options.some(([id]) => id === config.targetId)) {
+      options.unshift([config.targetId, 'Missing model']);
+    }
+    container.appendChild(this.row('Target', this.select(
+      options.length ? options : [['', 'No animated model']],
+      config.targetId ?? '',
+      (next) => {
+        config.targetId = next || null;
+        const target = targets.find((item) => item.id === next);
+        const clips = animations?.clipsFor?.(target) ?? [];
+        config.clip = clips[0]?.name ?? null;
+        this.commit();
+        this.render();
+      },
+    )));
+
+    const target = targets.find((item) => item.id === config.targetId);
+    const clips = animations?.clipsFor?.(target) ?? [];
+    const clipOptions = clips.map((clip) => [clip.name, clip.name]);
+    if (config.clip && !clipOptions.some(([name]) => name === config.clip)) {
+      clipOptions.unshift([config.clip, `${config.clip} (missing)`]);
+    }
+    container.appendChild(this.row('Clip', this.select(
+      clipOptions.length ? clipOptions : [['', 'No clips in model']],
+      config.clip ?? '',
+      (next) => {
+        config.clip = next || null;
+        this.commit();
+      },
+    )));
+
+    container.appendChild(this.row('Action', this.select(
+      [['play', 'Start / restart'], ['stop', 'Stop']],
+      config.action,
+      (next) => {
+        config.action = next;
+        this.commit();
+      },
+    )));
+
+    const tools = document.createElement('div');
+    tools.className = 'trigger-inline';
+    const selectButton = document.createElement('button');
+    selectButton.type = 'button';
+    selectButton.className = 'material-btn';
+    selectButton.textContent = 'SELECT MODEL';
+    selectButton.addEventListener('click', () => {
+      if (target) this.editor.select(target);
+    });
+    const preview = document.createElement('button');
+    preview.type = 'button';
+    preview.className = 'material-btn';
+    preview.textContent = 'PREVIEW';
+    preview.addEventListener('click', () => {
+      if (!target) return;
+      if (config.action === 'stop') this.editor.animations?.stop(target, config.clip || null);
+      else this.editor.animations?.play(target, config.clip || null, { restart: true });
+    });
+    tools.append(selectButton, preview);
+    container.appendChild(tools);
+
+    const note = document.createElement('p');
+    note.className = 'trigger-note';
+    note.textContent = clips.length
+      ? `This model contains ${clips.length} animation clip${clips.length === 1 ? '' : 's'}. Play mode starts the clip when the player enters the volume.`
+      : 'Import a GLB, GLTF or FBX that contains animation clips to use this trigger.';
     container.appendChild(note);
   }
 

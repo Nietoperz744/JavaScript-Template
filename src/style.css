@@ -543,3 +543,94 @@ body.panel-resizing.resizing-row * { cursor: row-resize !important; }
   padding: 1px 5px; border: 1px solid #ffffff33; color: #9fb0c2;
   font-size: 8px; letter-spacing: .05em;
 }
+
+/* ------------------------------------------------------------------ */
+/* Map import confirmation                                             */
+/* ------------------------------------------------------------------ */
+
+.map-import-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 10, 12, 0.62);
+  backdrop-filter: blur(3px);
+}
+
+.map-import-dialog[hidden] {
+  display: none;
+}
+
+.map-import-card {
+  width: min(480px, calc(100vw - 32px));
+  border: 1px solid #2f353b;
+  border-radius: 10px;
+  background: #1b1f23;
+  color: #e8edf2;
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.map-import-card .panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid #2a3036;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.map-import-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.map-import-summary {
+  color: #cfd9e2;
+}
+
+.map-import-warning {
+  color: #ff8f8f;
+}
+
+.map-import-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid #2a3036;
+  background: #171a1e;
+}
+
+.map-import-footer button {
+  padding: 8px 14px;
+  border: 1px solid #3a424a;
+  border-radius: 6px;
+  background: #23282e;
+  color: #e8edf2;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.map-import-footer .map-import-confirm {
+  border-color: #b3362e;
+  background: #c43a30;
+  color: #fff;
+}
+
+.map-import-footer .map-import-confirm:hover {
+  background: #d64439;
+}
+
+.prop-line[hidden] {
+  display: none;
+}

@@ -1,10 +1,14 @@
 import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { AssetImporter } from '../assets/AssetImporter.js';
+import { cloneModelRoot } from '../assets/AssetFactory.js';
 import { AssetPanel } from '../ui/AssetPanel.js';
 import { MaterialManager } from '../ui/MaterialManager.js';
 import { TriggerPanel } from '../ui/TriggerPanel.js';
 import { TRIGGER_MODES, applyTriggerAppearance, createEntryPointObject, createTriggerConfig, createTriggerObject, describeTrigger, normalizeTrigger } from './triggers.js';
+import { SOUND_COLOR, createSoundEmitterConfig, createSoundEmitterObject, describeSoundEmitter, normalizeSoundEmitter } from './sounds.js';
+import { normalizeAnimationConfig } from '../animation/AnimationSystem.js';
+import { BUILTIN_SOUNDS, soundLabel, listAudioClips, saveAudioClip } from '../audio/clips.js';
 import {
   LIGHT_FACES,
   LIGHT_LABELS,
@@ -92,6 +96,8 @@ const TRIGGER_ICON = svg(`<path d="M4.6 6.4 12 2.6l7.4 3.8v9.4L12 21.4 4.6 17.2z
 const TRIGGER_SETTINGS_ICON = svg(`<path d="M5 6.4h14M5 12h14M5 17.6h14" ${stroke}/><circle cx="9" cy="6.4" r="2" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.4"/><circle cx="15" cy="12" r="2" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="17.6" r="2" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.4"/>`);
 const TELEPORT_ICON = svg(`<path d="M3.6 7.2 8.6 4.4l5 2.8v7.2l-5 2.8-5-2.8z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M13.6 12h7M17.8 9.2 20.6 12l-2.8 2.8" ${stroke}/>`);
 const ENTRY_POINT_ICON = svg(`<path d="M12 3.4v10.8M8.4 10.6 12 14.2l3.6-3.6" ${stroke}/><path d="M4.4 17.2h15.2M4.4 20.2h15.2" ${stroke}/><circle cx="12" cy="3.4" r="1.6" fill="currentColor" fill-opacity=".4" stroke="currentColor" stroke-width="1.2"/>`);
+const SOUND_ICON = svg(`<path d="M4.2 9.4h3.2L12 5.6v12.8L7.4 14.6H4.2z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M15.4 8.2a5.2 5.2 0 0 1 0 7.6M18.2 5.6a8.8 8.8 0 0 1 0 12.8" ${stroke}/>`);
+const ANIMATION_ICON = svg(`<circle cx="6" cy="17.4" r="2.4" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="1.3"/><circle cx="17.4" cy="6.4" r="2.4" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="1.3"/><path d="m8.2 16.2 7-7.8M11.4 12.4h3.2V8.4" ${stroke}/>`);
 const POINT_LIGHT_ICON = svg(`<circle cx="12" cy="12" r="3.6" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="1.4"/><path d="M12 3v2.4M12 18.6V21M3.6 12h2.4M18 12h2.4M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7" ${stroke}/>`);
 const SPOT_LIGHT_ICON = svg(`<path d="M8.4 3.6h7.2l2.6 4.2H5.8z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10.6 8.4h2.8L6.6 20.4l-1.8-1z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`);
 
@@ -339,6 +345,17 @@ export function applyTextureWrap(root, placement, render = null) {
 
   root.traverse((object) => {
     if (!object.isMesh || !object.geometry || object.userData.decalOverlay) return;
+    // Clones (duplicate, paste, another placement of the same asset) share the
+    // source geometry. Give each mesh its own copy before touching UVs, or
+    // scaling one part rescales every other part built from that geometry.
+    if (object.userData.wrapGeometry !== object.geometry) {
+      const clone = object.geometry.clone();
+      clone.userData = {};
+      const sourceBase = object.geometry.userData.baseUv;
+      if (sourceBase) clone.userData.baseUv = Float32Array.from(sourceBase);
+      object.geometry = clone;
+      object.userData.wrapGeometry = clone;
+    }
     const uv = object.geometry.attributes.uv;
     if (!uv) return;
     if (!object.geometry.userData.baseUv) {
@@ -392,7 +409,7 @@ export function applyAppearance(root, placement) {
   // Decals keep their alpha channel even when the transparency slider is at 0.
   const decal = placement.assetKind === 'decal';
 
-  if (placement.isTrigger || placement.isLight || placement.isEntryPoint) return;
+  if (placement.isTrigger || placement.isLight || placement.isEntryPoint || placement.isSoundEmitter) return;
 
   root.traverse((object) => {
     if (!object.isMesh) return;
@@ -430,7 +447,7 @@ export function applyAppearance(root, placement) {
 function isEditorHelper(object) {
   let node = object;
   while (node) {
-    if (node.userData?.lightHelper || node.userData?.triggerVolume) return true;
+    if (node.userData?.lightHelper || node.userData?.triggerVolume || node.userData?.soundEmitter) return true;
     node = node.parent;
   }
   return false;
@@ -459,6 +476,13 @@ export class WorldEditor {
     this.physics = physics ?? null;
     this.collisions = collisions ?? null;
     this.materialRegistry = materialRegistry ?? null;
+    /** Set by the Game: animation mixers, the audio engine and world emitters. */
+    this.animations = null;
+    this.sounds = null;
+    this.soundSystem = null;
+    this.soundClips = [];
+    this.soundPreview = { placement: null, handle: null };
+    this.mapImportLayout = null;
     this.materialManager = null;
     this.materialThumbnails = materialRegistry ? new MaterialThumbnails(materialRegistry) : null;
     this.enabled = false;
@@ -509,6 +533,7 @@ export class WorldEditor {
     this.camera.position.set(0, 5, 12);
     this.camera.lookAt(this.cameraTarget);
     this.viewportShift = 0;
+    this.viewportSize = '';
     this.cameraSpherical.setFromVector3(this.camera.position.clone().sub(this.cameraTarget));
 
     this.helpers = [];
@@ -722,6 +747,7 @@ export class WorldEditor {
                 <span class="ribbon-label">Logic</span>
                 <div class="ribbon-buttons">
                   <button class="ribbon-btn" data-action="open-triggers" title="Configure trigger actions">${TRIGGER_SETTINGS_ICON}<span>TRIGGERS</span></button>
+                  <button class="ribbon-btn" data-action="add-sound" title="Insert a sound emitter">${SOUND_ICON}<span>SOUND</span></button>
                 </div>
               </div>
 
@@ -767,6 +793,7 @@ export class WorldEditor {
                 <span class="ribbon-label">Assets</span>
                 <div class="ribbon-buttons">
                   <button class="ribbon-btn" data-action="import-files" title="Import meshes, OBJ or images">${ACTION_ICONS.import}<span>IMPORT</span></button>
+                  <button class="ribbon-btn" data-action="import-map" title="Load a saved map-layout.json (replaces the whole map)">${ACTION_ICONS.paste}<span>IMPORT MAP</span></button>
                   <button class="ribbon-btn" data-action="toggle-assets" title="Show or hide the asset inventory">${ACTION_ICONS.assets}<span>ASSETS</span></button>
                 </div>
               </div>
@@ -869,6 +896,28 @@ export class WorldEditor {
                 <option value="yes">Yes</option>
               </select>
             </div>
+            <div class="prop-line animation-line">
+              <span class="prop-key">Animation</span>
+              <select class="prop-animation service-select"></select>
+            </div>
+            <div class="prop-line animation-line">
+              <span class="prop-key">Autoplay</span>
+              <select class="prop-animation-autoplay service-select">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+            <div class="prop-line animation-line">
+              <span class="prop-key">Loop</span>
+              <select class="prop-animation-loop service-select">
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+            <div class="prop-line animation-line">
+              <span class="prop-key">Preview</span>
+              <button type="button" class="material-btn prop-animation-preview" data-action="preview-animation">PLAY</button>
+            </div>
 
             <details class="prop-group" open>
               <summary>Transform</summary>
@@ -929,6 +978,7 @@ export class WorldEditor {
             <div class="props-service" hidden></div>
             <div class="props-trigger" hidden></div>
             <div class="props-light" hidden></div>
+            <div class="props-sound" hidden></div>
 
             <details class="prop-group">
               <summary>Shortcuts</summary>
@@ -954,6 +1004,20 @@ export class WorldEditor {
       </div>
 
       <div class="editor-marquee" hidden></div>
+
+      <div class="map-import-dialog" hidden>
+        <div class="map-import-card" role="dialog" aria-label="Import map">
+          <header class="panel-header"><span>IMPORT MAP</span><button class="map-import-close" type="button" title="Cancel">✕</button></header>
+          <div class="map-import-body">
+            <p class="map-import-summary">Choose the map-layout.json you saved from this editor.</p>
+            <p class="map-import-warning">Importing deletes your entire current map, including every part, model, trigger, sound and light. This cannot be undone.</p>
+          </div>
+          <footer class="map-import-footer">
+            <button type="button" class="map-import-cancel">CANCEL</button>
+            <button type="button" class="map-import-confirm">DELETE MAP &amp; IMPORT</button>
+          </footer>
+        </div>
+      </div>
     `;
     this.root.classList.add('menu-open');
     document.body.appendChild(this.root);
@@ -983,6 +1047,11 @@ export class WorldEditor {
     this.nameInput = this.root.querySelector('.prop-name');
     this.interactableLine = this.root.querySelector('.interactable-line');
     this.interactableSelect = this.root.querySelector('.prop-interactable');
+    this.animationLines = [...this.root.querySelectorAll('.animation-line')];
+    this.animationSelect = this.root.querySelector('.prop-animation');
+    this.animationAutoplay = this.root.querySelector('.prop-animation-autoplay');
+    this.animationLoop = this.root.querySelector('.prop-animation-loop');
+    this.animationPreview = this.root.querySelector('.prop-animation-preview');
     this.colorInput = this.root.querySelector('.prop-color');
     this.colorValue = this.root.querySelector('.prop-color-value');
     this.propsObject = this.root.querySelector('.props-object');
@@ -999,6 +1068,9 @@ export class WorldEditor {
     this.initTextureUi();
     this.initTriggerUi();
     this.initLightUi();
+    this.initSoundUi();
+    this.initAnimationUi();
+    this.initMapImportUi();
     this.undoButton = this.root.querySelector('[data-action="undo"]');
     this.redoButton = this.root.querySelector('[data-action="redo"]');
     this.marqueeElement = this.root.querySelector('.editor-marquee');
@@ -1718,6 +1790,423 @@ export class WorldEditor {
     }
   }
 
+  /** Sound emitters are editor markers; play mode hides them completely. */
+  setSoundEmittersVisible(visible) {
+    for (const placement of this.placements) {
+      if (!placement.isSoundEmitter || !placement.root) continue;
+      placement.root.visible = visible;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Sound emitters                                                     */
+  /* ------------------------------------------------------------------ */
+
+  initSoundUi() {
+    this.propsSound = this.root.querySelector('.props-sound');
+    if (!this.propsSound) return;
+    this.propsSound.innerHTML = `
+      <span class="editor-eyebrow">SOUND</span>
+      <p class="service-hint">Plays a clip from this point in the world. During play the engine pans it in 3D and casts rays at nearby walls for occlusion and reverb.</p>
+      <div class="prop-line service-line">
+        <span class="prop-key">Clip</span>
+        <select class="prop-sound-clip service-select"></select>
+      </div>
+      <div class="prop-line service-line">
+        <span class="prop-key">Volume</span>
+        <input class="prop-sound-volume" type="range" min="0" max="100" step="1" value="80">
+        <span class="prop-sound-volume-value">80%</span>
+      </div>
+      <div class="prop-line service-line">
+        <span class="prop-key">Pitch</span>
+        <input class="prop-sound-pitch" type="range" min="50" max="200" step="5" value="100">
+        <span class="prop-sound-pitch-value">100%</span>
+      </div>
+      <div class="prop-line service-line">
+        <span class="prop-key">Range</span>
+        <input class="prop-sound-range prop-input" type="number" min="1" max="200" step="1" value="30">
+      </div>
+      <div class="prop-line service-line">
+        <span class="prop-key">Loop</span>
+        <input class="prop-sound-loop service-check" type="checkbox" checked>
+      </div>
+      <div class="prop-line service-line">
+        <span class="prop-key">Autoplay</span>
+        <input class="prop-sound-autoplay service-check" type="checkbox">
+      </div>
+      <div class="prop-line service-line">
+        <span class="prop-key">Walls</span>
+        <input class="prop-sound-occlude service-check" type="checkbox" checked>
+      </div>
+      <div class="trigger-inline">
+        <button type="button" class="material-btn sound-preview-btn">PREVIEW</button>
+        <button type="button" class="material-btn sound-import-btn">IMPORT AUDIO</button>
+      </div>
+    `;
+    this.soundClipSelect = this.propsSound.querySelector('.prop-sound-clip');
+    this.soundVolumeInput = this.propsSound.querySelector('.prop-sound-volume');
+    this.soundVolumeValue = this.propsSound.querySelector('.prop-sound-volume-value');
+    this.soundPitchInput = this.propsSound.querySelector('.prop-sound-pitch');
+    this.soundPitchValue = this.propsSound.querySelector('.prop-sound-pitch-value');
+    this.soundRangeInput = this.propsSound.querySelector('.prop-sound-range');
+    this.soundLoopInput = this.propsSound.querySelector('.prop-sound-loop');
+    this.soundAutoplayInput = this.propsSound.querySelector('.prop-sound-autoplay');
+    this.soundOccludeInput = this.propsSound.querySelector('.prop-sound-occlude');
+    this.soundPreviewButton = this.propsSound.querySelector('.sound-preview-btn');
+    this.soundImportButton = this.propsSound.querySelector('.sound-import-btn');
+
+    this.soundFileInput = document.createElement('input');
+    this.soundFileInput.type = 'file';
+    this.soundFileInput.accept = 'audio/*';
+    this.soundFileInput.hidden = true;
+    this.root.appendChild(this.soundFileInput);
+    this.soundFileInput.addEventListener('change', () => this.importSoundFile());
+    this.soundImportButton.addEventListener('click', () => this.soundFileInput.click());
+    this.soundPreviewButton.addEventListener('click', () => this.toggleSoundPreview());
+
+    this.soundClipSelect.addEventListener('change', () => {
+      const placement = this.selected;
+      if (!placement?.isSoundEmitter) return;
+      const config = normalizeSoundEmitter(placement.sound);
+      config.clip = this.soundClipSelect.value;
+      config.name = BUILTIN_SOUNDS.find((item) => item.id === config.clip)?.label
+        ?? this.soundClips.find((clip) => clip.id === config.clip)?.name
+        ?? 'Sound';
+      placement.sound = config;
+      this.afterSoundChange(placement);
+    });
+    this.soundVolumeInput.addEventListener('input', () => {
+      const placement = this.selected;
+      if (!placement?.isSoundEmitter) return;
+      const config = normalizeSoundEmitter(placement.sound);
+      config.volume = Number(this.soundVolumeInput.value) / 100;
+      placement.sound = config;
+      this.soundVolumeValue.textContent = `${this.soundVolumeInput.value}%`;
+      this.afterSoundChange(placement, true);
+    });
+    this.soundPitchInput.addEventListener('input', () => {
+      const placement = this.selected;
+      if (!placement?.isSoundEmitter) return;
+      const config = normalizeSoundEmitter(placement.sound);
+      config.pitch = Number(this.soundPitchInput.value) / 100;
+      placement.sound = config;
+      this.soundPitchValue.textContent = `${this.soundPitchInput.value}%`;
+      this.afterSoundChange(placement, true);
+    });
+    this.soundRangeInput.addEventListener('change', () => {
+      const placement = this.selected;
+      if (!placement?.isSoundEmitter) return;
+      const config = normalizeSoundEmitter(placement.sound);
+      config.range = Number(this.soundRangeInput.value) || 30;
+      placement.sound = normalizeSoundEmitter(config);
+      this.soundRangeInput.value = String(placement.sound.range);
+      this.afterSoundChange(placement);
+    });
+    for (const [input, key] of [
+      [this.soundLoopInput, 'loop'],
+      [this.soundAutoplayInput, 'autoplay'],
+      [this.soundOccludeInput, 'occlude'],
+    ]) {
+      input.addEventListener('change', () => {
+        const placement = this.selected;
+        if (!placement?.isSoundEmitter) return;
+        placement.sound = normalizeSoundEmitter({ ...placement.sound, [key]: input.checked });
+        this.afterSoundChange(placement, true);
+      });
+    }
+
+    listAudioClips().then((clips) => {
+      this.soundClips = clips;
+      this.syncSoundRows(this.selected);
+    });
+  }
+
+  afterSoundChange(placement, restartPreview = false) {
+    this.persist();
+    this.refreshExplorer();
+    if (restartPreview && this.soundPreview.placement === placement) {
+      this.stopSoundPreview();
+      this.playSoundPreview(placement);
+    }
+    if (this.soundSystem?.isPlaying(placement)) this.soundSystem.playEmitter(placement);
+  }
+
+  soundClipOptions() {
+    return [
+      ...BUILTIN_SOUNDS.map((sound) => [sound.id, `${sound.label} · built-in`]),
+      ...this.soundClips.map((clip) => [clip.id, `${clip.name} · imported`]),
+    ];
+  }
+
+  syncSoundRows(placement) {
+    const isSound = Boolean(placement?.isSoundEmitter);
+    if (this.propsSound) this.propsSound.hidden = !isSound;
+    if (!isSound || !this.soundClipSelect) return;
+    const config = normalizeSoundEmitter(placement.sound);
+    const options = this.soundClipOptions();
+    if (!options.some(([id]) => id === config.clip)) options.push([config.clip, `${config.name || 'Missing clip'} (missing)`]);
+    this.soundClipSelect.replaceChildren(...options.map(([id, label]) => {
+      const option = document.createElement('option');
+      option.value = id;
+      option.textContent = label;
+      return option;
+    }));
+    if (document.activeElement !== this.soundClipSelect) this.soundClipSelect.value = config.clip;
+    if (document.activeElement !== this.soundVolumeInput) this.soundVolumeInput.value = String(Math.round(config.volume * 100));
+    this.soundVolumeValue.textContent = `${Math.round(config.volume * 100)}%`;
+    if (document.activeElement !== this.soundPitchInput) this.soundPitchInput.value = String(Math.round(config.pitch * 100));
+    this.soundPitchValue.textContent = `${Math.round(config.pitch * 100)}%`;
+    if (document.activeElement !== this.soundRangeInput) this.soundRangeInput.value = String(config.range);
+    this.soundLoopInput.checked = config.loop;
+    this.soundAutoplayInput.checked = config.autoplay;
+    this.soundOccludeInput.checked = config.occlude;
+    this.soundPreviewButton.textContent = this.soundPreview.placement === placement ? 'STOP' : 'PREVIEW';
+  }
+
+  async importSoundFile() {
+    const file = this.soundFileInput.files?.[0];
+    this.soundFileInput.value = '';
+    const placement = this.selected;
+    if (!file || !placement?.isSoundEmitter) return;
+    try {
+      const record = await saveAudioClip({ name: file.name.replace(/\.[^.]+$/, ''), blob: file });
+      this.soundClips = await listAudioClips();
+      const config = normalizeSoundEmitter(placement.sound);
+      config.clip = record.id;
+      config.name = record.name;
+      placement.sound = config;
+      this.afterSoundChange(placement, true);
+      this.syncProperties();
+    } catch (error) {
+      console.error('[Editor] Could not import the audio file.', error);
+    }
+  }
+
+  playSoundPreview(placement) {
+    if (!placement || !this.sounds) return;
+    this.stopSoundPreview();
+    const config = normalizeSoundEmitter(placement.sound);
+    placement.root.updateWorldMatrix(true, false);
+    const position = placement.root.getWorldPosition(new THREE.Vector3());
+    const handle = this.sounds.play({
+      clipId: config.clip,
+      position,
+      volume: config.volume,
+      pitch: config.pitch,
+      loop: false,
+      maxDistance: config.range,
+      occlude: config.occlude,
+    });
+    this.soundPreview = { placement, handle };
+    if (this.soundPreviewButton) this.soundPreviewButton.textContent = 'STOP';
+  }
+
+  stopSoundPreview() {
+    this.soundPreview.handle?.stop?.(0.1);
+    this.soundPreview = { placement: null, handle: null };
+    if (this.soundPreviewButton) this.soundPreviewButton.textContent = 'PREVIEW';
+  }
+
+  toggleSoundPreview() {
+    const placement = this.selected;
+    if (!placement?.isSoundEmitter) return;
+    if (this.soundPreview.placement === placement) this.stopSoundPreview();
+    else this.playSoundPreview(placement);
+  }
+
+  addSoundEmitter() {
+    const parent = this.insertionParent(true);
+    const reference = this.selected;
+    const position = parent
+      ? [0, 0, 0]
+      : reference
+        ? [reference.position[0] + 2, reference.position[1], reference.position[2]]
+        : [this.camera.position.x, 1.5, this.camera.position.z - 5];
+    const root = createSoundEmitterObject();
+    const placement = {
+      id: this.uniqueId(`sound-${++this.primitiveSerial}`),
+      name: this.uniqueName('Sound'),
+      assetId: null,
+      primitiveType: null,
+      isModel: false,
+      isFolder: false,
+      isSoundEmitter: true,
+      sound: createSoundEmitterConfig(),
+      position: [...position],
+      rotation: [0, 0, 0],
+      scale: [1.6, 1.6, 1.6],
+      color: null,
+      transparency: 0,
+      parent: parent ?? null,
+      parentId: parent ? parent.id : null,
+      children: [],
+      root,
+    };
+    root.name = placement.name;
+    root.position.fromArray(placement.position);
+    root.scale.fromArray(placement.scale);
+    this.insertPlacement(placement);
+    if (parent) {
+      const bounds = parentLocalBounds(root);
+      if (bounds) root.position.copy(bounds.getCenter(new THREE.Vector3()));
+      this.collapsed.delete(parent.id);
+    }
+    this.select(placement);
+    this.persist();
+    this.refreshExplorer();
+    this.pushHistory({
+      type: 'structure',
+      undo: () => {
+        this.removePlacement(placement);
+        this.persist();
+        this.refreshExplorer();
+        this.syncProperties();
+      },
+      redo: () => {
+        this.insertPlacement(placement);
+        this.select(placement);
+        this.persist();
+        this.refreshExplorer();
+      },
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Animation                                                          */
+  /* ------------------------------------------------------------------ */
+
+  animationTarget(placement = this.selected) {
+    if (!placement || !this.animations) return null;
+    const owner = this.animations.ownerOf(placement);
+    return owner && this.animations.clipsFor(owner).length ? owner : null;
+  }
+
+  initAnimationUi() {
+    this.animationSelect?.addEventListener('change', () => {
+      const target = this.animationTarget();
+      if (!target) return;
+      this.setAnimationValue({ clip: this.animationSelect.value });
+      if (this.animationPreviewing === target) {
+        this.animations?.play(target, this.animationSelect.value, { restart: true });
+      }
+    });
+    this.animationAutoplay?.addEventListener('change', () => {
+      this.setAnimationValue({ autoplay: this.animationAutoplay.value === 'yes' });
+    });
+    this.animationLoop?.addEventListener('change', () => {
+      this.setAnimationValue({ loop: this.animationLoop.value === 'yes' });
+    });
+  }
+
+  syncAnimationRows(placement) {
+    const target = this.animationTarget(placement);
+    const clips = target ? this.animations?.clipsFor(target) ?? [] : [];
+    for (const line of this.animationLines ?? []) line.hidden = !clips.length;
+    if (!clips.length || !this.animationSelect) return;
+    const config = normalizeAnimationConfig(target.animation, clips);
+    target.animation = config;
+    const options = clips.map((clip) => [clip.name, clip.name]);
+    if (!options.length) return;
+    this.animationSelect.replaceChildren(...options.map(([value, label]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      return option;
+    }));
+    if (document.activeElement !== this.animationSelect) this.animationSelect.value = config.clip ?? options[0][0];
+    if (document.activeElement !== this.animationAutoplay) this.animationAutoplay.value = config.autoplay ? 'yes' : 'no';
+    if (document.activeElement !== this.animationLoop) this.animationLoop.value = config.loop ? 'yes' : 'no';
+    if (this.animationPreview) {
+      this.animationPreview.textContent = this.animationPreviewing === target ? 'STOP' : 'PLAY';
+      this.animationPreview.disabled = false;
+    }
+  }
+
+  setAnimationValue(patch) {
+    const target = this.animationTarget();
+    if (!target) return;
+    const clips = this.animations?.clipsFor(target) ?? [];
+    target.animation = normalizeAnimationConfig({ ...target.animation, ...patch }, clips);
+    this.persist();
+    this.syncProperties();
+    this.refreshExplorer();
+  }
+
+  toggleAnimationPreview() {
+    const target = this.animationTarget();
+    if (!target) return;
+    if (this.animationPreviewing === target) {
+      this.animations?.stop(target);
+      this.animationPreviewing = null;
+    } else {
+      this.animations?.play(target, target.animation?.clip, { restart: true });
+      this.animationPreviewing = target;
+    }
+    this.syncProperties();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Import map                                                         */
+  /* ------------------------------------------------------------------ */
+
+  initMapImportUi() {
+    this.mapImportDialog = this.root.querySelector('.map-import-dialog');
+    this.mapImportSummary = this.root.querySelector('.map-import-summary');
+    this.mapImportInput = document.createElement('input');
+    this.mapImportInput.type = 'file';
+    this.mapImportInput.accept = '.json,application/json';
+    this.mapImportInput.hidden = true;
+    this.root.appendChild(this.mapImportInput);
+
+    this.mapImportInput.addEventListener('change', async () => {
+      const file = this.mapImportInput.files?.[0];
+      this.mapImportInput.value = '';
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data)) throw new Error('The file is not a layout array.');
+        const cleaned = data.filter((item) => item && typeof item === 'object' && typeof item.id === 'string');
+        if (!cleaned.length) throw new Error('The layout has no objects.');
+        this.mapImportLayout = cleaned;
+        this.mapImportSummary.textContent = `${file.name} contains ${cleaned.length} object${cleaned.length === 1 ? '' : 's'}. Importing replaces everything currently in this world.`;
+        this.mapImportDialog.hidden = false;
+      } catch (error) {
+        console.error('[Editor] Could not read the map file.', error);
+        this.mapImportLayout = null;
+        this.mapImportSummary.textContent = 'That file is not a map-layout.json saved by this editor.';
+        this.mapImportDialog.hidden = false;
+      }
+    });
+
+    const close = () => {
+      this.mapImportDialog.hidden = true;
+      this.mapImportLayout = null;
+    };
+    this.root.querySelector('.map-import-close')?.addEventListener('click', close);
+    this.root.querySelector('.map-import-cancel')?.addEventListener('click', close);
+    this.mapImportDialog?.addEventListener('pointerdown', (event) => {
+      if (event.target === this.mapImportDialog) close();
+    });
+    this.root.querySelector('.map-import-confirm')?.addEventListener('click', () => this.confirmMapImport());
+  }
+
+  /** Replaces the saved world with the imported file and reloads into it. */
+  async confirmMapImport() {
+    const layout = this.mapImportLayout;
+    if (!Array.isArray(layout) || !layout.length) return;
+    // Drop any queued save of the old map, or it could land after the import
+    // and put the previous world back into the repo library.
+    clearTimeout(this.repoSaveTimer);
+    this.repoSavedJson = JSON.stringify(layout);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(layout));
+    } catch (error) {
+      console.warn('[Editor] Could not store the imported map.', error);
+    }
+    await saveRepoLayout(layout);
+    window.location.reload();
+  }
+
   /* ------------------------------------------------------------------ */
   /* Surface textures (Roblox Texture / Decal)                          */
   /* ------------------------------------------------------------------ */
@@ -2151,7 +2640,10 @@ export class WorldEditor {
     if (button.dataset.action === 'open-textures') { this.openTexturePicker(); return; }
     if (button.dataset.action === 'add-trigger') { this.addTrigger(); return; }
     if (button.dataset.action === 'add-teleport') { this.addTrigger('teleport'); return; }
+    if (button.dataset.action === 'add-sound') { this.addSoundEmitter(); return; }
     if (button.dataset.action === 'open-triggers') { this.openTriggerPanel(); return; }
+    if (button.dataset.action === 'import-map') { this.mapImportInput?.click(); return; }
+    if (button.dataset.action === 'preview-animation') { this.toggleAnimationPreview(); return; }
     if (button.dataset.action === 'add-light') { this.addLight(button.dataset.lightType); return; }
 
     if (['play', 'edit', 'new-map'].includes(button.dataset.action)) {
@@ -2192,6 +2684,7 @@ export class WorldEditor {
     else if (command === 'insert-model') this.addContainer('model');
     else if (command === 'insert-trigger') this.addTrigger();
     else if (command === 'insert-teleport') this.addTrigger('teleport');
+    else if (command === 'insert-sound') this.addSoundEmitter();
     else if (command.startsWith('insert-light:')) this.addLight(command.slice('insert-light:'.length));
     else if (command.startsWith('insert-part:')) this.addPrimitive(command.slice('insert-part:'.length));
   }
@@ -2218,6 +2711,7 @@ export class WorldEditor {
     if (!placement) return '';
     if (placement.isModel) return placement.name || 'Model';
     if (placement.isEntryPoint) return placement.name || 'Entry Point';
+    if (placement.isSoundEmitter) return placement.name || 'Sound';
     return placement.name || PRIMITIVE_LABELS[placement.primitiveType] || placement.assetId || placement.id;
   }
 
@@ -2266,7 +2760,8 @@ export class WorldEditor {
       && !placement.isFolder
       && !placement.isLight
       && !placement.isTrigger
-      && !placement.isEntryPoint);
+      && !placement.isEntryPoint
+      && !placement.isSoundEmitter);
   }
 
   /** Anything that can own children in the Explorer (a part only owns non-parts). */
@@ -2378,6 +2873,9 @@ export class WorldEditor {
     } else if (placement.isEntryPoint) {
       icon.innerHTML = ENTRY_POINT_ICON;
       icon.style.color = '#ff6b74';
+    } else if (placement.isSoundEmitter) {
+      icon.innerHTML = SOUND_ICON;
+      icon.style.color = '#9ed4ff';
     } else if (placement.isTrigger) {
       icon.innerHTML = TRIGGER_ICON;
       icon.style.color = '#7ef0c4';
@@ -2495,6 +2993,7 @@ export class WorldEditor {
       ['insert-folder', 'Folder', 'Ctrl+Shift+F', ACTION_ICONS.folder],
       ['insert-model', 'Model', '', MODEL_ICON],
       ['insert-trigger', 'Trigger', '', TRIGGER_ICON],
+      ['insert-sound', 'Sound', '', SOUND_ICON],
       ['insert-light:point', 'PointLight', '', POINT_LIGHT_ICON],
       ['insert-light:spot', 'SpotLight', '', SPOT_LIGHT_ICON],
       ...Object.keys(PRIMITIVE_LABELS).map((type) => [`insert-part:${type}`, PRIMITIVE_LABELS[type], '', PART_ICONS[type]]),
@@ -2740,6 +3239,7 @@ export class WorldEditor {
   }
 
   setSelection(list, primary = null) {
+    if (this.soundPreview.placement && !list.includes(this.soundPreview.placement)) this.stopSoundPreview();
     const unique = [...new Set(list.filter(Boolean))];
     this.selectedService = null;
     this.selection = unique;
@@ -3030,6 +3530,7 @@ export class WorldEditor {
     if (this.propsObject) this.propsObject.hidden = Boolean(service);
     if (this.propsTrigger) this.propsTrigger.hidden = true;
     if (this.propsLight) this.propsLight.hidden = true;
+    if (this.propsSound) this.propsSound.hidden = true;
     if (this.serviceBody) this.serviceBody.hidden = !service;
     if (service) {
       if (this.selectedLabel) this.selectedLabel.textContent = service.name;
@@ -3079,6 +3580,8 @@ export class WorldEditor {
     this.syncTextureRows(placement);
     this.syncTriggerRows(placement);
     this.syncLightRows(placement);
+    this.syncSoundRows(placement);
+    this.syncAnimationRows(placement);
 
     // Interactable is a per-object switch for the E prompt; helper objects and
     // containers are never interactive.
@@ -3087,6 +3590,7 @@ export class WorldEditor {
         && !placement.isTrigger
         && !placement.isLight
         && !placement.isEntryPoint
+        && !placement.isSoundEmitter
         && !placement.isFolder;
       this.interactableLine.hidden = !supportsInteract;
       this.interactableSelect.disabled = disabled || count > 1;
@@ -3095,7 +3599,7 @@ export class WorldEditor {
     }
 
     this.appearanceGroup && (this.appearanceGroup.hidden = Boolean(placement
-      && (placement.isLight || placement.isTrigger || placement.isEntryPoint)));
+      && (placement.isLight || placement.isTrigger || placement.isEntryPoint || placement.isSoundEmitter)));
 
     const transparency = placement ? Math.round((placement.transparency ?? 0) * 100) : 0;
     if (this.transparencyInput) {
@@ -3363,6 +3867,9 @@ export class WorldEditor {
       isTrigger: Boolean(placement.isTrigger),
       trigger: placement.isTrigger ? normalizeTrigger(placement.trigger) : null,
       isEntryPoint: Boolean(placement.isEntryPoint),
+      isSoundEmitter: Boolean(placement.isSoundEmitter),
+      sound: placement.isSoundEmitter ? normalizeSoundEmitter(placement.sound) : null,
+      animation: placement.animation ? { ...placement.animation } : null,
       interactable: Boolean(placement.interactable),
       isLight: Boolean(placement.isLight),
       lightType: placement.lightType ?? null,
@@ -3382,11 +3889,15 @@ export class WorldEditor {
     placement.name = snap.name;
     placement.isTrigger = Boolean(snap.isTrigger);
     placement.trigger = snap.isTrigger ? normalizeTrigger(snap.trigger) : null;
+    placement.isSoundEmitter = Boolean(snap.isSoundEmitter);
+    placement.sound = snap.isSoundEmitter ? normalizeSoundEmitter(snap.sound) : null;
+    if (snap.animation) placement.animation = { ...snap.animation };
     placement.interactable = Boolean(snap.interactable);
     placement.isLight = Boolean(snap.isLight);
     placement.lightType = snap.lightType ?? null;
     placement.light = snap.isLight ? normalizeLight(snap.light, snap.lightType) : null;
     if (placement.isLight) applyLightConfig(placement.root, placement.light, this.enabled);
+    if (placement.isSoundEmitter) placement.root.visible = this.enabled;
     placement.color = snap.color;
     placement.material = snap.material ?? null;
     placement.transparency = snap.transparency;
@@ -3400,6 +3911,10 @@ export class WorldEditor {
     placement.root.scale.fromArray(placement.scale);
     if (!placement.isFolder) applyAppearance(placement.root, placement);
     this.collisions?.markDirty(placement);
+    if (this.animations && placement.animation) {
+      const clips = this.animations.clipsFor(placement);
+      if (clips.length) placement.animation = normalizeAnimationConfig(placement.animation, clips);
+    }
   }
 
   commitStates(entries) {
@@ -3505,6 +4020,9 @@ export class WorldEditor {
     this.root.classList.remove('editing');
     this.root.classList.add('menu-open');
     document.body.classList.remove('editing-world', 'playing');
+    this.stopSoundPreview();
+    this.animations?.reset();
+    this.soundSystem?.reset();
     this.player.setEnabled(false);
     this.select(null);
     this.setHovered(null);
@@ -3529,7 +4047,12 @@ export class WorldEditor {
     this.collisions?.setPlaying(true);
     this.setTriggersVisible(false);
     this.setLightHelpersVisible(false);
+    this.setSoundEmittersVisible(false);
+    this.stopSoundPreview();
+    this.animationPreviewing = null;
     this.player.setEnabled(true);
+    this.animations?.start();
+    this.soundSystem?.start();
     const startMessage = document.querySelector('#start-message');
     if (startMessage) startMessage.classList.remove('hidden');
   }
@@ -3556,6 +4079,11 @@ export class WorldEditor {
     this.collisions?.setPlaying(false);
     this.setTriggersVisible(true);
     this.setLightHelpersVisible(true);
+    this.setSoundEmittersVisible(true);
+    this.animations?.reset();
+    this.soundSystem?.reset();
+    this.stopSoundPreview();
+    this.animationPreviewing = null;
     this.player.setEnabled(false);
     this.select(null);
     this.updateHelpers();
@@ -3564,6 +4092,9 @@ export class WorldEditor {
 
   createNewMap() {
     if (this.placements.length && !window.confirm('Clear the current map and start a new one?')) return;
+    this.stopSoundPreview();
+    this.animations?.reset();
+    this.soundSystem?.reset();
     this.collisions?.clear();
     for (const placement of [...this.placements]) this.scene.remove(placement.root);
     this.placements.length = 0;
@@ -4254,7 +4785,7 @@ export class WorldEditor {
     });
     for (const [object, key] of savedMaterials) delete object.userData[key === 'material' ? 'editorMaterial' : 'editorPlacement'];
 
-    const clone = root.clone(true);
+    const clone = cloneModelRoot(root);
 
     for (const [object, key, value] of savedMaterials) object.userData[key === 'material' ? 'editorMaterial' : 'editorPlacement'] = value;
     return clone;
@@ -4288,7 +4819,14 @@ export class WorldEditor {
       ? createLightObject(data.light, { editing: true })
       : data.isEntryPoint
         ? createEntryPointObject()
-        : this.cloneRootObject(tree.root);
+        : data.isTrigger
+          ? createTriggerObject(data.trigger?.mode)
+          : data.isSoundEmitter
+            ? createSoundEmitterObject()
+            : this.cloneRootObject(tree.root);
+    if (!data.isEntryPoint && !data.isTrigger && !data.isSoundEmitter && !data.isLight) {
+      root.animations = tree.root?.animations ?? null;
+    }
     const placement = {
       id: this.uniqueId(`${data.primitiveType ?? (data.isModel ? 'model' : data.isFolder ? 'folder' : data.assetId) ?? 'part'}-${++this.primitiveSerial}`),
       name: this.uniqueName(data.name),
@@ -4300,6 +4838,9 @@ export class WorldEditor {
       isTrigger: Boolean(data.isTrigger),
       trigger: data.isTrigger ? normalizeTrigger(data.trigger) : null,
       isEntryPoint: Boolean(data.isEntryPoint),
+      isSoundEmitter: Boolean(data.isSoundEmitter),
+      sound: data.isSoundEmitter ? normalizeSoundEmitter(data.sound) : null,
+      animation: data.animation ? { ...data.animation } : null,
       interactable: Boolean(data.interactable),
       isLight: Boolean(data.isLight),
       lightType: data.lightType ?? null,
@@ -4466,6 +5007,9 @@ export class WorldEditor {
       scale: [1, 1, 1],
       color: null,
       transparency: 0,
+      animation: root.animations?.length
+        ? normalizeAnimationConfig({ autoplay: false, loop: true }, root.animations)
+        : null,
       parent: null,
       parentId: null,
       children: [],
@@ -4570,11 +5114,14 @@ export class WorldEditor {
       isTrigger: Boolean(placement.isTrigger),
       trigger: placement.isTrigger ? normalizeTrigger(placement.trigger) : null,
       isEntryPoint: Boolean(placement.isEntryPoint),
+      isSoundEmitter: Boolean(placement.isSoundEmitter),
+      sound: placement.isSoundEmitter ? normalizeSoundEmitter(placement.sound) : null,
+      animation: placement.animation ? { ...placement.animation } : null,
       interactable: Boolean(placement.interactable),
       isLight: Boolean(placement.isLight),
       lightType: placement.lightType ?? null,
       light: placement.isLight ? normalizeLight(placement.light, placement.lightType) : null,
-      type: placement.isEntryPoint ? 'entryPoint' : placement.isTrigger ? 'trigger' : placement.isLight ? 'light' : placement.isModel ? 'model' : placement.isFolder ? 'folder' : placement.assetKind ? 'asset' : 'part',
+      type: placement.isEntryPoint ? 'entryPoint' : placement.isTrigger ? 'trigger' : placement.isSoundEmitter ? 'sound' : placement.isLight ? 'light' : placement.isModel ? 'model' : placement.isFolder ? 'folder' : placement.assetKind ? 'asset' : 'part',
       position: [...placement.position],
       rotation: [...placement.rotation],
       scale: [...placement.scale],
@@ -4657,8 +5204,12 @@ export class WorldEditor {
     const sidebar = this.root.querySelector('.editor-sidebar');
     const sidebarWidth = sidebar && sidebar.offsetParent ? sidebar.offsetWidth : 0;
     const shift = Math.round((sidebarWidth - dockWidth) / 2);
-    if (shift === this.viewportShift) return;
+    const size = `${width}x${height}`;
+    // Re-apply when the window resizes too: the offset is stored in pixels of
+    // the old viewport, so only checking the shift leaves the framing wrong.
+    if (shift === this.viewportShift && size === this.viewportSize) return;
     this.viewportShift = shift;
+    this.viewportSize = size;
     if (!shift) {
       this.camera.clearViewOffset();
       return;

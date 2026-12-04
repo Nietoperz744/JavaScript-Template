@@ -50,14 +50,14 @@ export class InteractionSystem {
     this.raycaster.setFromCamera(_center, this.camera);
     const roots = [];
     for (const placement of this.placements) {
-      if (!placement.root || placement.isLight || placement.isTrigger || placement.isEntryPoint) continue;
+      if (!placement.root || placement.isLight || placement.isTrigger || placement.isEntryPoint || placement.isSoundEmitter) continue;
       if (!isVisible(placement.root)) continue;
       roots.push(placement.root);
     }
     let next = null;
     for (const hit of this.raycaster.intersectObjects(roots, true)) {
       const placement = placementOf(hit.object);
-      if (!placement || placement.isLight || placement.isTrigger || placement.isEntryPoint) continue;
+      if (!placement || placement.isLight || placement.isTrigger || placement.isEntryPoint || placement.isSoundEmitter) continue;
       // The first solid object blocks the crosshair, so scenery never becomes
       // an accidental target. Marking a Model interactable also covers its
       // parts, hence the walk up the parent chain.

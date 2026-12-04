@@ -70,7 +70,7 @@ export class AssetPanel {
         <button class="asset-filter" data-filter="decal">DECALS</button>
       </div>
       <div class="asset-grid"></div>
-      <div class="asset-empty">No assets yet.<br>Import .glb, .gltf, .obj or images.</div>
+      <div class="asset-empty">No assets yet.<br>Import .glb, .gltf, .fbx, .obj or images.</div>
       <div class="asset-dropzone">DROP FILES HERE TO IMPORT</div>
       <div class="asset-menu-host"></div>
     `;
@@ -85,7 +85,7 @@ export class AssetPanel {
           <button class="asset-dialog-close" type="button" title="Close">✕</button>
         </header>
         <div class="asset-dialog-drop">
-          <span>Drop .glb / .gltf / .obj / .mtl / textures / images here</span>
+          <span>Drop .glb / .gltf / .fbx / .obj / .mtl / textures / images here</span>
           <div class="asset-dialog-actions">
             <button class="asset-btn primary" data-asset-action="dialog-files">CHOOSE FILES</button>
             <button class="asset-btn" data-asset-action="dialog-folder">CHOOSE FOLDER</button>
@@ -102,7 +102,7 @@ export class AssetPanel {
     this.fileInput = el('input');
     this.fileInput.type = 'file';
     this.fileInput.multiple = true;
-    this.fileInput.accept = '.glb,.gltf,.obj,.bin,.mtl,.png,.jpg,.jpeg,.webp,.gif,.ktx2';
+    this.fileInput.accept = '.glb,.gltf,.fbx,.obj,.bin,.mtl,.png,.jpg,.jpeg,.webp,.gif,.ktx2';
     this.fileInput.className = 'asset-file-input';
 
     this.folderInput = el('input');

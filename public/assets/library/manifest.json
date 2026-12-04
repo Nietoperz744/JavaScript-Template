@@ -314,6 +314,136 @@
         }
       ],
       "thumbnailPath": "thumbnails/asset-mx96schj-3kryc.png"
+    },
+    {
+      "id": "asset-mx97j3s0-b7bun",
+      "name": "robal_do_gry_poprawiona_glowa",
+      "kind": "model",
+      "format": "glb",
+      "entry": "robal_do_gry_poprawiona_glowa.glb",
+      "hash": "size-7436020",
+      "pieces": 1,
+      "size": 7436020,
+      "createdAt": 1796402271456,
+      "updatedAt": 1796402273836,
+      "files": [
+        {
+          "name": "robal_do_gry_poprawiona_glowa.glb",
+          "path": "robal_do_gry_poprawiona_glowa.glb",
+          "type": "",
+          "size": 7436020,
+          "storedAs": "models/asset-mx97j3s0-b7bun/0-robal_do_gry_poprawiona_glowa.glb"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx97j3s0-b7bun.png"
+    },
+    {
+      "id": "asset-mx9aceg9-pqgpj",
+      "name": "robal_2_przod",
+      "kind": "model",
+      "format": "glb",
+      "entry": "robal_2_przod.glb",
+      "hash": "a7a9be7c3f355a2b1af214cff5f1e3eff50815dd94be9c189e66a4d2cee91630",
+      "pieces": 1,
+      "size": 13671476,
+      "createdAt": 1796406997545,
+      "updatedAt": 1796407000368,
+      "files": [
+        {
+          "name": "robal_2_przod.glb",
+          "path": "robal_2_przod.glb",
+          "type": "",
+          "size": 13671476,
+          "storedAs": "models/asset-mx9aceg9-pqgpj/0-robal_2_przod.glb"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9aceg9-pqgpj.png"
+    },
+    {
+      "id": "asset-mx9anjfp-w0lby",
+      "name": "kartki",
+      "kind": "model",
+      "format": "obj",
+      "entry": "kartki.obj",
+      "hash": "size-1316:size-315:size-315414",
+      "pieces": 1,
+      "size": 317045,
+      "createdAt": 1796407517221,
+      "updatedAt": 1796407519957,
+      "files": [
+        {
+          "name": "kartki.obj",
+          "path": "kartki.obj",
+          "type": "",
+          "size": 1316,
+          "storedAs": "models/asset-mx9anjfp-w0lby/0-kartki.obj"
+        },
+        {
+          "name": "kartki.mtl",
+          "path": "kartki.mtl",
+          "type": "",
+          "size": 315,
+          "storedAs": "models/asset-mx9anjfp-w0lby/1-kartki.mtl"
+        },
+        {
+          "name": "L2officepaperdebris0501_diff.png",
+          "path": "L2officepaperdebris0501_diff.png",
+          "type": "image/png",
+          "size": 315414,
+          "storedAs": "models/asset-mx9anjfp-w0lby/2-L2officepaperdebris0501_diff.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9anjfp-w0lby.png"
+    },
+    {
+      "id": "asset-mx9apos7-6v727",
+      "name": "Wysoka komoda",
+      "kind": "model",
+      "format": "obj",
+      "entry": "Wysoka komoda.obj",
+      "hash": "size-1305598:size-49067:size-493:size-5906916:size-7211543",
+      "pieces": 2,
+      "size": 14473617,
+      "createdAt": 1796407617463,
+      "updatedAt": 1796407621583,
+      "files": [
+        {
+          "name": "Wysoka komoda.obj",
+          "path": "Wysoka komoda.obj",
+          "type": "",
+          "size": 1305598,
+          "storedAs": "models/asset-mx9apos7-6v727/0-Wysoka_komoda.obj"
+        },
+        {
+          "name": "Wysoka komoda.mtl",
+          "path": "Wysoka komoda.mtl",
+          "type": "",
+          "size": 493,
+          "storedAs": "models/asset-mx9apos7-6v727/1-Wysoka_komoda.mtl"
+        },
+        {
+          "name": "Oldszafahull1_diff.png",
+          "path": "Oldszafahull1_diff.png",
+          "type": "image/png",
+          "size": 5906916,
+          "storedAs": "models/asset-mx9apos7-6v727/2-Oldszafahull1_diff.png"
+        },
+        {
+          "name": "Oldszafahull1_spec.png",
+          "path": "Oldszafahull1_spec.png",
+          "type": "image/png",
+          "size": 7211543,
+          "storedAs": "models/asset-mx9apos7-6v727/3-Oldszafahull1_spec.png"
+        },
+        {
+          "name": "Oldszafahull1_emap.png",
+          "path": "Oldszafahull1_emap.png",
+          "type": "image/png",
+          "size": 49067,
+          "storedAs": "models/asset-mx9apos7-6v727/4-Oldszafahull1_emap.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9apos7-6v727.png"
     }
   ],
   "materials": [
@@ -28567,5 +28697,5 @@
     }
   ],
   "textures": [],
-  "updatedAt": 1796401384085
+  "updatedAt": 1796407624949
 }

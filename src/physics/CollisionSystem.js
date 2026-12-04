@@ -53,7 +53,7 @@ export class CollisionSystem {
   isPhysical(placement) {
     if (!placement?.root) return false;
     if (placement.collision === false) return false;
-    if (placement.isLight || placement.isTrigger || placement.isEntryPoint || placement.isFolder || placement.isModel) return false;
+    if (placement.isLight || placement.isTrigger || placement.isEntryPoint || placement.isSoundEmitter || placement.isFolder || placement.isModel) return false;
     if (placement.assetKind === 'decal') return false;
     return true;
   }

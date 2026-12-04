@@ -16,6 +16,10 @@ import { WorldEditor, readSavedLayout, createPrimitiveObject, applyAppearance, s
 import { MaterialRegistry } from '../world/materials.js';
 import { TriggerSystem, createEntryPointObject, createTriggerObject, normalizeTrigger } from '../world/triggers.js';
 import { LIGHT_LABELS, applyLightConfig, createLightObject, normalizeLight } from '../world/lights.js';
+import { createSoundEmitterObject, normalizeSoundEmitter } from '../world/sounds.js';
+import { SoundEngine } from '../audio/SoundEngine.js';
+import { SoundSystem } from '../world/sounds.js';
+import { AnimationSystem, normalizeAnimationConfig } from '../animation/AnimationSystem.js';
 
 export class Game {
   constructor(container, callbacks = {}) {
@@ -34,8 +38,16 @@ export class Game {
     // are uploaded at full resolution with the best anisotropic filtering.
     configureTextureQuality(this.sceneData.renderer);
     this.physics = await PhysicsWorld.create();
-    this.player = new PlayerController(this.sceneData.camera, this.physics, this.container, this.callbacks);
+    this.player = new PlayerController(this.sceneData.camera, this.physics, this.container, {
+      ...this.callbacks,
+      onStep: (sprinting) => this.sounds?.footstep(sprinting),
+    });
     this.hud = createHud();
+    this.sounds = new SoundEngine({
+      camera: this.sceneData.camera,
+      getOccluders: () => this.soundOccluders(),
+    });
+    this.animations = new AnimationSystem({ placements: this.worldPlacements });
 
     this.assetLibrary = await new AssetLibrary().init();
     this.assetFactory = new AssetFactory();
@@ -69,6 +81,14 @@ export class Game {
       collisions: this.collisions,
       materialRegistry: this.materialRegistry,
     });
+    this.soundSystem = new SoundSystem({
+      placements: this.worldPlacements,
+      engine: this.sounds,
+      camera: this.sceneData.camera,
+    });
+    this.editor.animations = this.animations;
+    this.editor.sounds = this.sounds;
+    this.editor.soundSystem = this.soundSystem;
     this.triggers = new TriggerSystem({
       placements: this.worldPlacements,
       player: this.player,
@@ -78,6 +98,8 @@ export class Game {
       sun: this.sceneData.sun,
       hemisphere: this.sceneData.hemisphere,
       editor: this.editor,
+      audio: this.sounds,
+      animations: this.animations,
     });
     this.editor.triggers = this.triggers;
     this.interaction = new InteractionSystem({
@@ -111,6 +133,7 @@ export class Game {
       const isFolder = placementData.type === 'folder';
       const isTrigger = placementData.type === 'trigger' || placementData.isTrigger === true;
       const isEntryPoint = placementData.type === 'entryPoint' || placementData.isEntryPoint === true;
+      const isSoundEmitter = placementData.type === 'sound' || placementData.isSoundEmitter === true;
       const isLight = placementData.type === 'light' || placementData.isLight === true;
       const isContainer = isModel || isFolder;
       const isInventoryAsset = placementData.type === 'asset';
@@ -120,7 +143,7 @@ export class Game {
         console.error(`[World] Placement "${placementData.id}" needs inventory asset "${placementData.assetId}", which is not imported. Re-import it to restore this part.`);
         continue;
       }
-      if (!placementData.primitiveType && !isContainer && !isInventoryAsset && !isTrigger && !isEntryPoint && !isLight && !assetDefinition) {
+      if (!placementData.primitiveType && !isContainer && !isInventoryAsset && !isTrigger && !isEntryPoint && !isSoundEmitter && !isLight && !assetDefinition) {
         console.error(`[World] Unknown asset "${placementData.assetId}" for placement "${placementData.id}". Add it to src/assets/sceneAssets.js.`);
         continue;
       }
@@ -146,6 +169,9 @@ export class Game {
           isTrigger,
           trigger: isTrigger ? normalizeTrigger(placementData.trigger) : null,
           isEntryPoint,
+          isSoundEmitter,
+          sound: isSoundEmitter ? normalizeSoundEmitter(placementData.sound) : null,
+          animation: placementData.animation ? { ...placementData.animation } : null,
           isLight,
           lightType: placementData.lightType ?? (isLight ? 'point' : null),
           light: isLight ? normalizeLight(placementData.light, placementData.lightType) : null,
@@ -164,6 +190,12 @@ export class Game {
         } else if (isLight) {
           placement.root = createLightObject(placement.light, { editing: false });
           placement.root.name = placement.name ?? LIGHT_LABELS[placement.lightType] ?? 'Light';
+          placement.root.position.set(...placement.position);
+          placement.root.rotation.set(...placement.rotation);
+          placement.root.scale.set(...placement.scale);
+        } else if (isSoundEmitter) {
+          placement.root = createSoundEmitterObject();
+          placement.root.name = placement.name ?? 'Sound';
           placement.root.position.set(...placement.position);
           placement.root.rotation.set(...placement.rotation);
           placement.root.scale.set(...placement.scale);
@@ -203,6 +235,12 @@ export class Game {
           asset = await assetLoader.load({ ...assetDefinition, ...placement, id: placement.id });
           placement.root = asset.root;
           applyAppearance(placement.root, placement);
+        }
+        // Imported GLB/FBX animation clips travel on the placement root.
+        if (placement.root?.animations?.length) {
+          placement.animation = normalizeAnimationConfig(placement.animation, placement.root.animations);
+        } else {
+          placement.animation = null;
         }
         created.set(placement.id, placement);
         if (asset) this.loadedAssets.push(asset);
@@ -244,10 +282,21 @@ export class Game {
     this.player.syncCamera();
     this.interaction?.update();
     this.updatePhysicsDebug();
+    this.sounds?.updateListener(this.sceneData.camera);
+    this.animations?.update(delta);
     this.triggers?.update(delta);
+    this.soundSystem?.update(delta);
     this.editor?.update(delta);
     this.sceneData.renderer.render(this.sceneData.scene, this.sceneData.camera);
   };
+
+  /** Solid meshes the audio engine casts its wall/occlusion rays at. */
+  soundOccluders() {
+    return this.worldPlacements
+      .filter((item) => item.root && !item.isTrigger && !item.isLight && !item.isEntryPoint
+        && !item.isSoundEmitter && !item.isFolder)
+      .map((item) => item.root);
+  }
 
   resize() {
     if (!this.sceneData) return;
@@ -292,6 +341,9 @@ export class Game {
     window.removeEventListener('resize', this.onResize);
     this.editor?.dispose();
     this.player?.dispose();
+    this.animations?.dispose();
+    this.soundSystem?.dispose();
+    this.sounds?.dispose();
     this.interaction?.dispose();
     this.collisions?.dispose();
     this.physics?.dispose();
