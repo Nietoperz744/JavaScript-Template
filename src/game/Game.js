@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createScene } from '../scene/createScene.js';
 import { PhysicsWorld } from '../physics/PhysicsWorld.js';
+import { CollisionSystem } from '../physics/CollisionSystem.js';
 import { PlayerController } from '../player/PlayerController.js';
 import { createHud } from '../ui/HUD.js';
 import { GLTFAssetLoader } from '../assets/GLTFAssetLoader.js';
@@ -41,6 +42,17 @@ export class Game {
     setMaterialRegistry(this.materialRegistry);
 
     await this.loadWorld();
+
+    // One collider set for the whole world, built from the rendered meshes
+    // before the editor starts mutating them.
+    this.collisions = new CollisionSystem(this.physics);
+    const stats = this.collisions.build(this.worldPlacements);
+    console.info(
+      `[Physics] ${stats.bodies} collision bodies, ${stats.colliders} colliders, `
+      + `${stats.triangles.toLocaleString()} collision triangles.`,
+    );
+    this.physics.prepare();
+
     this.editor = new WorldEditor({
       scene: this.sceneData.scene,
       camera: this.sceneData.camera,
@@ -53,6 +65,7 @@ export class Game {
       sun: this.sceneData.sun,
       hemisphere: this.sceneData.hemisphere,
       physics: this.physics,
+      collisions: this.collisions,
       materialRegistry: this.materialRegistry,
     });
     this.triggers = new TriggerSystem({
@@ -67,6 +80,7 @@ export class Game {
     });
     this.editor.triggers = this.triggers;
     this.player.setEnabled(false);
+    this.initPhysicsDebug();
     this.resize();
     window.addEventListener('resize', this.onResize);
     this.callbacks.onReady?.();
@@ -119,6 +133,7 @@ export class Game {
           material: placementData.material ?? null,
           texture: placementData.texture ? { ...placementData.texture } : null,
           assetKind: placementData.assetKind ?? null,
+          physics: placementData.physics === 'dynamic' ? 'dynamic' : 'static',
           isTrigger,
           trigger: isTrigger ? normalizeTrigger(placementData.trigger) : null,
           isLight,
@@ -207,8 +222,10 @@ export class Game {
     requestAnimationFrame(this.rendererLoop);
     const delta = Math.min(this.clock.getDelta(), 1 / 20);
     this.player.update(delta);
+    this.collisions?.update();
     this.physics.step(delta);
     this.player.syncCamera();
+    this.updatePhysicsDebug();
     this.triggers?.update(delta);
     this.editor?.update(delta);
     this.sceneData.renderer.render(this.sceneData.scene, this.sceneData.camera);
@@ -224,11 +241,41 @@ export class Game {
     this.sceneData.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   }
 
+  /**
+   * Visualises Rapier's own collider wireframes (`?physicsDebug`), which is the
+   * quickest way to confirm an imported mesh got an exact collision shape.
+   */
+  initPhysicsDebug() {
+    const enabled = new URLSearchParams(window.location.search).has('physicsDebug')
+      || window.location.hash.toLowerCase().includes('physicsdebug');
+    if (!enabled) return;
+    const geometry = new THREE.BufferGeometry();
+    const material = new THREE.LineBasicMaterial({
+      vertexColors: true,
+      depthTest: false,
+      transparent: true,
+      opacity: 0.9,
+    });
+    this.physicsDebug = new THREE.LineSegments(geometry, material);
+    this.physicsDebug.frustumCulled = false;
+    this.sceneData.scene.add(this.physicsDebug);
+  }
+
+  updatePhysicsDebug() {
+    if (!this.physicsDebug) return;
+    const buffers = this.physics.world.debugRender();
+    const geometry = this.physicsDebug.geometry;
+    geometry.setAttribute('position', new THREE.BufferAttribute(buffers.vertices, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(buffers.colors, 4));
+  }
+
   dispose() {
     this.running = false;
     window.removeEventListener('resize', this.onResize);
     this.editor?.dispose();
     this.player?.dispose();
+    this.collisions?.dispose();
+    this.physics?.dispose();
     this.sceneData?.renderer.dispose();
   }
 }

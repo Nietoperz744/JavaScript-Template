@@ -443,7 +443,7 @@ function uniqueNameList(names, base) {
 }
 
 export class WorldEditor {
-  constructor({ scene, camera, canvas, player, placements, assetLibrary, assetFactory, renderer, sun, hemisphere, physics, materialRegistry }) {
+  constructor({ scene, camera, canvas, player, placements, assetLibrary, assetFactory, renderer, sun, hemisphere, physics, collisions, materialRegistry }) {
     this.scene = scene;
     this.camera = camera;
     this.canvas = canvas;
@@ -455,6 +455,7 @@ export class WorldEditor {
     this.sun = sun ?? null;
     this.hemisphere = hemisphere ?? null;
     this.physics = physics ?? null;
+    this.collisions = collisions ?? null;
     this.materialRegistry = materialRegistry ?? null;
     this.materialManager = null;
     this.materialThumbnails = materialRegistry ? new MaterialThumbnails(materialRegistry) : null;
@@ -1044,18 +1045,30 @@ export class WorldEditor {
       .forEach((input) => {
         const group = input.closest('[data-prop]').dataset.prop;
         const axis = this.propInputs[group].indexOf(input);
-        input.addEventListener('focus', () => this.beginFieldEdit());
-        input.addEventListener('change', () => {
-          this.beginFieldEdit();
-          const value = Number(input.value);
-          if (!Number.isFinite(value) || !this.selection.length) {
-            this.syncProperties();
-            return;
-          }
+        const read = () => {
+          const raw = input.value.trim();
+          if (raw === '' || raw === '-' || raw === '.') return null;
+          const value = Number(raw);
+          return Number.isFinite(value) ? value : null;
+        };
+        const apply = () => {
+          const value = read();
+          if (value === null || !this.selection.length) return;
           this.applyPropertyInput(group, axis, value);
           this.updateHelpers();
+        };
+        // Every keystroke previews the transform; focus-to-blur is one undo step.
+        input.addEventListener('focus', () => this.beginFieldEdit());
+        input.addEventListener('input', () => {
+          this.beginFieldEdit();
+          apply();
+        });
+        input.addEventListener('change', () => {
+          apply();
+          if (!this.selection.length) this.syncProperties();
           this.endFieldEdit();
         });
+        input.addEventListener('blur', () => this.endFieldEdit());
       });
 
     this.colorInput.addEventListener('focus', () => this.beginFieldEdit());
@@ -1338,9 +1351,38 @@ export class WorldEditor {
         this.endFieldEdit();
       });
     };
-    commitField(this.lightBrightnessInput, (input) => this.setLightValue({ brightness: Number(input.value) }));
-    commitField(this.lightRangeInput, (input) => this.setLightValue({ range: Number(input.value) }));
-    commitField(this.lightAngleInput, (input) => this.setLightValue({ angle: Number(input.value) }));
+
+    /**
+     * Numeric fields preview on every keystroke (`input`), so brightness 1 -> 10
+     * relights the scene as you type. The edit is only recorded as one undo step
+     * when the field is committed (Enter/blur), never per keystroke.
+     */
+    const liveNumberField = (input, apply) => {
+      const read = () => {
+        const raw = input.value.trim();
+        if (raw === '' || raw === '-' || raw === '.') return null;
+        const value = Number(raw);
+        return Number.isFinite(value) ? value : null;
+      };
+      input.addEventListener('focus', () => this.beginFieldEdit());
+      input.addEventListener('input', () => {
+        const value = read();
+        if (value === null) return;
+        this.beginFieldEdit();
+        apply(value);
+      });
+      const commit = () => {
+        const value = read();
+        if (value !== null) apply(value);
+        this.endFieldEdit();
+      };
+      input.addEventListener('change', commit);
+      input.addEventListener('blur', commit);
+    };
+
+    liveNumberField(this.lightBrightnessInput, (value) => this.setLightValue({ brightness: value }));
+    liveNumberField(this.lightRangeInput, (value) => this.setLightValue({ range: value }));
+    liveNumberField(this.lightAngleInput, (value) => this.setLightValue({ angle: value }));
     commitField(this.lightShadowsInput, (input) => this.setLightValue({ shadows: input.checked }));
     commitField(this.lightEnabledInput, (input) => this.setLightValue({ enabled: input.checked }));
     commitField(this.lightFaceSelect, (input) => this.setLightValue({ face: input.value }));
@@ -1702,12 +1744,27 @@ export class WorldEditor {
       this.endFieldEdit();
     });
     this.textureStudInputs.forEach((input, axis) => {
+      const read = () => {
+        const raw = input.value.trim();
+        if (raw === '' || raw === '-' || raw === '.') return null;
+        const value = Number(raw);
+        return Number.isFinite(value) ? value : null;
+      };
+      const apply = () => {
+        const value = read();
+        if (value === null) return;
+        this.applyTextureStuds(axis, value);
+      };
       input.addEventListener('focus', () => this.beginFieldEdit());
-      input.addEventListener('change', () => {
+      input.addEventListener('input', () => {
         this.beginFieldEdit();
-        this.applyTextureStuds(axis, Number(input.value));
+        apply();
+      });
+      input.addEventListener('change', () => {
+        apply();
         this.endFieldEdit();
       });
+      input.addEventListener('blur', () => this.endFieldEdit());
     });
     this.textureOpacityInput.addEventListener('focus', () => this.beginFieldEdit());
     this.textureOpacityInput.addEventListener('input', () => {
@@ -2874,6 +2931,7 @@ export class WorldEditor {
       if (placement.primitiveType) {
         applyTextureWrap(placement.root, placement, this.materialRegistry?.renderFor(placement.material ?? 'Plastic') ?? null);
       }
+      this.collisions?.markDirty(placement);
     }
     this.refreshNestedLights(this.selected);
     this.refreshExplorer();
@@ -3053,13 +3111,26 @@ export class WorldEditor {
     input.max = String(prop.max ?? '');
     input.step = String(prop.step ?? 1);
     input.value = String(store[prop.key] ?? prop.value);
-    input.addEventListener('change', () => {
+    const read = () => {
+      const raw = input.value.trim();
+      if (raw === '' || raw === '-' || raw === '.') return null;
+      const value = Number(raw);
+      return Number.isFinite(value) ? value : null;
+    };
+    // Live preview (sun brightness, clock time, exposure...) while typing.
+    const apply = () => {
+      const value = read();
+      if (value === null) return undefined;
       const min = prop.min ?? -Infinity;
       const max = prop.max ?? Infinity;
-      const next = THREE.MathUtils.clamp(Number(input.value) || 0, min, max);
-      input.value = String(next);
-      store[prop.key] = next;
+      store[prop.key] = THREE.MathUtils.clamp(value, min, max);
       this.applyServiceSettings(service.id);
+      return store[prop.key];
+    };
+    input.addEventListener('input', apply);
+    input.addEventListener('change', () => {
+      const next = apply();
+      if (next !== undefined) input.value = String(next);
       this.persistServices();
     });
     line.append(key, input);
@@ -3192,6 +3263,7 @@ export class WorldEditor {
       material: placement.material ?? null,
       transparency: placement.transparency ?? 0,
       texture: placement.texture ? { ...placement.texture } : null,
+      physics: placement.physics ?? null,
       position: [...placement.position],
       rotation: [...placement.rotation],
       scale: [...placement.scale],
@@ -3210,6 +3282,7 @@ export class WorldEditor {
     placement.material = snap.material ?? null;
     placement.transparency = snap.transparency;
     placement.texture = snap.texture ? { ...snap.texture } : null;
+    placement.physics = snap.physics ?? null;
     placement.position = [...snap.position];
     placement.rotation = [...snap.rotation];
     placement.scale = [...snap.scale];
@@ -3217,6 +3290,7 @@ export class WorldEditor {
     placement.root.rotation.fromArray(placement.rotation);
     placement.root.scale.fromArray(placement.scale);
     if (!placement.isFolder) applyAppearance(placement.root, placement);
+    this.collisions?.markDirty(placement);
   }
 
   commitStates(entries) {
@@ -3340,6 +3414,10 @@ export class WorldEditor {
     this.setHovered(null);
     this.updateHelpers();
     this.triggers?.reset();
+    // Every edit made since the last play session is snapped into the physics
+    // world before the player is allowed to move through it.
+    this.collisions?.flush();
+    this.collisions?.setPlaying(true);
     this.setTriggersVisible(false);
     this.setLightHelpersVisible(false);
     this.player.setEnabled(true);
@@ -3366,6 +3444,7 @@ export class WorldEditor {
     document.body.classList.add('editing-world');
     document.body.classList.remove('playing');
     this.triggers?.reset();
+    this.collisions?.setPlaying(false);
     this.setTriggersVisible(true);
     this.setLightHelpersVisible(true);
     this.player.setEnabled(false);
@@ -3376,6 +3455,7 @@ export class WorldEditor {
 
   createNewMap() {
     if (this.placements.length && !window.confirm('Clear the current map and start a new one?')) return;
+    this.collisions?.clear();
     for (const placement of [...this.placements]) this.scene.remove(placement.root);
     this.placements.length = 0;
     this.undoStack.length = 0;
@@ -3602,6 +3682,8 @@ export class WorldEditor {
       this.dragItems = null;
     }
     this.player.setEnabled(false);
+    // Colliders catch up once the drag ends, not on every gizmo tick.
+    this.collisions?.setDeferred(true);
   }
 
   handleTransformChange() {
@@ -3764,6 +3846,9 @@ export class WorldEditor {
     placement.position = placement.root.position.toArray();
     placement.rotation = placement.root.rotation.toArray().slice(0, 3);
     placement.scale = placement.root.scale.toArray();
+    // Colliders follow the part: cheap body move for translate/rotate, full
+    // shape rebuild when the scale changes (handled by the collision system).
+    this.collisions?.markDirty(placement);
   }
 
   endDrag() {
@@ -3774,6 +3859,8 @@ export class WorldEditor {
     this.dragProxyStart = null;
     this.scaleDrag = null;
     this.modelScaleDrag = null;
+    this.collisions?.setDeferred(false);
+    this.collisions?.flush();
     this.commitStates(before);
   }
 
@@ -3790,10 +3877,12 @@ export class WorldEditor {
       this.scene.add(placement.root);
     }
     if (!this.placements.includes(placement)) this.placements.push(placement);
+    this.collisions?.register(placement);
   }
 
   removePlacement(placement) {
     if (!placement) return;
+    this.collisions?.unregister(placement);
     if (placement.parent) {
       const siblings = placement.parent.children;
       const index = siblings.indexOf(placement);
@@ -3821,6 +3910,7 @@ export class WorldEditor {
     placement.parent = parent ?? null;
     placement.parentId = parent ? parent.id : null;
     if (parent && !parent.children.includes(placement)) parent.children.push(placement);
+    this.collisions?.markDirty(placement);
 
     // A light dropped into a part or model moves inside it: points to the host
     // centre, spots onto the selected face.
@@ -4106,6 +4196,7 @@ export class WorldEditor {
       material: data.material ?? null,
       transparency: data.transparency ?? 0,
       texture: data.texture ? { ...data.texture } : null,
+      physics: data.physics ?? null,
       parent: parent ?? null,
       parentId: parent ? parent.id : null,
       children: [],
@@ -4328,10 +4419,12 @@ export class WorldEditor {
         placement.root = root;
         placement.assetKind = record.kind;
         applyAppearance(root, placement);
+        this.collisions?.markDirty(placement);
       } catch (error) {
         console.error(`[Editor] Could not refresh "${placement.name}"`, error);
       }
     }
+    this.collisions?.flush();
     this.attachGizmo();
     this.updateHelpers();
   }
@@ -4372,6 +4465,7 @@ export class WorldEditor {
       material: placement.material ?? null,
       transparency: placement.transparency ?? 0,
       texture: placement.texture ? { ...placement.texture } : null,
+      physics: placement.physics === 'dynamic' ? 'dynamic' : null,
       centered: true,
     }));
   }

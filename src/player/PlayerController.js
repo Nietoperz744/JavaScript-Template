@@ -3,30 +3,51 @@ import * as THREE from 'three';
 const MOVE_SPEED = 5.5;
 const JUMP_SPEED = 5.2;
 const EYE_HEIGHT = 0.55;
+const GROUND_STICK_SPEED = 2.5;
+const COYOTE_TIME = 0.12;
+const JUMP_BUFFER_TIME = 0.14;
 
+/**
+ * PLAYER CONTROLLER
+ *
+ * Movement is swept through Rapier's kinematic character controller instead of
+ * teleporting the body and guessing ground contact from a Y threshold. That is
+ * what makes every collider in the world matter: slopes, stairs, ledges,
+ * imported meshes and dynamic props all shape the movement the same way.
+ */
 export class PlayerController {
   constructor(camera, physics, element, callbacks = {}) {
     this.camera = camera;
     this.physics = physics;
     this.element = element;
     this.callbacks = callbacks;
-    this.body = physics.createPlayer().body;
+
+    const player = physics.createPlayer();
+    this.body = player.body;
+    this.collider = player.collider;
+    this.controller = player.controller;
+    this.gravity = Math.abs(physics.gravity?.y ?? 9.81);
+
     this.keys = new Set();
     this.yaw = 0;
     this.pitch = 0;
     this.locked = false;
     this.enabled = true;
-    this.jumpQueued = false;
     this.moveSpeed = MOVE_SPEED;
     this.jumpSpeed = JUMP_SPEED;
     this.defaultFov = camera.fov;
+
+    this.verticalVelocity = 0;
+    this.grounded = false;
+    this.coyote = 0;
+    this.jumpBuffer = 0;
 
     this.onKeyDown = (event) => {
       if (!this.enabled) return;
       this.keys.add(event.code);
       if (event.code === 'Space') {
         event.preventDefault();
-        this.jumpQueued = true;
+        this.jumpBuffer = JUMP_BUFFER_TIME;
       }
     };
     this.onKeyUp = (event) => this.keys.delete(event.code);
@@ -56,17 +77,23 @@ export class PlayerController {
   setEnabled(enabled) {
     this.enabled = enabled;
     this.keys.clear();
-    this.jumpQueued = false;
+    this.jumpBuffer = 0;
     if (!enabled) {
-      this.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      this.coyote = 0;
+      this.verticalVelocity = 0;
+      // Stop the kinematic sweep where it is instead of leaving a queued move.
+      const position = this.body.translation();
+      this.body.setNextKinematicTranslation(position);
     }
     if (!enabled && document.pointerLockElement === this.element) {
       document.exitPointerLock();
     }
   }
 
-  update() {
+  update(delta) {
     if (!this.enabled) return;
+    const dt = Math.min(Math.max(delta, 0), 0.1);
+
     const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
     const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
     const direction = new THREE.Vector3();
@@ -76,19 +103,43 @@ export class PlayerController {
     if (this.keys.has('KeyA')) direction.sub(right);
     if (direction.lengthSq() > 0) direction.normalize();
 
-    const velocity = this.body.linvel();
-    this.body.setLinvel({
-      x: direction.x * this.moveSpeed,
-      y: velocity.y,
-      z: direction.z * this.moveSpeed,
-    }, true);
+    this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
+    this.coyote = this.grounded ? COYOTE_TIME : Math.max(0, this.coyote - dt);
 
-    if (this.jumpQueued) {
-      const position = this.body.translation();
-      if (position.y < 1.18) {
-        this.body.setLinvel({ x: velocity.x, y: this.jumpSpeed, z: velocity.z }, true);
-      }
-      this.jumpQueued = false;
+    const wantsJump = this.jumpBuffer > 0 && (this.grounded || this.coyote > 0);
+    if (wantsJump) {
+      this.verticalVelocity = this.jumpSpeed;
+      this.grounded = false;
+      this.coyote = 0;
+      this.jumpBuffer = 0;
+    } else if (this.grounded) {
+      // A small downward bias keeps the capsule glued to slopes and steps.
+      this.verticalVelocity = -GROUND_STICK_SPEED;
+    } else {
+      this.verticalVelocity -= this.gravity * dt;
+    }
+
+    const desired = {
+      x: direction.x * this.moveSpeed * dt,
+      y: this.verticalVelocity * dt,
+      z: direction.z * this.moveSpeed * dt,
+    };
+
+    this.controller.computeColliderMovement(this.collider, desired);
+    const movement = this.controller.computedMovement();
+    const position = this.body.translation();
+    this.body.setNextKinematicTranslation({
+      x: position.x + movement.x,
+      y: position.y + movement.y,
+      z: position.z + movement.z,
+    });
+
+    this.grounded = this.controller.computedGrounded();
+    if (this.grounded) {
+      if (this.verticalVelocity < 0) this.verticalVelocity = -GROUND_STICK_SPEED;
+    } else if (this.verticalVelocity > 0 && movement.y < desired.y * 0.5) {
+      // Head hit a ceiling: stop rising instead of hanging under it.
+      this.verticalVelocity = 0;
     }
   }
 

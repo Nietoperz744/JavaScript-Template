@@ -1,0 +1,644 @@
+newmtl Creepyrawr10021Mtl
+Material Color
+Ka 0.133209 0.154152 0.212044
+Kd 0.133209 0.154152 0.212044
+Ks 0.0036567 0.00423163 0.00582083 
+
+d 1
+
+Ns 0
+
+map_Ka Creepyrawr10021_diff.png
+map_Kd Creepyrawr10021_diff.png
+map_d Creepyrawr10021_diff.png
+
+map_Bump Creepyrawr10021_nmap.png
+
+map_Ns Creepyrawr10021_spec.png
+
+rbx_doublesided 1
+
+newmtl Scarf1Mtl
+Material Color
+Ka 0.00258583 0.00258583 0.00258583
+Kd 0.00258583 0.00258583 0.00258583
+Ks 0.000101405 0.000101405 0.000101405 
+
+d 1
+
+Ns 0
+
+map_Ka Scarf1_diff.png
+map_Kd Scarf1_diff.png
+map_d Scarf1_diff.png
+
+map_Bump Scarf1_nmap.png
+
+map_Ns Scarf1_spec.png
+
+newmtl Torsostrings1Mtl
+Material Color
+Ka 0.499505 0.45908 0.487765
+Kd 0.499505 0.45908 0.487765
+Ks 0.0137119 0.0126022 0.0133896 
+
+d 1
+
+Ns 0
+
+map_Ka Creepyrawr10021_diff.png
+map_Kd Creepyrawr10021_diff.png
+map_d Creepyrawr10021_diff.png
+
+map_Bump Creepyrawr10021_nmap.png
+
+map_Ns Creepyrawr10021_spec.png
+
+newmtl Creepyrawr10016Mtl
+Material Color
+Ka 0 0 0
+Kd 0 0 0
+Ks 0 0 0 
+
+d 0.65098
+
+Ns 0
+
+map_Ka Creepyrawr10016_diff.png
+map_Kd Creepyrawr10016_diff.png
+map_d Creepyrawr10016_diff.png
+
+rbx_doublesided 1
+
+newmtl Scarf21Mtl
+Material Color
+Ka 0.00258583 0.00258583 0.00258583
+Kd 0.00258583 0.00258583 0.00258583
+Ks 0.000101405 0.000101405 0.000101405 
+
+d 1
+
+Ns 0
+
+map_Ka Scarf1_diff.png
+map_Kd Scarf1_diff.png
+map_d Scarf1_diff.png
+
+map_Bump Scarf1_nmap.png
+
+map_Ns Scarf1_spec.png
+
+rbx_doublesided 1
+
+newmtl Creepyrawr11Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Creepyrawr11_diff.png
+map_Kd Creepyrawr11_diff.png
+map_d Creepyrawr11_diff.png
+
+rbx_doublesided 1
+
+newmtl Plane1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.00879094 0.00867273 0.00902999 
+
+d 0.501961
+
+Ns 0
+
+map_Ka Cylinder0011_diff.png
+map_Kd Cylinder0011_diff.png
+map_d Cylinder0011_diff.png
+
+map_Bump Cylinder0011_nmap.png
+
+map_Ns Cylinder0011_spec.png
+
+rbx_doublesided 1
+
+newmtl Creepyrawr10011Mtl
+Material Color
+Ka 0.21952 0.425905 0.436813
+Kd 0.21952 0.425905 0.436813
+Ks 0.00860862 0.0167022 0.0171299 
+
+d 1
+
+Ns 0
+
+map_Ka Scarf1_diff.png
+map_Kd Scarf1_diff.png
+map_d Scarf1_diff.png
+
+map_Bump Scarf1_nmap.png
+
+map_Ns Scarf1_spec.png
+
+rbx_doublesided 1
+
+newmtl Part1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.373615 0.368591 0.383775 
+
+d 0.00392157
+
+Ns 0
+
+map_Ka Nurbspath1_diff.png
+map_Kd Nurbspath1_diff.png
+map_d Nurbspath1_diff.png
+
+map_Bump Nurbspath1_nmap.png
+
+map_Ns Part1_spec.png
+
+newmtl Creepyrawr10012Mtl
+Material Color
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.0392157 0.0392157 0.0392157 
+
+d 0.65098
+
+Ns 0
+
+map_Ka Creepyrawr10012_diff.png
+map_Kd Creepyrawr10012_diff.png
+map_d Creepyrawr10012_diff.png
+
+rbx_doublesided 1
+
+newmtl Part2Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.373615 0.368591 0.383775 
+
+d 0.00392157
+
+Ns 0
+
+map_Ka Nurbspath1_diff.png
+map_Kd Nurbspath1_diff.png
+map_d Nurbspath1_diff.png
+
+map_Bump Nurbspath1_nmap.png
+
+map_Ns Part2_spec.png
+
+newmtl Cylinder0011Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.00879094 0.00867273 0.00902999 
+
+d 0.603922
+
+Ns 0
+
+map_Ka Cylinder0011_diff.png
+map_Kd Cylinder0011_diff.png
+map_d Cylinder0011_diff.png
+
+map_Bump Cylinder0011_nmap.png
+
+map_Ns Cylinder0011_spec.png
+
+newmtl Creepyrawr20021Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0102561 0.0101182 0.010535 
+
+d 1
+
+Ns 0
+
+map_Ka Creepyrawr20021_diff.png
+map_Kd Creepyrawr20021_diff.png
+map_d Creepyrawr20021_diff.png
+
+rbx_doublesided 1
+
+newmtl Default5Mtl
+Material Color
+Ka 0.729919 0.766744 1
+Kd 0.729919 0.766744 1
+Ks 0.271931 0.28565 0.372549 
+
+d 1
+
+Ns 255
+
+map_Ka Default5_diff.png
+map_Kd Default5_diff.png
+map_d Default5_diff.png
+
+map_Bump Default5_nmap.png
+
+map_Ns Default5_spec.png
+
+rbx_doublesided 1
+
+newmtl Nurbspath1Mtl
+Material Color
+Ka 0.00258583 0.00258583 0.00258583
+Kd 0.00258583 0.00258583 0.00258583
+Ks 0.00258583 0.00258583 0.00258583 
+
+d 0.4
+
+Ns 0
+
+map_Ka Nurbspath1_diff.png
+map_Kd Nurbspath1_diff.png
+map_d Nurbspath1_diff.png
+
+map_Bump Nurbspath1_nmap.png
+
+map_Ns Nurbspath1_spec.png
+
+rbx_doublesided 1
+
+newmtl Creepyrawr20011Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.00879094 0.00867273 0.00902999 
+
+d 0.901961
+
+Ns 0
+
+map_Ka Cylinder0011_diff.png
+map_Kd Cylinder0011_diff.png
+map_d Cylinder0011_diff.png
+
+map_Bump Cylinder0011_nmap.png
+
+map_Ns Cylinder0011_spec.png
+
+newmtl Creepyrawr20041Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Creepyrawr20021_diff.png
+map_Kd Creepyrawr20021_diff.png
+map_d Creepyrawr20021_diff.png
+
+rbx_doublesided 1
+
+newmtl Creepyrawr40011Mtl
+Material Color
+Ka 1 0.612066 0.325037
+Kd 1 0.612066 0.325037
+Ks 0.396078 0.242426 0.12874 
+
+d 1
+
+Ns 0
+
+map_Ka Creepyrawr40011_diff.png
+map_Kd Creepyrawr40011_diff.png
+map_d Creepyrawr40011_diff.png
+
+map_Bump Creepyrawr40011_nmap.png
+
+rbx_doublesided 1
+
+newmtl Default1Mtl
+Material Color
+Ka 0.00455975 0.00455975 0.00455975
+Kd 0.00455975 0.00455975 0.00455975
+Ks 0.000178814 0.000178814 0.000178814 
+
+d 1
+
+Ns 0
+
+map_Ka Scarf1_diff.png
+map_Kd Scarf1_diff.png
+map_d Scarf1_diff.png
+
+map_Bump Scarf1_nmap.png
+
+map_Ns Scarf1_spec.png
+
+rbx_doublesided 1
+
+newmtl Hair1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ke 1 1 1
+Ks 0.0322335 0.0318 0.03311 
+
+d 1
+
+Ns 255
+
+map_Ka Hair1_diff.png
+map_Kd Hair1_diff.png
+map_d Hair1_diff.png
+
+map_Bump Hair1_nmap.png
+
+map_Ns Hair1_spec.png
+
+map_Ke Hair1_emap.png
+
+rbx_alphamode overlay
+
+newmtl Default2Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Creepyrawr40011_diff.png
+map_Kd Creepyrawr40011_diff.png
+map_d Creepyrawr40011_diff.png
+
+map_Bump Creepyrawr40011_nmap.png
+
+rbx_doublesided 1
+
+newmtl Default3Mtl
+Material Color
+Ka 0.0242229 0.0253713 0.0328759
+Kd 0.0242229 0.0253713 0.0328759
+Ks 0.000664944 0.000696466 0.000902476 
+
+d 1
+
+Ns 0
+
+map_Ka Creepyrawr10021_diff.png
+map_Kd Creepyrawr10021_diff.png
+map_d Creepyrawr10021_diff.png
+
+map_Bump Creepyrawr10021_nmap.png
+
+map_Ns Creepyrawr10021_spec.png
+
+rbx_doublesided 1
+
+newmtl CreepyHos1Mtl
+Material Color
+Ka 1 0.612066 0.325037
+Kd 1 0.612066 0.325037
+Ks 0.0627451 0.0384041 0.0203945 
+
+d 1
+
+Ns 0
+
+map_Ka CreepyHos1_diff.png
+map_Kd CreepyHos1_diff.png
+map_d CreepyHos1_diff.png
+
+newmtl Default4Mtl
+Material Color
+Ka 0.103634 0.108711 0.14198
+Kd 0.103634 0.108711 0.14198
+Ks 0.00243845 0.00255791 0.00334071 
+
+d 1
+
+Ns 0
+
+map_Ka Cylinder0011_diff.png
+map_Kd Cylinder0011_diff.png
+map_d Cylinder0011_diff.png
+
+map_Bump Cylinder0011_nmap.png
+
+map_Ns Cylinder0011_spec.png
+
+rbx_doublesided 1
+
+newmtl Righthairwing1Mtl
+Material Color
+Ka 0 0 0
+Kd 0 0 0
+Ke 1 1 1
+Ks 0 0 0 
+
+d 1
+
+Ns 255
+
+map_Bump Righthairwing1_nmap.png
+
+map_Ns Righthairwing1_spec.png
+
+map_Ke Righthairwing1_emap.png
+
+rbx_doublesided 1
+
+rbx_alphamode overlay
+
+newmtl Creepyrawr51Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ke 1 1 1
+Ks 0.0322335 0.0318 0.03311 
+
+d 1
+
+Ns 255
+
+map_Ka Creepyrawr51_diff.png
+map_Kd Creepyrawr51_diff.png
+map_d Creepyrawr51_diff.png
+
+map_Bump Creepyrawr51_nmap.png
+
+map_Ns Creepyrawr51_spec.png
+
+map_Ke Creepyrawr51_emap.png
+
+rbx_doublesided 1
+
+rbx_alphamode overlay
+
+newmtl Righteyelash1Mtl
+Material Color
+Ka 0.00258583 0.00258583 0.00258583
+Kd 0.00258583 0.00258583 0.00258583
+Ks 0.00102419 0.00102419 0.00102419 
+
+d 1
+
+Ns 0
+
+map_Ka Creepyrawr40011_diff.png
+map_Kd Creepyrawr40011_diff.png
+map_d Creepyrawr40011_diff.png
+
+map_Bump Creepyrawr40011_nmap.png
+
+rbx_doublesided 1
+
+newmtl Unin1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.373615 0.368591 0.383775 
+
+d 0.00392157
+
+Ns 0
+
+map_Ka Nurbspath1_diff.png
+map_Kd Nurbspath1_diff.png
+map_d Nurbspath1_diff.png
+
+map_Bump Nurbspath1_nmap.png
+
+map_Ns Unin1_spec.png
+
+newmtl Lunion1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.373615 0.368591 0.383775 
+
+d 0.00392157
+
+Ns 0
+
+map_Ka Nurbspath1_diff.png
+map_Kd Nurbspath1_diff.png
+map_d Nurbspath1_diff.png
+
+map_Bump Nurbspath1_nmap.png
+
+map_Ns Lunion1_spec.png
+
+newmtl Hairwing1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Creepyrawr40011_diff.png
+map_Kd Creepyrawr40011_diff.png
+map_d Creepyrawr40011_diff.png
+
+map_Bump Creepyrawr40011_nmap.png
+
+newmtl Hairacc1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0102561 0.0101182 0.010535 
+
+d 1
+
+Ns 0
+
+map_Ka Hairacc1_diff.png
+map_Kd Hairacc1_diff.png
+map_d Hairacc1_diff.png
+
+rbx_doublesided 1
+
+newmtl Lafthairwing1Mtl
+Material Color
+Ka 0 0 0
+Kd 0 0 0
+Ke 1 1 1
+Ks 0 0 0 
+
+d 1
+
+Ns 255
+
+map_Bump Righthairwing1_nmap.png
+
+map_Ns Righthairwing1_spec.png
+
+map_Ke Lafthairwing1_emap.png
+
+rbx_doublesided 1
+
+rbx_alphamode overlay
+
+newmtl Glasses1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0102561 0.0101182 0.010535 
+
+d 1
+
+Ns 0
+
+map_Ka Glasses1_diff.png
+map_Kd Glasses1_diff.png
+map_d Glasses1_diff.png
+
+newmtl Part3Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.373615 0.368591 0.383775 
+
+d 0.00392157
+
+Ns 0
+
+map_Ka Nurbspath1_diff.png
+map_Kd Nurbspath1_diff.png
+map_d Nurbspath1_diff.png
+
+map_Bump Nurbspath1_nmap.png
+
+map_Ns Part3_spec.png
+
+newmtl Part4Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.373615 0.368591 0.383775 
+
+d 0.00392157
+
+Ns 0
+
+map_Ka Nurbspath1_diff.png
+map_Kd Nurbspath1_diff.png
+map_d Nurbspath1_diff.png
+
+map_Bump Nurbspath1_nmap.png
+
+map_Ns Part4_spec.png
+
