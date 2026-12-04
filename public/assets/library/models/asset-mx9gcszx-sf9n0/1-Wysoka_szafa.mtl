@@ -1,0 +1,14 @@
+newmtl Pantry1Mtl
+Material Color
+Ka 0.144972 0.0370285 0.000638183
+Kd 0.144972 0.0370285 0.000638183
+Ks 0.0130759 0.00333983 5.75616e-05 
+
+d 1
+
+Ns 0
+
+map_Ka Pantry1_diff.png
+map_Kd Pantry1_diff.png
+map_d Pantry1_diff.png
+

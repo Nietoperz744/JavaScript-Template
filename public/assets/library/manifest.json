@@ -466,6 +466,150 @@
         }
       ],
       "thumbnailPath": "thumbnails/asset-mx9cfj2m-jcgql.png"
+    },
+    {
+      "id": "asset-mx9gcszx-sf9n0",
+      "name": "Wysoka szafa",
+      "kind": "model",
+      "format": "obj",
+      "entry": "Wysoka szafa.obj",
+      "hash": "size-120951:size-236:size-523481",
+      "pieces": 1,
+      "size": 644668,
+      "createdAt": 1796417094093,
+      "updatedAt": 1796417095576,
+      "files": [
+        {
+          "name": "Wysoka szafa.obj",
+          "path": "Wysoka szafa.obj",
+          "type": "",
+          "size": 120951,
+          "storedAs": "models/asset-mx9gcszx-sf9n0/0-Wysoka_szafa.obj"
+        },
+        {
+          "name": "Wysoka szafa.mtl",
+          "path": "Wysoka szafa.mtl",
+          "type": "",
+          "size": 236,
+          "storedAs": "models/asset-mx9gcszx-sf9n0/1-Wysoka_szafa.mtl"
+        },
+        {
+          "name": "Wysoka szafka.png",
+          "path": "Wysoka szafka.png",
+          "type": "image/png",
+          "size": 523481,
+          "storedAs": "models/asset-mx9gcszx-sf9n0/2-Wysoka_szafka.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gcszx-sf9n0.png"
+    },
+    {
+      "id": "asset-mx9gd243-wo87g",
+      "name": "Szafa z książkami",
+      "kind": "model",
+      "format": "obj",
+      "entry": "Szafa z książkami.obj",
+      "hash": "size-17960:size-203646:size-264",
+      "pieces": 1,
+      "size": 221870,
+      "createdAt": 1796417105907,
+      "updatedAt": 1796417107206,
+      "files": [
+        {
+          "name": "Szafa z książkami.obj",
+          "path": "Szafa z książkami.obj",
+          "type": "",
+          "size": 17960,
+          "storedAs": "models/asset-mx9gd243-wo87g/0-Szafa_z_ksi_kami.obj"
+        },
+        {
+          "name": "SmallBookcase1_diff.png",
+          "path": "SmallBookcase1_diff.png",
+          "type": "image/png",
+          "size": 203646,
+          "storedAs": "models/asset-mx9gd243-wo87g/1-SmallBookcase1_diff.png"
+        },
+        {
+          "name": "Szafa z książkami.mtl",
+          "path": "Szafa z książkami.mtl",
+          "type": "",
+          "size": 264,
+          "storedAs": "models/asset-mx9gd243-wo87g/2-Szafa_z_ksi_kami.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gd243-wo87g.png"
+    },
+    {
+      "id": "asset-mx9gdap3-3lzcv",
+      "name": "Mała komoda",
+      "kind": "model",
+      "format": "obj",
+      "entry": "Mała komoda.obj",
+      "hash": "size-240:size-350478:size-57140",
+      "pieces": 1,
+      "size": 407858,
+      "createdAt": 1796417117031,
+      "updatedAt": 1796417117844,
+      "files": [
+        {
+          "name": "Mała komoda.obj",
+          "path": "Mała komoda.obj",
+          "type": "",
+          "size": 57140,
+          "storedAs": "models/asset-mx9gdap3-3lzcv/0-Ma_a_komoda.obj"
+        },
+        {
+          "name": "Drawer11_diff.png",
+          "path": "Drawer11_diff.png",
+          "type": "image/png",
+          "size": 350478,
+          "storedAs": "models/asset-mx9gdap3-3lzcv/1-Drawer11_diff.png"
+        },
+        {
+          "name": "Mała komoda.mtl",
+          "path": "Mała komoda.mtl",
+          "type": "",
+          "size": 240,
+          "storedAs": "models/asset-mx9gdap3-3lzcv/2-Ma_a_komoda.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gdap3-3lzcv.png"
+    },
+    {
+      "id": "asset-mx9gfg26-5awrp",
+      "name": "mała szafka v2",
+      "kind": "model",
+      "format": "obj",
+      "entry": "mała szafka v2.obj",
+      "hash": "size-293:size-460392:size-713254",
+      "pieces": 1,
+      "size": 1173939,
+      "createdAt": 1796417217294,
+      "updatedAt": 1796417219054,
+      "files": [
+        {
+          "name": "mała szafka v2.obj",
+          "path": "mała szafka v2.obj",
+          "type": "",
+          "size": 460392,
+          "storedAs": "models/asset-mx9gfg26-5awrp/0-ma_a_szafka_v2.obj"
+        },
+        {
+          "name": "mała szafka v2.mtl",
+          "path": "mała szafka v2.mtl",
+          "type": "",
+          "size": 293,
+          "storedAs": "models/asset-mx9gfg26-5awrp/1-ma_a_szafka_v2.mtl"
+        },
+        {
+          "name": "Meshesbrasspan011k1_diff.png",
+          "path": "Meshesbrasspan011k1_diff.png",
+          "type": "image/png",
+          "size": 713254,
+          "storedAs": "models/asset-mx9gfg26-5awrp/2-Meshesbrasspan011k1_diff.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gfg26-5awrp.png"
     }
   ],
   "materials": [
@@ -28719,5 +28863,5 @@
     }
   ],
   "textures": [],
-  "updatedAt": 1796410506006
+  "updatedAt": 1796417219156
 }
