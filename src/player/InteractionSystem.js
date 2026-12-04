@@ -18,17 +18,20 @@ export const INTERACT_EVENT = 'world:interact';
  * subscribe without touching the player code.
  */
 export class InteractionSystem {
-  constructor({ camera, element, placements, isActive, onInteract = null }) {
+  constructor({ camera, element, placements, isActive, onInteract = null, getNotice = null }) {
     this.camera = camera;
     this.element = element;
     this.placements = placements;
     this.isActive = isActive ?? (() => true);
     this.onInteract = onInteract;
+    /** Another system's prompt, e.g. "Put down" while an object is carried. */
+    this.getNotice = getNotice;
     this.raycaster = new THREE.Raycaster();
     this.raycaster.near = 0.05;
     this.raycaster.far = REACH;
     this.target = null;
     this.prompt = document.querySelector(`#${PROMPT_ID}`);
+    this.promptLabel = this.prompt?.querySelector('span') ?? null;
 
     this.onKeyDown = (event) => {
       if (event.code !== 'KeyE' || event.repeat) return;
@@ -68,9 +71,29 @@ export class InteractionSystem {
   }
 
   setTarget(placement) {
-    if (this.target === placement) return;
+    if (this.target === placement) {
+      this.syncPrompt();
+      return;
+    }
     this.target = placement;
-    if (this.prompt) this.prompt.hidden = !placement;
+    this.syncPrompt();
+  }
+
+  /**
+   * The prompt is one element shared by the crosshair target and any system
+   * that owns a temporary action (carrying a prop). Only show it while the
+   * mouse is captured, so it never lingers behind the pause overlay.
+   */
+  syncPrompt() {
+    if (!this.prompt) return;
+    const locked = document.pointerLockElement === this.element;
+    const notice = this.getNotice?.() ?? null;
+    this.prompt.hidden = !locked || (!notice && !this.target);
+    const label = notice
+      ?? (this.target?.beingCarried ? 'Put down' : this.target?.carryable ? 'Pick up' : 'Interact');
+    if (this.promptLabel && this.promptLabel.textContent !== label) {
+      this.promptLabel.textContent = label;
+    }
   }
 
   dispose() {
@@ -91,11 +114,11 @@ function placementOf(object) {
   return null;
 }
 
-/** The nearest placement in the chain that has Interactable turned on. */
+/** The nearest placement in the chain that can be interacted with or picked up. */
 function interactableTarget(placement) {
   let node = placement;
   while (node) {
-    if (node.interactable) return node;
+    if (node.interactable || node.carryable) return node;
     node = node.parent;
   }
   return null;
