@@ -6,5 +6,22 @@ export function createHud() {
       const status = document.querySelector('#status');
       if (status) status.textContent = message;
     },
+    /** Keys held this run, listed in the bottom-left corner as icon + name. */
+    setKeys(names = []) {
+      const list = document.querySelector('#hud-keys');
+      if (!list) return;
+      list.replaceChildren(...names.map((name) => {
+        const row = document.createElement('div');
+        row.className = 'hud-key';
+        const icon = document.createElement('span');
+        icon.className = 'hud-key-icon';
+        icon.textContent = '⚿';
+        const label = document.createElement('span');
+        label.textContent = name;
+        row.append(icon, label);
+        return row;
+      }));
+      list.hidden = names.length === 0;
+    },
   };
 }

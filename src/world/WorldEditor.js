@@ -911,6 +911,35 @@ export class WorldEditor {
                 <option value="yes">Yes</option>
               </select>
             </div>
+            <div class="prop-line key-line">
+              <span class="prop-key">Key</span>
+              <input class="prop-key-id prop-input" type="text" spellcheck="false" placeholder="Key name">
+            </div>
+            <div class="prop-line door-line">
+              <span class="prop-key">Door</span>
+              <select class="prop-door service-select">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+            <div class="prop-line door-line">
+              <span class="prop-key">Unlock key</span>
+              <input class="prop-door-key prop-input" type="text" spellcheck="false" placeholder="None">
+            </div>
+            <div class="prop-line door-line">
+              <span class="prop-key">Hinge</span>
+              <select class="prop-door-hinge service-select">
+                <option value="left">Left</option>
+                <option value="right">Right</option>
+              </select>
+            </div>
+            <div class="prop-line door-line">
+              <span class="prop-key">Swing</span>
+              <select class="prop-door-swing service-select">
+                <option value="away">Away</option>
+                <option value="toward">Toward</option>
+              </select>
+            </div>
             <div class="prop-line animation-line">
               <span class="prop-key">Animation</span>
               <select class="prop-animation service-select"></select>
@@ -1088,6 +1117,13 @@ export class WorldEditor {
     this.interactableSelect = this.root.querySelector('.prop-interactable');
     this.carryableLine = this.root.querySelector('.carryable-line');
     this.carryableSelect = this.root.querySelector('.prop-carryable');
+    this.keyLine = this.root.querySelector('.key-line');
+    this.keyInput = this.root.querySelector('.prop-key-id');
+    this.doorLines = [...this.root.querySelectorAll('.door-line')];
+    this.doorSelect = this.root.querySelector('.prop-door');
+    this.doorKeyInput = this.root.querySelector('.prop-door-key');
+    this.doorHingeSelect = this.root.querySelector('.prop-door-hinge');
+    this.doorSwingSelect = this.root.querySelector('.prop-door-swing');
     this.animationLines = [...this.root.querySelectorAll('.animation-line')];
     this.animationSelect = this.root.querySelector('.prop-animation');
     this.animationAutoplay = this.root.querySelector('.prop-animation-autoplay');
@@ -1190,6 +1226,43 @@ export class WorldEditor {
       this.endFieldEdit();
       this.persist();
       this.refreshExplorer();
+    });
+
+    /** Commits one play-mode behaviour field as a single undo step. */
+    const commitBehavior = (apply) => {
+      const placement = this.selected;
+      if (!placement) return;
+      this.beginFieldEdit();
+      apply(placement);
+      this.endFieldEdit();
+      this.persist();
+      this.refreshExplorer();
+    };
+
+    this.keyInput?.addEventListener('change', () => {
+      const name = this.keyInput.value.trim();
+      commitBehavior((placement) => { placement.keyId = name || null; });
+    });
+
+    this.doorSelect?.addEventListener('change', () => {
+      const isDoor = this.doorSelect.value === 'yes';
+      commitBehavior((placement) => { placement.door = isDoor; });
+      this.syncProperties();
+    });
+
+    this.doorKeyInput?.addEventListener('change', () => {
+      const name = this.doorKeyInput.value.trim();
+      commitBehavior((placement) => { placement.doorKey = name || null; });
+    });
+
+    this.doorHingeSelect?.addEventListener('change', () => {
+      const side = this.doorHingeSelect.value === 'right' ? 'right' : 'left';
+      commitBehavior((placement) => { placement.doorHinge = side; });
+    });
+
+    this.doorSwingSelect?.addEventListener('change', () => {
+      const side = this.doorSwingSelect.value === 'toward' ? 'toward' : 'away';
+      commitBehavior((placement) => { placement.doorSwing = side; });
     });
 
     this.propInputs.position.concat(this.propInputs.rotation, this.propInputs.scale)
@@ -3674,6 +3747,44 @@ export class WorldEditor {
       if (document.activeElement !== this.carryableSelect) this.carryableSelect.value = carryable;
     }
 
+    // Key pickups and doors are authored the same way: a key name on the object,
+    // a door switch plus the side and direction it swings into.
+    const supportsBehavior = Boolean(placement)
+      && !placement.isTrigger
+      && !placement.isLight
+      && !placement.isEntryPoint
+      && !placement.isSoundEmitter
+      && !placement.isFolder;
+
+    if (this.keyLine && this.keyInput) {
+      this.keyLine.hidden = !supportsBehavior;
+      this.keyInput.disabled = disabled || count > 1;
+      if (document.activeElement !== this.keyInput) this.keyInput.value = placement?.keyId ?? '';
+    }
+
+    for (const line of this.doorLines) line.hidden = !supportsBehavior;
+    if (this.doorSelect) {
+      this.doorSelect.disabled = disabled || count > 1;
+      if (document.activeElement !== this.doorSelect) this.doorSelect.value = placement?.door ? 'yes' : 'no';
+    }
+    const doorExtraDisabled = disabled || count > 1 || !placement?.door;
+    if (this.doorKeyInput) {
+      this.doorKeyInput.disabled = doorExtraDisabled;
+      if (document.activeElement !== this.doorKeyInput) this.doorKeyInput.value = placement?.doorKey ?? '';
+    }
+    if (this.doorHingeSelect) {
+      this.doorHingeSelect.disabled = doorExtraDisabled;
+      if (document.activeElement !== this.doorHingeSelect) {
+        this.doorHingeSelect.value = placement?.doorHinge === 'right' ? 'right' : 'left';
+      }
+    }
+    if (this.doorSwingSelect) {
+      this.doorSwingSelect.disabled = doorExtraDisabled;
+      if (document.activeElement !== this.doorSwingSelect) {
+        this.doorSwingSelect.value = placement?.doorSwing === 'toward' ? 'toward' : 'away';
+      }
+    }
+
     this.appearanceGroup && (this.appearanceGroup.hidden = Boolean(placement
       && (placement.isLight || placement.isTrigger || placement.isEntryPoint || placement.isSoundEmitter)));
 
@@ -3950,6 +4061,11 @@ export class WorldEditor {
       animation: placement.animation ? { ...placement.animation } : null,
       interactable: Boolean(placement.interactable),
       carryable: Boolean(placement.carryable),
+      keyId: placement.keyId ?? null,
+      door: Boolean(placement.door),
+      doorKey: placement.doorKey ?? null,
+      doorHinge: placement.doorHinge === 'right' ? 'right' : 'left',
+      doorSwing: placement.doorSwing === 'toward' ? 'toward' : 'away',
       isLight: Boolean(placement.isLight),
       lightType: placement.lightType ?? null,
       light: placement.isLight ? normalizeLight(placement.light, placement.lightType) : null,
@@ -3975,6 +4091,11 @@ export class WorldEditor {
     if (snap.animation) placement.animation = { ...snap.animation };
     placement.interactable = Boolean(snap.interactable);
     placement.carryable = Boolean(snap.carryable);
+    placement.keyId = snap.keyId ?? null;
+    placement.door = Boolean(snap.door);
+    placement.doorKey = snap.doorKey ?? null;
+    placement.doorHinge = snap.doorHinge === 'right' ? 'right' : 'left';
+    placement.doorSwing = snap.doorSwing === 'toward' ? 'toward' : 'away';
     placement.isLight = Boolean(snap.isLight);
     placement.lightType = snap.lightType ?? null;
     placement.light = snap.isLight ? normalizeLight(snap.light, snap.lightType) : null;
@@ -5080,6 +5201,11 @@ export class WorldEditor {
       animation: data.animation ? { ...data.animation } : null,
       interactable: Boolean(data.interactable),
       carryable: Boolean(data.carryable),
+      keyId: data.keyId ?? null,
+      door: Boolean(data.door),
+      doorKey: data.doorKey ?? null,
+      doorHinge: data.doorHinge === 'right' ? 'right' : 'left',
+      doorSwing: data.doorSwing === 'toward' ? 'toward' : 'away',
       isLight: Boolean(data.isLight),
       lightType: data.lightType ?? null,
       light: data.isLight ? normalizeLight(data.light, data.lightType) : null,
@@ -5359,6 +5485,11 @@ export class WorldEditor {
       animation: placement.animation ? { ...placement.animation } : null,
       interactable: Boolean(placement.interactable),
       carryable: Boolean(placement.carryable),
+      keyId: placement.keyId ?? null,
+      door: Boolean(placement.door),
+      doorKey: placement.doorKey ?? null,
+      doorHinge: placement.doorHinge === 'right' ? 'right' : 'left',
+      doorSwing: placement.doorSwing === 'toward' ? 'toward' : 'away',
       isLight: Boolean(placement.isLight),
       lightType: placement.lightType ?? null,
       light: placement.isLight ? normalizeLight(placement.light, placement.lightType) : null,

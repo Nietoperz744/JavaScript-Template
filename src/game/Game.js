@@ -22,6 +22,7 @@ import { SoundSystem } from '../world/sounds.js';
 import { AnimationSystem, normalizeAnimationConfig } from '../animation/AnimationSystem.js';
 import { createTextObject, normalizeTextConfig } from '../world/text3d.js';
 import { CarrySystem } from './CarrySystem.js';
+import { KeysAndDoors } from './KeysAndDoors.js';
 
 export class Game {
   constructor(container, callbacks = {}) {
@@ -111,11 +112,19 @@ export class Game {
       placements: this.worldPlacements,
       isPlaying: () => Boolean(this.editor?.playing),
     });
+    this.locks = new KeysAndDoors({
+      collisions: this.collisions,
+      placements: this.worldPlacements,
+      isPlaying: () => Boolean(this.editor?.playing),
+      onKeys: (names) => this.hud?.setKeys(names),
+    });
     this.interaction = new InteractionSystem({
       camera: this.sceneData.camera,
       element: this.container,
       placements: this.worldPlacements,
       isActive: () => Boolean(this.editor?.playing),
+      labelFor: (placement) => this.locks?.labelFor(placement) ?? null,
+      isAvailable: (placement) => this.locks?.isAvailable(placement) ?? true,
     });
     this.player.setEnabled(false);
     this.initPhysicsDebug();
@@ -177,6 +186,11 @@ export class Game {
           physics: placementData.physics === 'dynamic' ? 'dynamic' : 'static',
           interactable: placementData.interactable === true,
           carryable: placementData.carryable === true,
+          keyId: placementData.keyId ?? null,
+          door: placementData.door === true,
+          doorKey: placementData.doorKey ?? null,
+          doorHinge: placementData.doorHinge === 'right' ? 'right' : 'left',
+          doorSwing: placementData.doorSwing === 'toward' ? 'toward' : 'away',
           isTrigger,
           trigger: isTrigger ? normalizeTrigger(placementData.trigger) : null,
           isEntryPoint,
@@ -301,6 +315,7 @@ export class Game {
     this.physics.step(delta);
     this.player.syncCamera();
     this.carry?.update(delta);
+    this.locks?.update(delta);
     this.interaction?.update();
     this.updatePhysicsDebug();
     this.sounds?.updateListener(this.sceneData.camera);
@@ -367,6 +382,7 @@ export class Game {
     this.sounds?.dispose();
     this.interaction?.dispose();
     this.carry?.dispose();
+    this.locks?.dispose();
     this.collisions?.dispose();
     this.physics?.dispose();
     this.sceneData?.renderer.dispose();

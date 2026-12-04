@@ -18,12 +18,18 @@ export const INTERACT_EVENT = 'world:interact';
  * subscribe without touching the player code.
  */
 export class InteractionSystem {
-  constructor({ camera, element, placements, isActive, onInteract = null }) {
+  constructor({
+    camera, element, placements, isActive, onInteract = null, labelFor = null, isAvailable = null,
+  }) {
     this.camera = camera;
     this.element = element;
     this.placements = placements;
     this.isActive = isActive ?? (() => true);
     this.onInteract = onInteract;
+    /** Another system's prompt text, e.g. "Needs Brass Key" over a locked door. */
+    this.labelFor = labelFor;
+    /** Another system's veto, e.g. a door that is already open or a taken key. */
+    this.isAvailable = isAvailable;
     this.raycaster = new THREE.Raycaster();
     this.raycaster.near = 0.05;
     this.raycaster.far = REACH;
@@ -59,6 +65,7 @@ export class InteractionSystem {
     for (const hit of this.raycaster.intersectObjects(roots, true)) {
       const placement = placementOf(hit.object);
       if (!placement || placement.isLight || placement.isTrigger || placement.isEntryPoint || placement.isSoundEmitter) continue;
+      if (this.isAvailable && !this.isAvailable(placement)) continue;
       // The first solid object blocks the crosshair, so scenery never becomes
       // an accidental target. Marking a Model interactable also covers its
       // parts, hence the walk up the parent chain.
@@ -85,7 +92,8 @@ export class InteractionSystem {
     if (!this.prompt) return;
     const locked = document.pointerLockElement === this.element;
     this.prompt.hidden = !locked || !this.target;
-    const label = this.target?.carryable ? 'Pick up' : 'Interact';
+    const label = (this.target && this.labelFor?.(this.target))
+      || (this.target?.carryable ? 'Pick up' : 'Interact');
     if (this.promptLabel && this.promptLabel.textContent !== label) {
       this.promptLabel.textContent = label;
     }
@@ -113,7 +121,7 @@ function placementOf(object) {
 function interactableTarget(placement) {
   let node = placement;
   while (node) {
-    if (node.interactable || node.carryable) return node;
+    if (node.interactable || node.carryable || node.door || node.keyId) return node;
     node = node.parent;
   }
   return null;

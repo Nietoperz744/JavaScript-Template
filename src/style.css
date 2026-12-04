@@ -60,6 +60,18 @@ button, input, select, textarea {
 .top-left strong { font-size: 16px; letter-spacing: .04em; }
 .eyebrow { color: var(--muted); font-size: 10px; letter-spacing: .06em; }
 .bottom-left { bottom: 0; left: 0; color: #b8b5ae; font-size: 10px; letter-spacing: .04em; }
+.hud-keys {
+  position: absolute; left: 0; bottom: 26px; padding: 0 24px;
+  display: grid; gap: 4px; color: #d6d3cc; font-size: 10px; letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.hud-keys[hidden] { display: none; }
+.hud-key { display: flex; align-items: center; gap: 6px; }
+.hud-key-icon {
+  border: 1px solid var(--line); background: #141618e6;
+  padding: 0 5px; color: var(--text);
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", var(--font-ui);
+}
 .bottom-right { right: 0; bottom: 0; color: #b8b5ae; font-size: 10px; letter-spacing: .04em; }
 .bottom-right span { color: #8fb89f; padding: 0 4px; }
 
