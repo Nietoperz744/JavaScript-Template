@@ -506,6 +506,7 @@ export class WorldEditor {
     this.primitiveSerial = 0;
     this.camera.position.set(0, 5, 12);
     this.camera.lookAt(this.cameraTarget);
+    this.viewportShift = 0;
     this.cameraSpherical.setFromVector3(this.camera.position.clone().sub(this.cameraTarget));
 
     this.helpers = [];
@@ -4519,7 +4520,38 @@ export class WorldEditor {
     }
   }
 
+  /**
+   * The Explorer/Properties sidebar and the asset dock overlay the canvas, so
+   * the scene must be framed in the strip between them. A lens shift (view
+   * offset) keeps the grid, selected parts and the gizmo out from under the
+   * panels; picking uses the same projection, so clicks stay aligned.
+   */
+  updateViewportOffset() {
+    if (!this.enabled) {
+      if (this.viewportShift) {
+        this.camera.clearViewOffset();
+        this.viewportShift = 0;
+      }
+      return;
+    }
+    const width = this.canvas.clientWidth || window.innerWidth;
+    const height = this.canvas.clientHeight || window.innerHeight;
+    const dock = this.assetPanel?.element;
+    const dockWidth = dock && dock.offsetParent ? dock.offsetWidth : 0;
+    const sidebar = this.root.querySelector('.editor-sidebar');
+    const sidebarWidth = sidebar && sidebar.offsetParent ? sidebar.offsetWidth : 0;
+    const shift = Math.round((sidebarWidth - dockWidth) / 2);
+    if (shift === this.viewportShift) return;
+    this.viewportShift = shift;
+    if (!shift) {
+      this.camera.clearViewOffset();
+      return;
+    }
+    this.camera.setViewOffset(width, height, shift, 0, width, height);
+  }
+
   update(delta = 1 / 60) {
+    this.updateViewportOffset();
     this.updateCameraMovement(delta);
     if (!this.enabled) return;
     this.helpers.forEach((helper, index) => {

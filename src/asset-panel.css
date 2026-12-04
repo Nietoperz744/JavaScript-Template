@@ -159,3 +159,9 @@
   #world-editor .asset-dock { top: 92px; width: 200px; }
   #world-editor .ribbon-hint { display: none; }
 }
+
+/* Narrow windows/panels: the dock overlays the viewport, so cap it instead of
+   letting it and the sidebar meet in the middle and hide the 3D view. */
+@media (max-width: 900px) {
+  #world-editor .asset-dock { min-width: 0; width: min(240px, 62vw); max-width: 62vw; }
+}

@@ -502,6 +502,12 @@ body.panel-resizing.resizing-row * { cursor: row-resize !important; }
   #world-editor .ribbon-btn { width: 34px; height: 38px; }
 }
 
+/* Narrow windows/panels: the sidebar is an overlay, so keep it under half the
+   viewport. Otherwise it covers the grid, the gizmo and the click targets. */
+@media (max-width: 900px) {
+  #world-editor .editor-sidebar { min-width: 0; width: min(240px, 52vw); max-width: 52vw; }
+}
+
 /* First-load screen shown while the engine builds the scene and loads materials. */
 #boot-loader {
   position: fixed; inset: 0; z-index: 1000; display: flex;

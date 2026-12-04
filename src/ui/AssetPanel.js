@@ -43,6 +43,15 @@ export class AssetPanel {
 
     this.element = document.createElement('aside');
     this.element.className = 'asset-dock';
+    // On narrow windows the dock would cover the whole viewport on its own.
+    // Start it collapsed there; the ASSETS ribbon button still opens it.
+    this.userToggled = false;
+    const narrow = typeof window !== 'undefined' && window.matchMedia('(max-width: 900px)');
+    if (narrow?.matches) this.element.classList.add('collapsed');
+    this.onViewportChange = (event) => {
+      if (!this.userToggled) this.element.classList.toggle('collapsed', event.matches);
+    };
+    narrow?.addEventListener('change', this.onViewportChange);
     this.element.innerHTML = `
       <header class="panel-header">
         <span>ASSETS</span>
@@ -234,6 +243,7 @@ export class AssetPanel {
   }
 
   toggle() {
+    this.userToggled = true;
     this.element.classList.toggle('collapsed');
   }
 

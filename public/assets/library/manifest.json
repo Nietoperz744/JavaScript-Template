@@ -593,6 +593,28 @@
         }
       ],
       "thumbnailPath": "thumbnails/asset-mx92n05m-0o53y.png"
+    },
+    {
+      "id": "asset-mx94r6dg-48l9l",
+      "name": "easteregg",
+      "kind": "decal",
+      "format": "png",
+      "entry": "HGStXyTaMAAcifx (2).png",
+      "hash": "b3b339acbac2715e7f5e5b0a6d8cc32b596ba78cfc9bbd3701972d77aef3f9bc",
+      "pieces": 1,
+      "size": 2243556,
+      "createdAt": 1796397609220,
+      "updatedAt": 1796397616825,
+      "files": [
+        {
+          "name": "HGStXyTaMAAcifx (2).png",
+          "path": "HGStXyTaMAAcifx (2).png",
+          "type": "image/png",
+          "size": 2243556,
+          "storedAs": "models/asset-mx94r6dg-48l9l/0-HGStXyTaMAAcifx_2_.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx94r6dg-48l9l.png"
     }
   ],
   "materials": [
@@ -28846,5 +28868,5 @@
     }
   ],
   "textures": [],
-  "updatedAt": 1796394070856
+  "updatedAt": 1796397616915
 }
