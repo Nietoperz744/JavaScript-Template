@@ -24,23 +24,6 @@ export const libraryFileUrl = (relative) => new URL(`${LIBRARY_DIRECTORY}/${rela
 
 let manifestPromise = null;
 
-/** Blob downloads run a few at a time: one-at-a-time made a cold boot crawl. */
-const DOWNLOAD_CONCURRENCY = 8;
-
-async function mapPool(items, limit, task) {
-  const results = new Array(items.length);
-  let cursor = 0;
-  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (cursor < items.length) {
-      const index = cursor;
-      cursor += 1;
-      results[index] = await task(items[index], index);
-    }
-  });
-  await Promise.all(workers);
-  return results;
-}
-
 async function readManifest() {
   if (!manifestPromise) {
     manifestPromise = (async () => {
@@ -108,15 +91,11 @@ async function download(relative) {
 /* Reading the checked-in library                                     */
 /* ------------------------------------------------------------------ */
 
-/**
- * `needs(entry)` skips records the caller already has at that exact version, so
- * a warm start downloads nothing and only changed records cross the wire.
- */
-export async function loadRepoAssets({ needs = null } = {}) {
+export async function loadRepoAssets() {
   const manifest = await readManifest();
   if (!manifest?.assets?.length) return [];
-  const records = await mapPool(manifest.assets, DOWNLOAD_CONCURRENCY, async (entry) => {
-    if (needs && !needs(entry)) return null;
+  const records = [];
+  for (const entry of manifest.assets) {
     try {
       const files = await Promise.all((entry.files ?? []).filter((file) => file?.storedAs).map(async (file) => ({
         name: file.name,
@@ -124,26 +103,25 @@ export async function loadRepoAssets({ needs = null } = {}) {
         type: file.type ?? '',
         blob: await download(file.storedAs),
       })));
-      if (!files.length) return null;
-      return {
+      if (!files.length) continue;
+      records.push({
         ...entry,
         files,
         thumbnail: entry.thumbnailPath ? libraryFileUrl(entry.thumbnailPath) : '',
         repo: true,
-      };
+      });
     } catch (error) {
       console.warn(`[Library] Could not read asset "${entry.name}" from the repo library.`, error);
-      return null;
     }
-  });
-  return records.filter(Boolean);
+  }
+  return records;
 }
 
-export async function loadRepoMaterials({ needs = null } = {}) {
+export async function loadRepoMaterials() {
   const manifest = await readManifest();
   if (!manifest?.materials?.length) return [];
-  const records = await mapPool(manifest.materials, DOWNLOAD_CONCURRENCY, async (entry) => {
-    if (needs && !needs(entry)) return null;
+  const records = [];
+  for (const entry of manifest.materials) {
     try {
       const maps = {};
       for (const slot of MAP_SLOTS) {
@@ -151,29 +129,27 @@ export async function loadRepoMaterials({ needs = null } = {}) {
         if (!map?.storedAs) continue;
         maps[slot] = { name: map.name, token: map.token, blob: await download(map.storedAs) };
       }
-      return { ...entry, maps, repo: true };
+      records.push({ ...entry, maps, repo: true });
     } catch (error) {
       console.warn(`[Library] Could not read material "${entry.name}" from the repo library.`, error);
-      return null;
     }
-  });
-  return records.filter(Boolean);
+  }
+  return records;
 }
 
-export async function loadRepoTextures({ needs = null } = {}) {
+export async function loadRepoTextures() {
   const manifest = await readManifest();
   if (!manifest?.textures?.length) return [];
-  const records = await mapPool(manifest.textures, DOWNLOAD_CONCURRENCY, async (entry) => {
-    if (!entry?.storedAs) return null;
-    if (needs && !needs(entry)) return null;
+  const records = [];
+  for (const entry of manifest.textures) {
+    if (!entry?.storedAs) continue;
     try {
-      return { ...entry, blob: await download(entry.storedAs), repo: true };
+      records.push({ ...entry, blob: await download(entry.storedAs), repo: true });
     } catch (error) {
       console.warn(`[Library] Could not read image "${entry.name}" from the repo library.`, error);
-      return null;
     }
-  });
-  return records.filter(Boolean);
+  }
+  return records;
 }
 
 /* ------------------------------------------------------------------ */

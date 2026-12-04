@@ -85,31 +85,11 @@ export class AssetLibrary {
 
   /** Records checked into public/assets/library win over the local cache. */
   async mergeRepoAssets() {
-    // Model bundles are hundreds of megabytes: only fetch what the cache is
-    // missing or a newer version of.
-    const records = await loadRepoAssets({
-      needs: (entry) => {
-        const known = this.items.find((item) => item.id === entry.id);
-        return !(known?.repo && known.updatedAt === entry.updatedAt);
-      },
-    });
+    const records = await loadRepoAssets();
     for (const record of records) {
       const index = this.items.findIndex((item) => item.id === record.id);
       if (index >= 0) this.items[index] = record;
       else this.items.push(record);
-    }
-    void this.cacheRepoAssets(records);
-  }
-
-  /** Keeps what was just downloaded, so the next boot has nothing to fetch. */
-  async cacheRepoAssets(records) {
-    if (!this.db) return;
-    for (const record of records) {
-      try {
-        await this.writeToDatabase(record);
-      } catch {
-        // A cache miss only means this asset is downloaded again next time.
-      }
     }
   }
 
