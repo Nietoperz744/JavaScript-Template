@@ -35,6 +35,9 @@
 #world-editor .asset-grid {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; align-content: start;
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 6px;
+  /* Every row keeps its preview height, so a long inventory scrolls instead of
+     squashing the thumbnails into slivers. */
+  grid-auto-rows: max-content;
 }
 
 @container (max-width: 220px) {
@@ -44,16 +47,19 @@
   position: relative; display: flex; flex-direction: column; gap: 4px;
   padding: 5px; border: 1px solid #33373b;
   background: #26292c; color: #cbc8c1; text-align: left; cursor: grab;
-  overflow: hidden;
+  overflow: hidden; align-self: start;
 }
 #world-editor .asset-card:hover { border-color: #6f7478; background: #2c3033; }
 #world-editor .asset-card:active { cursor: grabbing; }
 #world-editor .asset-thumb {
   display: flex; align-items: center; justify-content: center;
-  aspect-ratio: 1; background: #17191b; overflow: hidden; color: #5f6a75;
+  /* flex: none keeps the square preview from being shrunk to nothing when the
+     dock is short; its height comes from the card's width. */
+  flex: none; width: 100%; aspect-ratio: 1;
+  background: #17191b; overflow: hidden; color: #5f6a75;
   border: 1px solid #1b1d20;
 }
-#world-editor .asset-thumb img { width: 100%; height: 100%; object-fit: contain; }
+#world-editor .asset-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
 #world-editor .asset-thumb svg { width: 26px; height: 26px; }
 #world-editor .asset-name {
   font-size: 10px; line-height: 1.2;

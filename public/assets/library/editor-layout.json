@@ -8206,5 +8206,53 @@
     "texture": null,
     "physics": null,
     "centered": true
+  },
+  {
+    "id": "asset-3-4",
+    "name": "brama",
+    "parentId": null,
+    "assetId": "asset-mx9klc8u-6lq22",
+    "assetKind": "model",
+    "primitiveType": null,
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "isSoundEmitter": false,
+    "sound": null,
+    "isText": false,
+    "text": null,
+    "animation": null,
+    "interactable": false,
+    "carryable": false,
+    "keyId": null,
+    "door": false,
+    "doorKey": null,
+    "doorHinge": "left",
+    "doorSwing": "away",
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "asset",
+    "position": [
+      -80,
+      3,
+      58
+    ],
+    "rotation": [
+      0,
+      0,
+      -0.15444287372671534
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "color": null,
+    "material": null,
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
   }
 ]

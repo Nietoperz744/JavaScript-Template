@@ -1,3 +1,5 @@
+import { renderThumbnail } from '../assets/thumbnail.js';
+
 const svg = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
 const stroke = 'fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"';
 
@@ -40,6 +42,8 @@ export class AssetPanel {
     this.query = '';
     this.queue = [];
     this.replaceTargetId = null;
+    /** Assets whose missing preview is being re-rendered this session. */
+    this.thumbnailAttempts = new Set();
 
     this.element = document.createElement('aside');
     this.element.className = 'asset-dock';
@@ -271,19 +275,57 @@ export class AssetPanel {
     card.title = `${record.name} · ${record.kind === 'decal' ? 'Image decal' : (record.format || 'model').toUpperCase()}\nDrag into the world to place`;
 
     const thumb = el('span', 'asset-thumb');
-    if (record.thumbnail) {
-      const image = el('img');
-      image.src = record.thumbnail;
-      image.alt = '';
-      image.draggable = false;
-      thumb.appendChild(image);
-    } else {
-      thumb.innerHTML = record.kind === 'decal' ? ICONS.image : ICONS.model;
-    }
+    this.fillThumb(thumb, record);
 
     const badge = el('span', 'asset-badge', record.kind === 'decal' ? 'DECAL' : (record.format || 'MODEL').toUpperCase());
     card.append(thumb, el('span', 'asset-name', record.name), badge);
     return card;
+  }
+
+  /** Shows the stored preview, or falls back to the icon and rebuilds it. */
+  fillThumb(thumb, record) {
+    const fallback = () => {
+      thumb.innerHTML = record.kind === 'decal' ? ICONS.image : ICONS.model;
+      void this.rebuildThumbnail(record, thumb);
+    };
+    if (!record.thumbnail) {
+      fallback();
+      return;
+    }
+    const image = el('img');
+    image.alt = '';
+    image.draggable = false;
+    // A missing file behind a stored path would otherwise leave a broken tile.
+    image.addEventListener('error', () => {
+      image.remove();
+      fallback();
+    });
+    image.src = record.thumbnail;
+    thumb.appendChild(image);
+  }
+
+  /**
+   * Imported assets normally arrive with a preview. Anything that does not (or
+   * whose preview file went missing) gets one rendered from its stored files, and
+   * the result is saved so the tile stays filled on the next load.
+   */
+  async rebuildThumbnail(record, thumb) {
+    if (!this.factory?.getTemplate || this.thumbnailAttempts.has(record.id)) return;
+    this.thumbnailAttempts.add(record.id);
+    try {
+      const template = await this.factory.getTemplate(record);
+      const url = renderThumbnail(template.root);
+      if (!url || !thumb.isConnected) return;
+      const image = el('img');
+      image.alt = '';
+      image.draggable = false;
+      image.src = url;
+      thumb.replaceChildren(image);
+      // Keep the original timestamp so rebuilding a preview never reorders the grid.
+      await this.library.save({ ...record, thumbnail: url, updatedAt: record.updatedAt });
+    } catch (error) {
+      console.warn(`[Assets] Could not build a preview for "${record.name}"`, error);
+    }
   }
 
   openMenu(record, clientX, clientY) {
