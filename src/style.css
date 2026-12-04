@@ -80,6 +80,18 @@ button, input, select, textarea {
   opacity: 0;
 }
 body.playing .crosshair { opacity: 1; }
+.interact-prompt {
+  position: absolute; left: 50%; top: calc(50% + 28px); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 10px; background: #141618e6; border: 1px solid var(--line);
+  color: #d6d3cc; font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+  white-space: nowrap;
+}
+.interact-prompt[hidden] { display: none; }
+.interact-prompt kbd {
+  font: inherit; padding: 1px 5px; border: 1px solid var(--line);
+  background: #1b1d20; color: var(--text);
+}
 body.editing-world #start-message { display: none; }
 body.editing-world .crosshair { opacity: 0; }
 body.editing-world #hud,

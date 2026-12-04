@@ -1,11 +1,10 @@
 import * as THREE from 'three';
 
 const MOVE_SPEED = 5.5;
-const JUMP_SPEED = 5.2;
+const SPRINT_MULTIPLIER = 1.8;
+const SPEED_SMOOTHING = 14;
 const EYE_HEIGHT = 0.55;
 const GROUND_STICK_SPEED = 2.5;
-const COYOTE_TIME = 0.12;
-const JUMP_BUFFER_TIME = 0.14;
 
 /**
  * PLAYER CONTROLLER
@@ -34,21 +33,16 @@ export class PlayerController {
     this.locked = false;
     this.enabled = true;
     this.moveSpeed = MOVE_SPEED;
-    this.jumpSpeed = JUMP_SPEED;
+    this.speed = 0;
+    this.sprinting = false;
     this.defaultFov = camera.fov;
 
     this.verticalVelocity = 0;
     this.grounded = false;
-    this.coyote = 0;
-    this.jumpBuffer = 0;
 
     this.onKeyDown = (event) => {
       if (!this.enabled) return;
       this.keys.add(event.code);
-      if (event.code === 'Space') {
-        event.preventDefault();
-        this.jumpBuffer = JUMP_BUFFER_TIME;
-      }
     };
     this.onKeyUp = (event) => this.keys.delete(event.code);
     this.onMouseMove = (event) => {
@@ -77,9 +71,9 @@ export class PlayerController {
   setEnabled(enabled) {
     this.enabled = enabled;
     this.keys.clear();
-    this.jumpBuffer = 0;
     if (!enabled) {
-      this.coyote = 0;
+      this.speed = 0;
+      this.sprinting = false;
       this.verticalVelocity = 0;
       // Stop the kinematic sweep where it is instead of leaving a queued move.
       const position = this.body.translation();
@@ -103,16 +97,15 @@ export class PlayerController {
     if (this.keys.has('KeyA')) direction.sub(right);
     if (direction.lengthSq() > 0) direction.normalize();
 
-    this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
-    this.coyote = this.grounded ? COYOTE_TIME : Math.max(0, this.coyote - dt);
+    // Sprinting is a held multiplier on the authored move speed, eased in and
+    // out so starting or stopping never snaps the camera.
+    const moving = direction.lengthSq() > 0;
+    const wantsSprint = moving && (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight'));
+    const targetSpeed = this.moveSpeed * (wantsSprint ? SPRINT_MULTIPLIER : 1);
+    this.speed = THREE.MathUtils.damp(this.speed, targetSpeed, SPEED_SMOOTHING, dt);
+    this.sprinting = wantsSprint && this.speed > this.moveSpeed + 0.01;
 
-    const wantsJump = this.jumpBuffer > 0 && (this.grounded || this.coyote > 0);
-    if (wantsJump) {
-      this.verticalVelocity = this.jumpSpeed;
-      this.grounded = false;
-      this.coyote = 0;
-      this.jumpBuffer = 0;
-    } else if (this.grounded) {
+    if (this.grounded) {
       // A small downward bias keeps the capsule glued to slopes and steps.
       this.verticalVelocity = -GROUND_STICK_SPEED;
     } else {
@@ -120,9 +113,9 @@ export class PlayerController {
     }
 
     const desired = {
-      x: direction.x * this.moveSpeed * dt,
+      x: direction.x * this.speed * dt,
       y: this.verticalVelocity * dt,
-      z: direction.z * this.moveSpeed * dt,
+      z: direction.z * this.speed * dt,
     };
 
     this.controller.computeColliderMovement(this.collider, desired);
@@ -135,11 +128,8 @@ export class PlayerController {
     });
 
     this.grounded = this.controller.computedGrounded();
-    if (this.grounded) {
-      if (this.verticalVelocity < 0) this.verticalVelocity = -GROUND_STICK_SPEED;
-    } else if (this.verticalVelocity > 0 && movement.y < desired.y * 0.5) {
-      // Head hit a ceiling: stop rising instead of hanging under it.
-      this.verticalVelocity = 0;
+    if (this.grounded && this.verticalVelocity < 0) {
+      this.verticalVelocity = -GROUND_STICK_SPEED;
     }
   }
 
@@ -148,13 +138,10 @@ export class PlayerController {
     this.moveSpeed = Math.max(0, Number(value) || 0);
   }
 
-  setJumpPower(value) {
-    this.jumpSpeed = Math.max(0, Number(value) || 0);
-  }
-
   resetStats() {
     this.moveSpeed = MOVE_SPEED;
-    this.jumpSpeed = JUMP_SPEED;
+    this.speed = 0;
+    this.sprinting = false;
     if (this.camera && Number.isFinite(this.defaultFov)) {
       this.camera.fov = this.defaultFov;
       this.camera.updateProjectionMatrix();

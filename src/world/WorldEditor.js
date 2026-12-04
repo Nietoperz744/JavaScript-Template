@@ -675,7 +675,7 @@ export class WorldEditor {
             <p>Pick up where you left off, or start with an empty world.</p>
           </div>
           <nav class="world-menu-actions" aria-label="Main menu">
-            <button data-action="play" class="menu-play"><span class="menu-number">01</span><span><strong>PLAY</strong><small>Jump into your world</small></span><b>↗</b></button>
+            <button data-action="play" class="menu-play"><span class="menu-number">01</span><span><strong>PLAY</strong><small>Step into your world</small></span><b>↗</b></button>
             <button data-action="edit" class="menu-edit"><span class="menu-number">02</span><span><strong>EDIT MAP</strong><small>Make changes to your world</small></span><b>↗</b></button>
             <button data-action="new-map" class="menu-create"><span class="menu-number">03</span><span><strong>CREATE MAP</strong><small>Start fresh</small></span><b>↗</b></button>
           </nav>

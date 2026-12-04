@@ -122,8 +122,9 @@ The loader uses the model's bounding box after applying its rotation and scale. 
 ## Controls
 
 - **WASD** — move
-- **Space** — jump
+- **Shift** — sprint
 - **Mouse** — look around
+- **E** — interact with the object under the crosshair
 - **Escape** — release the mouse
 
 Click the game view to capture the mouse.

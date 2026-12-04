@@ -7,7 +7,7 @@ import * as THREE from 'three';
 
 export const TRIGGER_MODES = [
   { id: 'sound', label: 'SOUND', hint: 'Play a sound effect, change the background music, or stop it.' },
-  { id: 'value', label: 'VALUE', hint: 'Change a player value such as move speed, jump power or vision.' },
+  { id: 'value', label: 'VALUE', hint: 'Change a player value such as move speed or vision.' },
   { id: 'object', label: 'OBJECT', hint: 'Show, hide or toggle another part or model in the world.' },
   { id: 'scene', label: 'SCENE', hint: 'Switch the lighting to another time of day or mood.' },
 ];
@@ -24,7 +24,6 @@ export const SCENE_TRANSITION_SECONDS = 1.4;
 
 export const PLAYER_STATS = [
   { id: 'moveSpeed', label: 'Move speed', min: 0, max: 60, step: 0.5, value: 5.5, unit: 'studs/s' },
-  { id: 'jumpPower', label: 'Jump power', min: 0, max: 40, step: 0.5, value: 5.2, unit: 'studs/s' },
   { id: 'fieldOfView', label: 'Vision (field of view)', min: 30, max: 120, step: 1, value: 70, unit: '°' },
   { id: 'fogDistance', label: 'Vision distance (fog)', min: 5, max: 400, step: 5, value: 90, unit: 'studs' },
 ];
@@ -147,6 +146,10 @@ export function normalizeTrigger(raw) {
   }
   if (typeof trigger.value.amount !== 'number' || !Number.isFinite(trigger.value.amount)) {
     trigger.value.amount = base.value.amount;
+  }
+  // Older maps may reference stats that no longer exist (e.g. jump power).
+  if (!PLAYER_STATS.some((entry) => entry.id === trigger.value.stat)) {
+    trigger.value.stat = base.value.stat;
   }
   trigger.sound.volume = THREE.MathUtils.clamp(Number(trigger.sound.volume) || 0, 0, 1);
   trigger.sound.pitch = THREE.MathUtils.clamp(Number(trigger.sound.pitch) || 1, 0.5, 2);
@@ -590,7 +593,6 @@ export class TriggerSystem {
 
   currentStat(statId) {
     if (statId === 'moveSpeed') return this.player?.moveSpeed ?? 5.5;
-    if (statId === 'jumpPower') return this.player?.jumpSpeed ?? 5.2;
     if (statId === 'fieldOfView') return this.camera?.fov ?? 70;
     if (statId === 'fogDistance') return this.scene?.fog?.far ?? 90;
     return 0;
@@ -599,7 +601,6 @@ export class TriggerSystem {
   applyStat(stat, value) {
     const next = THREE.MathUtils.clamp(Number(value) || 0, stat.min, stat.max);
     if (stat.id === 'moveSpeed') this.player?.setMoveSpeed?.(next);
-    else if (stat.id === 'jumpPower') this.player?.setJumpPower?.(next);
     else if (stat.id === 'fieldOfView' && this.camera) {
       this.camera.fov = next;
       this.camera.updateProjectionMatrix();

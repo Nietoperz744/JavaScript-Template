@@ -16,7 +16,7 @@ async function start() {
       onLock: () => {
         startMessage.classList.add('hidden');
         document.body.classList.add('playing');
-        status.textContent = 'WASD MOVE  •  SPACE JUMP  •  ESC PAUSE';
+        status.textContent = 'WASD MOVE  •  SHIFT SPRINT  •  E INTERACT  •  ESC PAUSE';
       },
       onUnlock: () => {
         if (document.body.classList.contains('editing-world')) return;

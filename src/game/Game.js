@@ -3,6 +3,7 @@ import { createScene } from '../scene/createScene.js';
 import { PhysicsWorld } from '../physics/PhysicsWorld.js';
 import { CollisionSystem } from '../physics/CollisionSystem.js';
 import { PlayerController } from '../player/PlayerController.js';
+import { InteractionSystem } from '../player/InteractionSystem.js';
 import { createHud } from '../ui/HUD.js';
 import { GLTFAssetLoader } from '../assets/GLTFAssetLoader.js';
 import { AssetLibrary } from '../assets/AssetLibrary.js';
@@ -79,6 +80,12 @@ export class Game {
       editor: this.editor,
     });
     this.editor.triggers = this.triggers;
+    this.interaction = new InteractionSystem({
+      camera: this.sceneData.camera,
+      element: this.container,
+      placements: this.worldPlacements,
+      isActive: () => Boolean(this.editor?.playing),
+    });
     this.player.setEnabled(false);
     this.initPhysicsDebug();
     this.resize();
@@ -225,6 +232,7 @@ export class Game {
     this.collisions?.update();
     this.physics.step(delta);
     this.player.syncCamera();
+    this.interaction?.update();
     this.updatePhysicsDebug();
     this.triggers?.update(delta);
     this.editor?.update(delta);
@@ -274,6 +282,7 @@ export class Game {
     window.removeEventListener('resize', this.onResize);
     this.editor?.dispose();
     this.player?.dispose();
+    this.interaction?.dispose();
     this.collisions?.dispose();
     this.physics?.dispose();
     this.sceneData?.renderer.dispose();
