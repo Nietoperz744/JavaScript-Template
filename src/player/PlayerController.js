@@ -5,6 +5,16 @@ const SPRINT_MULTIPLIER = 1.8;
 const SPEED_SMOOTHING = 14;
 const EYE_HEIGHT = 0.55;
 const GROUND_STICK_SPEED = 2.5;
+const LOOK_SENSITIVITY = 0.002;
+/**
+ * Pointer lock normally reports a handful of pixels per event. Browsers can
+ * deliver one enormous delta when the OS cursor is re-centred (window focus
+ * change, pointer-lock re-acquire, or a frame hitch while the physics engine
+ * generates contacts against a wall). Applying that spike at 0.002 rad/px
+ * whips the camera around — often close to 180° — so it is capped to a delta
+ * a real mouse can produce between two events.
+ */
+const MAX_LOOK_DELTA = 150;
 
 /**
  * PLAYER CONTROLLER
@@ -39,6 +49,8 @@ export class PlayerController {
 
     this.verticalVelocity = 0;
     this.grounded = false;
+    /** The first event after acquiring pointer lock can carry a stale delta. */
+    this.skipLookEvent = false;
     /** Distance walked since the last footstep, so steps follow real ground speed. */
     this.stepDistance = 0;
 
@@ -49,12 +61,19 @@ export class PlayerController {
     this.onKeyUp = (event) => this.keys.delete(event.code);
     this.onMouseMove = (event) => {
       if (!this.enabled || !this.locked) return;
-      this.yaw -= event.movementX * 0.002;
-      this.pitch -= event.movementY * 0.002;
-      this.pitch = THREE.MathUtils.clamp(this.pitch, -1.35, 1.35);
+      if (this.skipLookEvent) {
+        this.skipLookEvent = false;
+        return;
+      }
+      const dx = THREE.MathUtils.clamp(event.movementX || 0, -MAX_LOOK_DELTA, MAX_LOOK_DELTA);
+      const dy = THREE.MathUtils.clamp(event.movementY || 0, -MAX_LOOK_DELTA, MAX_LOOK_DELTA);
+      if (!dx && !dy) return;
+      this.yaw -= dx * LOOK_SENSITIVITY;
+      this.pitch = THREE.MathUtils.clamp(this.pitch - dy * LOOK_SENSITIVITY, -1.35, 1.35);
     };
     this.onPointerLock = () => {
       this.locked = document.pointerLockElement === this.element;
+      this.skipLookEvent = this.locked;
       if (this.locked) this.callbacks.onLock?.();
       else this.callbacks.onUnlock?.();
     };

@@ -194,6 +194,19 @@ body.menu-open #hud { display: none; }
 }
 #world-editor .snap-btn:hover { background: #3d4145; color: #fff; }
 #world-editor .snap-btn.active { background: var(--accent); border-color: var(--accent-hi); color: #fff; }
+#world-editor .snap-custom {
+  width: 62px; height: 18px; padding: 0 4px;
+  border: 1px solid #4a4e52; background: #26292c;
+  color: #c9c6bf; font-family: inherit; font-size: 9px;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+#world-editor .snap-custom::-webkit-outer-spin-button,
+#world-editor .snap-custom::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+#world-editor .snap-custom::placeholder { color: #7f858a; }
+#world-editor .snap-custom:hover { background: #3d4145; }
+#world-editor .snap-custom:focus { outline: none; border-color: var(--accent-hi); color: #fff; }
+#world-editor .snap-custom.active { background: var(--accent); border-color: var(--accent-hi); color: #fff; }
 
 #world-editor .ribbon-save {
   display: flex; align-items: center; gap: 6px; align-self: center;
@@ -629,6 +642,89 @@ body.panel-resizing.resizing-row * { cursor: row-resize !important; }
 
 .map-import-footer .map-import-confirm:hover {
   background: #d64439;
+}
+
+/* ------------------------------------------------------------------ */
+/* 3D text dialog                                                      */
+/* ------------------------------------------------------------------ */
+
+.text-insert-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 92;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 10, 12, 0.62);
+  backdrop-filter: blur(3px);
+}
+
+.text-insert-dialog[hidden] {
+  display: none;
+}
+
+.text-insert-card {
+  width: min(460px, calc(100vw - 32px));
+}
+
+.text-insert-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.text-insert-field > span {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #8f9aa4;
+}
+
+.text-insert-input {
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+  padding: 9px 10px;
+  border: 1px solid #3a424a;
+  border-radius: 6px;
+  background: #12161a;
+  color: #e8edf2;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.text-insert-input:focus,
+.text-insert-size:focus {
+  outline: none;
+  border-color: var(--accent-hi);
+}
+
+.text-insert-hint {
+  color: #8f9aa4;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.text-insert-size {
+  width: 92px;
+  padding: 7px 9px;
+  border: 1px solid #3a424a;
+  border-radius: 6px;
+  background: #12161a;
+  color: #e8edf2;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.text-insert-card .map-import-footer .text-insert-confirm {
+  border-color: var(--accent-hi);
+  background: var(--accent);
+  color: #fff;
+}
+
+.text-insert-card .map-import-footer .text-insert-confirm:hover {
+  background: var(--accent-hi);
 }
 
 .prop-line[hidden] {

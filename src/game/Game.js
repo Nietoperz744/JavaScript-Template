@@ -20,6 +20,7 @@ import { createSoundEmitterObject, normalizeSoundEmitter } from '../world/sounds
 import { SoundEngine } from '../audio/SoundEngine.js';
 import { SoundSystem } from '../world/sounds.js';
 import { AnimationSystem, normalizeAnimationConfig } from '../animation/AnimationSystem.js';
+import { createTextObject, normalizeTextConfig } from '../world/text3d.js';
 
 export class Game {
   constructor(container, callbacks = {}) {
@@ -135,6 +136,7 @@ export class Game {
       const isEntryPoint = placementData.type === 'entryPoint' || placementData.isEntryPoint === true;
       const isSoundEmitter = placementData.type === 'sound' || placementData.isSoundEmitter === true;
       const isLight = placementData.type === 'light' || placementData.isLight === true;
+      const isText = placementData.type === 'text' || placementData.isText === true;
       const isContainer = isModel || isFolder;
       const isInventoryAsset = placementData.type === 'asset';
       const inventoryRecord = isInventoryAsset ? this.assetLibrary.get(placementData.assetId) : null;
@@ -143,7 +145,7 @@ export class Game {
         console.error(`[World] Placement "${placementData.id}" needs inventory asset "${placementData.assetId}", which is not imported. Re-import it to restore this part.`);
         continue;
       }
-      if (!placementData.primitiveType && !isContainer && !isInventoryAsset && !isTrigger && !isEntryPoint && !isSoundEmitter && !isLight && !assetDefinition) {
+      if (!placementData.primitiveType && !isContainer && !isInventoryAsset && !isTrigger && !isEntryPoint && !isSoundEmitter && !isLight && !isText && !assetDefinition) {
         console.error(`[World] Unknown asset "${placementData.assetId}" for placement "${placementData.id}". Add it to src/assets/sceneAssets.js.`);
         continue;
       }
@@ -173,6 +175,8 @@ export class Game {
           sound: isSoundEmitter ? normalizeSoundEmitter(placementData.sound) : null,
           animation: placementData.animation ? { ...placementData.animation } : null,
           isLight,
+          isText,
+          text: isText ? normalizeTextConfig(placementData.text) : null,
           lightType: placementData.lightType ?? (isLight ? 'point' : null),
           light: isLight ? normalizeLight(placementData.light, placementData.lightType) : null,
           parent: null,
@@ -199,6 +203,13 @@ export class Game {
           placement.root.position.set(...placement.position);
           placement.root.rotation.set(...placement.rotation);
           placement.root.scale.set(...placement.scale);
+        } else if (isText) {
+          placement.root = createTextObject(placement.text);
+          placement.root.name = placement.name ?? 'Text';
+          placement.root.position.set(...placement.position);
+          placement.root.rotation.set(...placement.rotation);
+          placement.root.scale.set(...placement.scale);
+          applyAppearance(placement.root, placement);
         } else if (isEntryPoint) {
           placement.root = createEntryPointObject();
           placement.root.name = placement.name ?? 'Entry Point';
@@ -244,7 +255,7 @@ export class Game {
         }
         created.set(placement.id, placement);
         if (asset) this.loadedAssets.push(asset);
-        console.info(`[World] Placed "${placement.id}" using "${placement.assetId ?? placement.primitiveType ?? 'model'}"`);
+        console.info(`[World] Placed "${placement.id}" using "${placement.assetId ?? placement.primitiveType ?? (isText ? 'text' : 'model')}"`);
       } catch (error) {
         console.error(`[World] Could not place "${placement.id}"`, error);
       }

@@ -25,6 +25,7 @@ import { MaterialThumbnails } from '../ui/materialThumbnails.js';
 import { PART_MATERIALS, createTextureId } from './materials.js';
 import { fetchRobloxImage, parseAssetId } from './robloxAssets.js';
 import { saveRepoLayout } from '../assets/repoLibrary.js';
+import { createTextObject, describeText, normalizeTextConfig } from './text3d.js';
 
 const STORAGE_KEY = 'browser-game-world-layout';
 const MAX_HISTORY = 200;
@@ -95,6 +96,7 @@ const MATERIAL_ICON = svg(`<path d="M12 2.8 21 8.4 12 14 3 8.4z" fill="currentCo
 const TRIGGER_ICON = svg(`<path d="M4.6 6.4 12 2.6l7.4 3.8v9.4L12 21.4 4.6 17.2z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M13.4 6.8 9 13h2.7l-1.1 4.6 4.6-6.4h-2.8z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>`);
 const TRIGGER_SETTINGS_ICON = svg(`<path d="M5 6.4h14M5 12h14M5 17.6h14" ${stroke}/><circle cx="9" cy="6.4" r="2" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.4"/><circle cx="15" cy="12" r="2" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="17.6" r="2" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.4"/>`);
 const TELEPORT_ICON = svg(`<path d="M3.6 7.2 8.6 4.4l5 2.8v7.2l-5 2.8-5-2.8z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M13.6 12h7M17.8 9.2 20.6 12l-2.8 2.8" ${stroke}/>`);
+const TEXT_ICON = svg(`<path d="M4.4 5.4V3.6h15.2v1.8" ${stroke}/><path d="M12 3.6v16.8M8.8 20.4h6.4" ${stroke}/>`);
 const ENTRY_POINT_ICON = svg(`<path d="M12 3.4v10.8M8.4 10.6 12 14.2l3.6-3.6" ${stroke}/><path d="M4.4 17.2h15.2M4.4 20.2h15.2" ${stroke}/><circle cx="12" cy="3.4" r="1.6" fill="currentColor" fill-opacity=".4" stroke="currentColor" stroke-width="1.2"/>`);
 const SOUND_ICON = svg(`<path d="M4.2 9.4h3.2L12 5.6v12.8L7.4 14.6H4.2z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M15.4 8.2a5.2 5.2 0 0 1 0 7.6M18.2 5.6a8.8 8.8 0 0 1 0 12.8" ${stroke}/>`);
 const ANIMATION_ICON = svg(`<circle cx="6" cy="17.4" r="2.4" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="1.3"/><circle cx="17.4" cy="6.4" r="2.4" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="1.3"/><path d="m8.2 16.2 7-7.8M11.4 12.4h3.2V8.4" ${stroke}/>`);
@@ -740,7 +742,7 @@ export class WorldEditor {
 
               <div class="ribbon-group">
                 <span class="ribbon-label">Insert Part</span>
-                <div class="ribbon-buttons ribbon-parts">${partButtons}<button class="ribbon-btn part trigger" data-action="add-trigger" title="Insert a trigger volume">${TRIGGER_ICON}<span>TRIGGER</span></button><button class="ribbon-btn part trigger teleport" data-action="add-teleport" title="Insert a teleport trigger (green volume + red entry point)">${TELEPORT_ICON}<span>TELEPORT</span></button></div>
+                <div class="ribbon-buttons ribbon-parts">${partButtons}<button class="ribbon-btn part trigger" data-action="add-trigger" title="Insert a trigger volume">${TRIGGER_ICON}<span>TRIGGER</span></button><button class="ribbon-btn part trigger teleport" data-action="add-teleport" title="Insert a teleport trigger (green volume + red entry point)">${TELEPORT_ICON}<span>TELEPORT</span></button><button class="ribbon-btn part" data-action="add-text" title="Insert 3D letters from typed text">${TEXT_ICON}<span>TEXT</span></button></div>
               </div>
 
               <div class="ribbon-group">
@@ -768,6 +770,12 @@ export class WorldEditor {
                     <button class="snap-btn" data-step="0.5">.5</button>
                     <button class="snap-btn active" data-step="1">1</button>
                     <button class="snap-btn" data-step="5">5</button>
+                  </div>
+                  <div class="snap-row">
+                    <span>CUSTOM</span>
+                    <input class="snap-custom" type="number" min="0.01" max="1" step="0.01"
+                           inputmode="decimal" placeholder="0.01–1"
+                           title="Type a custom move step (0.01–1)">
                   </div>
                   <div class="snap-row">
                     <span>ROT</span>
@@ -1018,6 +1026,30 @@ export class WorldEditor {
           </footer>
         </div>
       </div>
+
+      <div class="text-insert-dialog" hidden>
+        <div class="map-import-card text-insert-card" role="dialog" aria-label="Insert 3D text">
+          <header class="panel-header">
+            <span>3D TEXT</span>
+            <button class="text-insert-close" type="button" title="Close">✕</button>
+          </header>
+          <div class="map-import-body">
+            <label class="text-insert-field">
+              <span>TEXT</span>
+              <textarea class="text-insert-input" rows="3" spellcheck="false" placeholder="Type your text here…"></textarea>
+            </label>
+            <label class="text-insert-field">
+              <span>SIZE</span>
+              <input class="text-insert-size" type="number" min="0.2" max="20" step="0.1" value="1">
+            </label>
+            <p class="text-insert-hint">Each line becomes its own line of letters. After inserting, move, rotate, scale or recolour it like any other object.</p>
+          </div>
+          <footer class="map-import-footer">
+            <button type="button" class="text-insert-cancel">CANCEL</button>
+            <button type="button" class="text-insert-confirm">INSERT TEXT</button>
+          </footer>
+        </div>
+      </div>
     `;
     this.root.classList.add('menu-open');
     document.body.appendChild(this.root);
@@ -1071,6 +1103,8 @@ export class WorldEditor {
     this.initSoundUi();
     this.initAnimationUi();
     this.initMapImportUi();
+    this.initTextUi();
+    this.initCustomStep();
     this.undoButton = this.root.querySelector('[data-action="undo"]');
     this.redoButton = this.root.querySelector('[data-action="redo"]');
     this.marqueeElement = this.root.querySelector('.editor-marquee');
@@ -2645,6 +2679,7 @@ export class WorldEditor {
     if (button.dataset.action === 'import-map') { this.mapImportInput?.click(); return; }
     if (button.dataset.action === 'preview-animation') { this.toggleAnimationPreview(); return; }
     if (button.dataset.action === 'add-light') { this.addLight(button.dataset.lightType); return; }
+    if (button.dataset.action === 'add-text') { this.openTextDialog(); return; }
 
     if (['play', 'edit', 'new-map'].includes(button.dataset.action)) {
       this.loadMenuDestination(button.dataset.action);
@@ -2685,6 +2720,7 @@ export class WorldEditor {
     else if (command === 'insert-trigger') this.addTrigger();
     else if (command === 'insert-teleport') this.addTrigger('teleport');
     else if (command === 'insert-sound') this.addSoundEmitter();
+    else if (command === 'insert-text') this.openTextDialog();
     else if (command.startsWith('insert-light:')) this.addLight(command.slice('insert-light:'.length));
     else if (command.startsWith('insert-part:')) this.addPrimitive(command.slice('insert-part:'.length));
   }
@@ -2712,6 +2748,7 @@ export class WorldEditor {
     if (placement.isModel) return placement.name || 'Model';
     if (placement.isEntryPoint) return placement.name || 'Entry Point';
     if (placement.isSoundEmitter) return placement.name || 'Sound';
+    if (placement.isText) return placement.name || 'Text';
     return placement.name || PRIMITIVE_LABELS[placement.primitiveType] || placement.assetId || placement.id;
   }
 
@@ -2879,6 +2916,9 @@ export class WorldEditor {
     } else if (placement.isTrigger) {
       icon.innerHTML = TRIGGER_ICON;
       icon.style.color = '#7ef0c4';
+    } else if (placement.isText) {
+      icon.innerHTML = TEXT_ICON;
+      icon.style.color = '#ffd88a';
     } else if (placement.isLight) {
       icon.innerHTML = placement.lightType === 'spot' ? SPOT_LIGHT_ICON : POINT_LIGHT_ICON;
       icon.style.color = '#ffd88a';
@@ -2994,6 +3034,7 @@ export class WorldEditor {
       ['insert-model', 'Model', '', MODEL_ICON],
       ['insert-trigger', 'Trigger', '', TRIGGER_ICON],
       ['insert-sound', 'Sound', '', SOUND_ICON],
+      ['insert-text', '3D Text', '', TEXT_ICON],
       ['insert-light:point', 'PointLight', '', POINT_LIGHT_ICON],
       ['insert-light:spot', 'SpotLight', '', SPOT_LIGHT_ICON],
       ...Object.keys(PRIMITIVE_LABELS).map((type) => [`insert-part:${type}`, PRIMITIVE_LABELS[type], '', PART_ICONS[type]]),
@@ -3869,6 +3910,8 @@ export class WorldEditor {
       isEntryPoint: Boolean(placement.isEntryPoint),
       isSoundEmitter: Boolean(placement.isSoundEmitter),
       sound: placement.isSoundEmitter ? normalizeSoundEmitter(placement.sound) : null,
+      isText: Boolean(placement.isText),
+      text: placement.isText ? { ...normalizeTextConfig(placement.text) } : null,
       animation: placement.animation ? { ...placement.animation } : null,
       interactable: Boolean(placement.interactable),
       isLight: Boolean(placement.isLight),
@@ -3891,6 +3934,8 @@ export class WorldEditor {
     placement.trigger = snap.isTrigger ? normalizeTrigger(snap.trigger) : null;
     placement.isSoundEmitter = Boolean(snap.isSoundEmitter);
     placement.sound = snap.isSoundEmitter ? normalizeSoundEmitter(snap.sound) : null;
+    placement.isText = Boolean(snap.isText);
+    placement.text = snap.isText && snap.text ? { ...normalizeTextConfig(snap.text) } : null;
     if (snap.animation) placement.animation = { ...snap.animation };
     placement.interactable = Boolean(snap.interactable);
     placement.isLight = Boolean(snap.isLight);
@@ -4260,12 +4305,97 @@ export class WorldEditor {
     });
   }
 
-  setStep(step) {
-    this.step = step;
-    this.transformControls.setTranslationSnap(step);
+  setStep(step, { custom = false } = {}) {
+    const value = Number(step);
+    if (!Number.isFinite(value) || value <= 0) return;
+    this.step = value;
+    this.transformControls.setTranslationSnap(value);
     this.root.querySelectorAll('[data-step]').forEach((button) => {
-      button.classList.toggle('active', Number(button.dataset.step) === step);
+      button.classList.toggle('active', !custom && Number(button.dataset.step) === value);
     });
+    this.customStepInput?.classList.toggle('active', custom);
+  }
+
+  initCustomStep() {
+    this.customStepInput = this.root.querySelector('.snap-custom');
+    if (!this.customStepInput) return;
+    this.customStepInput.addEventListener('change', () => this.applyCustomStep());
+    this.customStepInput.addEventListener('keydown', (event) => {
+      // The editor's shortcut handler must not read numbers as tool switches.
+      event.stopPropagation();
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      this.applyCustomStep();
+      this.customStepInput.blur();
+    });
+  }
+
+  /** Typed move increment, clamped to the 0.01–1 range the panel promises. */
+  applyCustomStep() {
+    const input = this.customStepInput;
+    if (!input) return;
+    const raw = Number(input.value);
+    if (!Number.isFinite(raw) || raw <= 0) {
+      // Keep the step that is still in force instead of leaving the panel
+      // showing no active increment at all.
+      input.value = this.customStepValue != null ? String(this.customStepValue) : '';
+      return;
+    }
+    const step = Math.round(THREE.MathUtils.clamp(raw, 0.01, 1) * 1000) / 1000;
+    this.customStepValue = step;
+    input.value = String(step);
+    this.setStep(step, { custom: true });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 3D text                                                            */
+  /* ------------------------------------------------------------------ */
+
+  initTextUi() {
+    this.textDialog = this.root.querySelector('.text-insert-dialog');
+    this.textDialogInput = this.root.querySelector('.text-insert-input');
+    this.textDialogSize = this.root.querySelector('.text-insert-size');
+    this.root.querySelector('.text-insert-close')?.addEventListener('click', () => this.closeTextDialog());
+    this.root.querySelector('.text-insert-cancel')?.addEventListener('click', () => this.closeTextDialog());
+    this.root.querySelector('.text-insert-confirm')?.addEventListener('click', () => this.confirmTextInsert());
+    this.textDialogInput?.addEventListener('keydown', (event) => {
+      event.stopPropagation();
+      if (event.key === 'Escape') { event.preventDefault(); this.closeTextDialog(); }
+      if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        this.confirmTextInsert();
+      }
+    });
+    this.textDialogSize?.addEventListener('keydown', (event) => {
+      event.stopPropagation();
+      if (event.key === 'Escape') this.closeTextDialog();
+      if (event.key === 'Enter') { event.preventDefault(); this.confirmTextInsert(); }
+    });
+  }
+
+  openTextDialog() {
+    if (!this.textDialog || this.playing) return;
+    this.closeContextMenu();
+    this.textDialog.hidden = false;
+    if (this.textDialogInput) {
+      this.textDialogInput.value = '';
+      this.textDialogInput.focus();
+    }
+  }
+
+  closeTextDialog() {
+    if (this.textDialog) this.textDialog.hidden = true;
+  }
+
+  confirmTextInsert() {
+    const text = this.textDialogInput?.value ?? '';
+    if (!text.trim()) {
+      this.textDialogInput?.focus();
+      return;
+    }
+    const size = THREE.MathUtils.clamp(Number(this.textDialogSize?.value) || 1, 0.2, 20);
+    this.closeTextDialog();
+    this.addText({ text, size });
   }
 
   setRotateStep(degrees) {
@@ -4776,6 +4906,72 @@ export class WorldEditor {
     });
   }
 
+  /**
+   * Insert → 3D Text. The letters are extruded geometry in a Group, so the same
+   * gizmo, snapping, materials, colours and persistence as a part apply.
+   */
+  addText(rawConfig) {
+    const config = normalizeTextConfig(rawConfig);
+    const root = createTextObject(config);
+    root.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(root);
+    const restHeight = Number.isFinite(bounds.min.y) ? -bounds.min.y + 0.02 : 0;
+    const parent = this.insertionParent();
+    const reference = this.selected;
+    const spawn = parent
+      ? [0, 0, 0]
+      : reference
+        ? [reference.position[0] + 1.5, reference.position[1], reference.position[2]]
+        : [this.camera.position.x, restHeight, this.camera.position.z - 5];
+
+    const placement = {
+      id: this.uniqueId(`text-${++this.primitiveSerial}`),
+      name: this.uniqueName(describeText(config)),
+      assetId: null,
+      primitiveType: null,
+      isModel: false,
+      isFolder: false,
+      isText: true,
+      text: config,
+      position: [...spawn],
+      rotation: [0, 0, 0],
+      scale: [1, 1, 1],
+      color: null,
+      transparency: 0,
+      parent: parent ?? null,
+      parentId: parent ? parent.id : null,
+      children: [],
+      root,
+    };
+    root.name = placement.name;
+    root.position.fromArray(placement.position);
+    applyAppearance(root, placement);
+    this.insertPlacement(placement);
+    if (parent) {
+      this.reparent(placement, parent);
+      this.collapsed.delete(parent.id);
+    }
+    this.select(placement);
+    this.persist();
+    this.refreshExplorer();
+    this.pushHistory({
+      type: 'structure',
+      undo: () => {
+        this.removePlacement(placement);
+        this.persist();
+        this.refreshExplorer();
+        this.syncProperties();
+      },
+      redo: () => {
+        this.insertPlacement(placement);
+        this.select(placement);
+        this.persist();
+        this.refreshExplorer();
+      },
+    });
+    return placement;
+  }
+
   /** Deep clone that tolerates the circular editor reference and other instance materials. */
   cloneRootObject(root) {
     const savedMaterials = [];
@@ -4823,7 +5019,9 @@ export class WorldEditor {
           ? createTriggerObject(data.trigger?.mode)
           : data.isSoundEmitter
             ? createSoundEmitterObject()
-            : this.cloneRootObject(tree.root);
+            : data.isText
+              ? createTextObject(data.text)
+              : this.cloneRootObject(tree.root);
     if (!data.isEntryPoint && !data.isTrigger && !data.isSoundEmitter && !data.isLight) {
       root.animations = tree.root?.animations ?? null;
     }
@@ -4840,6 +5038,8 @@ export class WorldEditor {
       isEntryPoint: Boolean(data.isEntryPoint),
       isSoundEmitter: Boolean(data.isSoundEmitter),
       sound: data.isSoundEmitter ? normalizeSoundEmitter(data.sound) : null,
+      isText: Boolean(data.isText),
+      text: data.isText && data.text ? { ...normalizeTextConfig(data.text) } : null,
       animation: data.animation ? { ...data.animation } : null,
       interactable: Boolean(data.interactable),
       isLight: Boolean(data.isLight),
@@ -5116,12 +5316,14 @@ export class WorldEditor {
       isEntryPoint: Boolean(placement.isEntryPoint),
       isSoundEmitter: Boolean(placement.isSoundEmitter),
       sound: placement.isSoundEmitter ? normalizeSoundEmitter(placement.sound) : null,
+      isText: Boolean(placement.isText),
+      text: placement.isText ? { ...normalizeTextConfig(placement.text) } : null,
       animation: placement.animation ? { ...placement.animation } : null,
       interactable: Boolean(placement.interactable),
       isLight: Boolean(placement.isLight),
       lightType: placement.lightType ?? null,
       light: placement.isLight ? normalizeLight(placement.light, placement.lightType) : null,
-      type: placement.isEntryPoint ? 'entryPoint' : placement.isTrigger ? 'trigger' : placement.isSoundEmitter ? 'sound' : placement.isLight ? 'light' : placement.isModel ? 'model' : placement.isFolder ? 'folder' : placement.assetKind ? 'asset' : 'part',
+      type: placement.isEntryPoint ? 'entryPoint' : placement.isTrigger ? 'trigger' : placement.isSoundEmitter ? 'sound' : placement.isText ? 'text' : placement.isLight ? 'light' : placement.isModel ? 'model' : placement.isFolder ? 'folder' : placement.assetKind ? 'asset' : 'part',
       position: [...placement.position],
       rotation: [...placement.rotation],
       scale: [...placement.scale],
