@@ -272,329 +272,6 @@
       "thumbnailPath": "thumbnails/asset-mx6bldch-3xfyc.png"
     },
     {
-      "id": "asset-mx92n05m-0o53y",
-      "name": "dhfs",
-      "kind": "model",
-      "format": "obj",
-      "entry": "dhfs.obj",
-      "hash": "03d5043528ade701f17344349ef69539461f42f532e984a62a999fa013f9a91c:059a2ac6fa9c6f1e7226dec0abd31f5562edc7c8ee2f49fb6dfc2a4dc15f72c7:059a2ac6fa9c6f1e7226dec0abd31f5562edc7c8ee2f49fb6dfc2a4dc15f72c7:059a2ac6fa9c6f1e7226dec0abd31f5562edc7c8ee2f49fb6dfc2a4dc15f72c7:059a2ac6fa9c6f1e7226dec0abd31f5562edc7c8ee2f49fb6dfc2a4dc15f72c7:059a2ac6fa9c6f1e7226dec0abd31f5562edc7c8ee2f49fb6dfc2a4dc15f72c7:059a2ac6fa9c6f1e7226dec0abd31f5562edc7c8ee2f49fb6dfc2a4dc15f72c7:059a2ac6fa9c6f1e7226dec0abd31f5562edc7c8ee2f49fb6dfc2a4dc15f72c7:10a18f55e33a0c4a9cb1b9d249635e38979fcb706c6e8eca41dc0b607a534a15:18c01e124d1b7af36f3bf6f183bdbb6dbb9952942c43f50f77c0fc7aa4151036:229397f41c6fbf0030b8042913c9447e882138cec50585c188b4828ee23a4eea:24a3c444102b49a43b35e8611248bdca8c65bd840d83dc01534df0276480ddf7:2689daeac3a357162e2416458954cb84fc43d608ac83cd59f24b65352526c0b6:324c397dc491b87cd5f2482db902bce013b127a8dd5126b9a32859f1d15d5e24:324c397dc491b87cd5f2482db902bce013b127a8dd5126b9a32859f1d15d5e24:398e0206ae8fa2df8fc07591214d67b1c8da05a1717532f214f398855bcfd87d:3dad23fdf3283319272b6990c4b6c329c0e52e40c2fbd394e3a872a219487806:4f754344e877dc52d5c767ea3dab0795d2b18f233773333887e3fbfc8e978595:5018e80b9ea791875d93be2e55b65a8e91f453440a6017408636f3788c1ac4c0:50c8c4998d79e0d6d05a0edbcd6c8c6eda092619ea3db98d73bcada3d329f982:53daff9a5af9e31c68e18760590a8b13df516281f47e7954a17c6d4dcee46169:60d3fcf01382f119cf493479e7365273e3447b2d67eb87029e7802538d9f41e9:673c622f4b0cb697c81eedf54874454b29e2dcbfac1414d82b5dc7fc64e41a04:6b458f7db51b08d68b44fefb6563efcfc1f0e9fd0123f3d43322ba316af030d2:7807fef4f9b23737b31bb5d8627a738bed15f78fadaa3e70885c63be26a4623e:7bb7ff04467fa2a13230b04543af1ad561c7fb77ab70c3faea7e6c57ccb46ce2:7d9661db4ee50bacc8c4d28443a3f4eb4c129bc065bab7936e4129ffdf2779bd:7f65da56daacb2e61e587f63b5b681dad5e767fcbf344bca1c3a004fa5d309bc:8f139306baeed0fefb4439c490d7ea1e058887abeae615d56ecdb1cb691343bc:8f139306baeed0fefb4439c490d7ea1e058887abeae615d56ecdb1cb691343bc:8f139306baeed0fefb4439c490d7ea1e058887abeae615d56ecdb1cb691343bc:984b094ada3a4dac16d1d366982fbc2100accb8f5821055293c39e64129a48ea:a20c965f4b0614870660df81356edac8d3d566d68198d43c1deccc6f8048768e:a4fc6b399a94f84ad6beca494d4f410b08f1caa66432bb48c112594fef309e18:aac644e86700601e0f9b95b9bdf0eede4a4bb992710f3ef8974720d4a1089812:abf34648bf6a4644906bde1b106805481dd5f3fc05d9e632b1b1c8724b998324:b99b0f533dbded489bbf69131646fc9803ccba6a5c0360c5017b47fd4736f7d0:b9fdd8d6f4727583d5362688f19ff63a41d0ae68fad920c6179d9de1e2e84515:bbbf9a6afe4d7a38f77852b7ec45ff8cba002ad36743a342b503176d660c25c6:be73e0ed5a0ae52271af15f66f1149143d3b3784f6a0707341196742c17ed607:cf0feeaf4385e949e2ac88e6fd5715396cdfda901ebf6bf41903dc289f9517fb:e3f990638476cc6a036d210476ad7e1dbf6f31bd5bacbc3e822108fd289206cf:f001a2346eed9ee2e3a53f9eff611af7e33e970888f39bfba07407eed9343085:f618459bf2f2e238955720ef5904b8396b1e4d0e79e8a5e5e533337cd579d965",
-      "pieces": 64,
-      "size": 39982469,
-      "createdAt": 1796394055306,
-      "updatedAt": 1796394069651,
-      "files": [
-        {
-          "name": "dhfs.obj",
-          "path": "dhfs.obj",
-          "type": "",
-          "size": 17214466,
-          "storedAs": "models/asset-mx92n05m-0o53y/0-dhfs.obj"
-        },
-        {
-          "name": "Glasses1_diff.png",
-          "path": "Glasses1_diff.png",
-          "type": "image/png",
-          "size": 231,
-          "storedAs": "models/asset-mx92n05m-0o53y/1-Glasses1_diff.png"
-        },
-        {
-          "name": "Lafthairwing1_emap.png",
-          "path": "Lafthairwing1_emap.png",
-          "type": "image/png",
-          "size": 3144,
-          "storedAs": "models/asset-mx92n05m-0o53y/2-Lafthairwing1_emap.png"
-        },
-        {
-          "name": "Part1_spec.png",
-          "path": "Part1_spec.png",
-          "type": "image/png",
-          "size": 2214,
-          "storedAs": "models/asset-mx92n05m-0o53y/3-Part1_spec.png"
-        },
-        {
-          "name": "Part3_spec.png",
-          "path": "Part3_spec.png",
-          "type": "image/png",
-          "size": 2214,
-          "storedAs": "models/asset-mx92n05m-0o53y/4-Part3_spec.png"
-        },
-        {
-          "name": "Part4_spec.png",
-          "path": "Part4_spec.png",
-          "type": "image/png",
-          "size": 2214,
-          "storedAs": "models/asset-mx92n05m-0o53y/5-Part4_spec.png"
-        },
-        {
-          "name": "Righthairwing1_emap.png",
-          "path": "Righthairwing1_emap.png",
-          "type": "image/png",
-          "size": 3144,
-          "storedAs": "models/asset-mx92n05m-0o53y/6-Righthairwing1_emap.png"
-        },
-        {
-          "name": "Righthairwing1_spec.png",
-          "path": "Righthairwing1_spec.png",
-          "type": "image/png",
-          "size": 670131,
-          "storedAs": "models/asset-mx92n05m-0o53y/7-Righthairwing1_spec.png"
-        },
-        {
-          "name": "Hair1_nmap.png",
-          "path": "Hair1_nmap.png",
-          "type": "image/png",
-          "size": 3798246,
-          "storedAs": "models/asset-mx92n05m-0o53y/8-Hair1_nmap.png"
-        },
-        {
-          "name": "Hairacc1_diff.png",
-          "path": "Hairacc1_diff.png",
-          "type": "image/png",
-          "size": 124802,
-          "storedAs": "models/asset-mx92n05m-0o53y/9-Hairacc1_diff.png"
-        },
-        {
-          "name": "Righthairwing1_nmap.png",
-          "path": "Righthairwing1_nmap.png",
-          "type": "image/png",
-          "size": 2306564,
-          "storedAs": "models/asset-mx92n05m-0o53y/10-Righthairwing1_nmap.png"
-        },
-        {
-          "name": "Hair1_spec.png",
-          "path": "Hair1_spec.png",
-          "type": "image/png",
-          "size": 1856957,
-          "storedAs": "models/asset-mx92n05m-0o53y/11-Hair1_spec.png"
-        },
-        {
-          "name": "Hair1_emap.png",
-          "path": "Hair1_emap.png",
-          "type": "image/png",
-          "size": 12326,
-          "storedAs": "models/asset-mx92n05m-0o53y/12-Hair1_emap.png"
-        },
-        {
-          "name": "CreepyHos1_diff.png",
-          "path": "CreepyHos1_diff.png",
-          "type": "image/png",
-          "size": 3503,
-          "storedAs": "models/asset-mx92n05m-0o53y/13-CreepyHos1_diff.png"
-        },
-        {
-          "name": "Hair1_diff.png",
-          "path": "Hair1_diff.png",
-          "type": "image/png",
-          "size": 1115144,
-          "storedAs": "models/asset-mx92n05m-0o53y/14-Hair1_diff.png"
-        },
-        {
-          "name": "Lunion1_spec.png",
-          "path": "Lunion1_spec.png",
-          "type": "image/png",
-          "size": 2214,
-          "storedAs": "models/asset-mx92n05m-0o53y/15-Lunion1_spec.png"
-        },
-        {
-          "name": "Unin1_spec.png",
-          "path": "Unin1_spec.png",
-          "type": "image/png",
-          "size": 2214,
-          "storedAs": "models/asset-mx92n05m-0o53y/16-Unin1_spec.png"
-        },
-        {
-          "name": "Creepyrawr51_diff.png",
-          "path": "Creepyrawr51_diff.png",
-          "type": "image/png",
-          "size": 18490,
-          "storedAs": "models/asset-mx92n05m-0o53y/17-Creepyrawr51_diff.png"
-        },
-        {
-          "name": "Creepyrawr51_emap.png",
-          "path": "Creepyrawr51_emap.png",
-          "type": "image/png",
-          "size": 3144,
-          "storedAs": "models/asset-mx92n05m-0o53y/18-Creepyrawr51_emap.png"
-        },
-        {
-          "name": "Creepyrawr51_spec.png",
-          "path": "Creepyrawr51_spec.png",
-          "type": "image/png",
-          "size": 6607,
-          "storedAs": "models/asset-mx92n05m-0o53y/19-Creepyrawr51_spec.png"
-        },
-        {
-          "name": "Creepyrawr40011_diff.png",
-          "path": "Creepyrawr40011_diff.png",
-          "type": "image/png",
-          "size": 33475,
-          "storedAs": "models/asset-mx92n05m-0o53y/20-Creepyrawr40011_diff.png"
-        },
-        {
-          "name": "Creepyrawr40011_nmap.png",
-          "path": "Creepyrawr40011_nmap.png",
-          "type": "image/png",
-          "size": 46508,
-          "storedAs": "models/asset-mx92n05m-0o53y/21-Creepyrawr40011_nmap.png"
-        },
-        {
-          "name": "Default5_diff.png",
-          "path": "Default5_diff.png",
-          "type": "image/png",
-          "size": 313315,
-          "storedAs": "models/asset-mx92n05m-0o53y/22-Default5_diff.png"
-        },
-        {
-          "name": "Default5_spec.png",
-          "path": "Default5_spec.png",
-          "type": "image/png",
-          "size": 1939,
-          "storedAs": "models/asset-mx92n05m-0o53y/23-Default5_spec.png"
-        },
-        {
-          "name": "Nurbspath1_diff.png",
-          "path": "Nurbspath1_diff.png",
-          "type": "image/png",
-          "size": 66710,
-          "storedAs": "models/asset-mx92n05m-0o53y/24-Nurbspath1_diff.png"
-        },
-        {
-          "name": "Nurbspath1_nmap.png",
-          "path": "Nurbspath1_nmap.png",
-          "type": "image/png",
-          "size": 314163,
-          "storedAs": "models/asset-mx92n05m-0o53y/25-Nurbspath1_nmap.png"
-        },
-        {
-          "name": "Nurbspath1_spec.png",
-          "path": "Nurbspath1_spec.png",
-          "type": "image/png",
-          "size": 2214,
-          "storedAs": "models/asset-mx92n05m-0o53y/26-Nurbspath1_spec.png"
-        },
-        {
-          "name": "Part2_spec.png",
-          "path": "Part2_spec.png",
-          "type": "image/png",
-          "size": 2214,
-          "storedAs": "models/asset-mx92n05m-0o53y/27-Part2_spec.png"
-        },
-        {
-          "name": "Creepyrawr51_nmap.png",
-          "path": "Creepyrawr51_nmap.png",
-          "type": "image/png",
-          "size": 26676,
-          "storedAs": "models/asset-mx92n05m-0o53y/28-Creepyrawr51_nmap.png"
-        },
-        {
-          "name": "Creepyrawr20021_diff.png",
-          "path": "Creepyrawr20021_diff.png",
-          "type": "image/png",
-          "size": 18891,
-          "storedAs": "models/asset-mx92n05m-0o53y/29-Creepyrawr20021_diff.png"
-        },
-        {
-          "name": "Cylinder0011_diff.png",
-          "path": "Cylinder0011_diff.png",
-          "type": "image/png",
-          "size": 773690,
-          "storedAs": "models/asset-mx92n05m-0o53y/30-Cylinder0011_diff.png"
-        },
-        {
-          "name": "Cylinder0011_nmap.png",
-          "path": "Cylinder0011_nmap.png",
-          "type": "image/png",
-          "size": 2002950,
-          "storedAs": "models/asset-mx92n05m-0o53y/31-Cylinder0011_nmap.png"
-        },
-        {
-          "name": "Cylinder0011_spec.png",
-          "path": "Cylinder0011_spec.png",
-          "type": "image/png",
-          "size": 1885,
-          "storedAs": "models/asset-mx92n05m-0o53y/32-Cylinder0011_spec.png"
-        },
-        {
-          "name": "Creepyrawr11_diff.png",
-          "path": "Creepyrawr11_diff.png",
-          "type": "image/png",
-          "size": 3773,
-          "storedAs": "models/asset-mx92n05m-0o53y/33-Creepyrawr11_diff.png"
-        },
-        {
-          "name": "Creepyrawr10012_diff.png",
-          "path": "Creepyrawr10012_diff.png",
-          "type": "image/png",
-          "size": 34915,
-          "storedAs": "models/asset-mx92n05m-0o53y/34-Creepyrawr10012_diff.png"
-        },
-        {
-          "name": "Creepyrawr10016_diff.png",
-          "path": "Creepyrawr10016_diff.png",
-          "type": "image/png",
-          "size": 45272,
-          "storedAs": "models/asset-mx92n05m-0o53y/35-Creepyrawr10016_diff.png"
-        },
-        {
-          "name": "Scarf1_diff.png",
-          "path": "Scarf1_diff.png",
-          "type": "image/png",
-          "size": 3138856,
-          "storedAs": "models/asset-mx92n05m-0o53y/36-Scarf1_diff.png"
-        },
-        {
-          "name": "Scarf1_nmap.png",
-          "path": "Scarf1_nmap.png",
-          "type": "image/png",
-          "size": 1921160,
-          "storedAs": "models/asset-mx92n05m-0o53y/37-Scarf1_nmap.png"
-        },
-        {
-          "name": "Scarf1_spec.png",
-          "path": "Scarf1_spec.png",
-          "type": "image/png",
-          "size": 1885,
-          "storedAs": "models/asset-mx92n05m-0o53y/38-Scarf1_spec.png"
-        },
-        {
-          "name": "Creepyrawr10021_nmap.png",
-          "path": "Creepyrawr10021_nmap.png",
-          "type": "image/png",
-          "size": 1968219,
-          "storedAs": "models/asset-mx92n05m-0o53y/39-Creepyrawr10021_nmap.png"
-        },
-        {
-          "name": "Default5_nmap.png",
-          "path": "Default5_nmap.png",
-          "type": "image/png",
-          "size": 711419,
-          "storedAs": "models/asset-mx92n05m-0o53y/40-Default5_nmap.png"
-        },
-        {
-          "name": "Creepyrawr10021_diff.png",
-          "path": "Creepyrawr10021_diff.png",
-          "type": "image/png",
-          "size": 1387461,
-          "storedAs": "models/asset-mx92n05m-0o53y/41-Creepyrawr10021_diff.png"
-        },
-        {
-          "name": "Creepyrawr10021_spec.png",
-          "path": "Creepyrawr10021_spec.png",
-          "type": "image/png",
-          "size": 6519,
-          "storedAs": "models/asset-mx92n05m-0o53y/42-Creepyrawr10021_spec.png"
-        },
-        {
-          "name": "dhfs.mtl",
-          "path": "dhfs.mtl",
-          "type": "",
-          "size": 10391,
-          "storedAs": "models/asset-mx92n05m-0o53y/43-dhfs.mtl"
-        }
-      ],
-      "thumbnailPath": "thumbnails/asset-mx92n05m-0o53y.png"
-    },
-    {
       "id": "asset-mx94r6dg-48l9l",
       "name": "easteregg",
       "kind": "decal",
@@ -615,6 +292,28 @@
         }
       ],
       "thumbnailPath": "thumbnails/asset-mx94r6dg-48l9l.png"
+    },
+    {
+      "id": "asset-mx96schj-3kryc",
+      "name": "robal_run",
+      "kind": "model",
+      "format": "glb",
+      "entry": "robal_run.glb",
+      "hash": "df913ae3ff05531d32b4b87e00255b915e806c6757de11605a5472dccfea7155",
+      "pieces": 1,
+      "size": 7435884,
+      "createdAt": 1796401023031,
+      "updatedAt": 1796401027744,
+      "files": [
+        {
+          "name": "robal_run.glb",
+          "path": "robal_run.glb",
+          "type": "",
+          "size": 7435884,
+          "storedAs": "models/asset-mx96schj-3kryc/0-robal_run.glb"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx96schj-3kryc.png"
     }
   ],
   "materials": [
@@ -695,7 +394,7 @@
         }
       },
       "createdAt": 1796238201291,
-      "updatedAt": 1796238201291
+      "updatedAt": 1796401360237
     },
     {
       "id": "mat-mx6huig7-t8kl",
@@ -933,7 +632,7 @@
         }
       },
       "createdAt": 1796238201625,
-      "updatedAt": 1796238201625
+      "updatedAt": 1796401362005
     },
     {
       "id": "mat-mx6huipa-jwf6",
@@ -1222,7 +921,7 @@
         }
       },
       "createdAt": 1796238202040,
-      "updatedAt": 1796238202040
+      "updatedAt": 1796401363567
     },
     {
       "id": "mat-mx6huj0e-mdhq",
@@ -1528,7 +1227,7 @@
         }
       },
       "createdAt": 1796238202463,
-      "updatedAt": 1796238202463
+      "updatedAt": 1796401365298
     },
     {
       "id": "mat-mx6hujcr-gcgw",
@@ -1817,7 +1516,7 @@
         }
       },
       "createdAt": 1796238202867,
-      "updatedAt": 1796238202867
+      "updatedAt": 1796401366948
     },
     {
       "id": "mat-mx6hujnw-zc0m",
@@ -2293,7 +1992,7 @@
         }
       },
       "createdAt": 1796238203576,
-      "updatedAt": 1796238203576
+      "updatedAt": 1796401384027
     },
     {
       "id": "mat-mx6huk7m-dsoi",
@@ -23254,7 +22953,7 @@
         }
       },
       "createdAt": 1796238732053,
-      "updatedAt": 1796238732053
+      "updatedAt": 1796401358155
     },
     {
       "id": "mat-mx6i5w1e-5eg5",
@@ -28868,5 +28567,5 @@
     }
   ],
   "textures": [],
-  "updatedAt": 1796397616915
+  "updatedAt": 1796401384085
 }

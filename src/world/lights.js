@@ -95,7 +95,7 @@ function disposeObject(object) {
 export function lightParent(root) {
   const parent = root?.parent;
   const placement = parent?.userData?.editorPlacement;
-  if (!placement || placement.isLight || placement.isTrigger) return null;
+  if (!placement || placement.isLight || placement.isTrigger || placement.isEntryPoint) return null;
   return parent;
 }
 

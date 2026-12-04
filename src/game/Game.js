@@ -14,7 +14,7 @@ import { ASSET_CATALOG } from '../assets/sceneAssets.js';
 import { WORLD_LAYOUT } from '../world/mapLayout.js';
 import { WorldEditor, readSavedLayout, createPrimitiveObject, applyAppearance, setMaterialRegistry } from '../world/WorldEditor.js';
 import { MaterialRegistry } from '../world/materials.js';
-import { TriggerSystem, createTriggerObject, normalizeTrigger } from '../world/triggers.js';
+import { TriggerSystem, createEntryPointObject, createTriggerObject, normalizeTrigger } from '../world/triggers.js';
 import { LIGHT_LABELS, applyLightConfig, createLightObject, normalizeLight } from '../world/lights.js';
 
 export class Game {
@@ -110,6 +110,7 @@ export class Game {
       const isModel = placementData.type === 'model';
       const isFolder = placementData.type === 'folder';
       const isTrigger = placementData.type === 'trigger' || placementData.isTrigger === true;
+      const isEntryPoint = placementData.type === 'entryPoint' || placementData.isEntryPoint === true;
       const isLight = placementData.type === 'light' || placementData.isLight === true;
       const isContainer = isModel || isFolder;
       const isInventoryAsset = placementData.type === 'asset';
@@ -119,7 +120,7 @@ export class Game {
         console.error(`[World] Placement "${placementData.id}" needs inventory asset "${placementData.assetId}", which is not imported. Re-import it to restore this part.`);
         continue;
       }
-      if (!placementData.primitiveType && !isContainer && !isInventoryAsset && !isTrigger && !isLight && !assetDefinition) {
+      if (!placementData.primitiveType && !isContainer && !isInventoryAsset && !isTrigger && !isEntryPoint && !isLight && !assetDefinition) {
         console.error(`[World] Unknown asset "${placementData.assetId}" for placement "${placementData.id}". Add it to src/assets/sceneAssets.js.`);
         continue;
       }
@@ -141,8 +142,10 @@ export class Game {
           texture: placementData.texture ? { ...placementData.texture } : null,
           assetKind: placementData.assetKind ?? null,
           physics: placementData.physics === 'dynamic' ? 'dynamic' : 'static',
+          interactable: placementData.interactable === true,
           isTrigger,
           trigger: isTrigger ? normalizeTrigger(placementData.trigger) : null,
+          isEntryPoint,
           isLight,
           lightType: placementData.lightType ?? (isLight ? 'point' : null),
           light: isLight ? normalizeLight(placementData.light, placementData.lightType) : null,
@@ -164,6 +167,13 @@ export class Game {
           placement.root.position.set(...placement.position);
           placement.root.rotation.set(...placement.rotation);
           placement.root.scale.set(...placement.scale);
+        } else if (isEntryPoint) {
+          placement.root = createEntryPointObject();
+          placement.root.name = placement.name ?? 'Entry Point';
+          placement.root.position.set(...placement.position);
+          placement.root.rotation.set(...placement.rotation);
+          placement.root.scale.set(...placement.scale);
+          placement.root.visible = false;
         } else if (isTrigger) {
           placement.root = createTriggerObject(placement.trigger?.mode);
           placement.root.name = placement.name ?? 'Trigger';

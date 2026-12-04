@@ -218,6 +218,11 @@ export class TriggerPanel {
       button.addEventListener('click', () => {
         trigger.mode = mode.id;
         applyTriggerAppearance(placement.root, mode.id);
+        // A teleport trigger always has somewhere to land, so create the red
+        // entry point the first time the mode is chosen.
+        if (mode.id === 'teleport' && !trigger.teleport.entryId) {
+          trigger.teleport.entryId = this.editor.addEntryPointNear(placement).id;
+        }
         this.commit();
         this.render();
       });
@@ -238,6 +243,7 @@ export class TriggerPanel {
     if (trigger.mode === 'sound') this.renderSound(fields, trigger);
     else if (trigger.mode === 'value') this.renderValue(fields, trigger);
     else if (trigger.mode === 'object') this.renderObject(fields, trigger);
+    else if (trigger.mode === 'teleport') this.renderTeleport(fields, trigger);
     else this.renderScene(fields, trigger);
 
     const onceLine = document.createElement('label');
@@ -424,7 +430,7 @@ export class TriggerPanel {
 
   renderObject(container, trigger) {
     const config = trigger.object;
-    const targets = this.editor.placements.filter((item) => !item.isTrigger && item.root);
+    const targets = this.editor.placements.filter((item) => !item.isTrigger && !item.isEntryPoint && item.root);
     const options = targets.map((item) => [item.id, item.name || this.editor.displayName(item)]);
     if (config.targetId && !options.some(([id]) => id === config.targetId)) {
       options.unshift([config.targetId, 'Missing object']);
@@ -459,6 +465,53 @@ export class TriggerPanel {
     const note = document.createElement('p');
     note.className = 'trigger-note';
     note.textContent = 'Models and parts keep their saved visibility whenever play restarts.';
+    container.appendChild(note);
+  }
+
+  renderTeleport(container, trigger) {
+    const config = trigger.teleport;
+    const entries = this.editor.placements.filter((item) => item.isEntryPoint && item.root);
+    const options = entries.map((item) => [item.id, item.name || 'Entry Point']);
+    if (config.entryId && !options.some(([id]) => id === config.entryId)) {
+      options.unshift([config.entryId, 'Missing entry point']);
+    }
+    container.appendChild(this.row('Entry point', this.select(
+      options.length ? options : [['', 'No entry point']],
+      config.entryId ?? '',
+      (next) => {
+        config.entryId = next || null;
+        this.commit();
+        this.render();
+      },
+    )));
+
+    const tools = document.createElement('div');
+    tools.className = 'trigger-inline';
+    const addButton = document.createElement('button');
+    addButton.type = 'button';
+    addButton.className = 'material-btn';
+    addButton.textContent = 'NEW ENTRY POINT';
+    addButton.addEventListener('click', () => {
+      const placement = this.current();
+      if (!placement) return;
+      config.entryId = this.editor.addEntryPointNear(placement).id;
+      this.commit();
+      this.render();
+    });
+    const showButton = document.createElement('button');
+    showButton.type = 'button';
+    showButton.className = 'material-btn';
+    showButton.textContent = 'SELECT ENTRY POINT';
+    showButton.addEventListener('click', () => {
+      const entry = entries.find((item) => item.id === config.entryId);
+      if (entry) this.editor.select(entry);
+    });
+    tools.append(addButton, showButton);
+    container.appendChild(tools);
+
+    const note = document.createElement('p');
+    note.className = 'trigger-note';
+    note.textContent = 'The green volume is the teleport area; the red entry point is where the player lands. Move either one with the Move tool.';
     container.appendChild(note);
   }
 

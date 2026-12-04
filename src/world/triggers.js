@@ -9,6 +9,7 @@ export const TRIGGER_MODES = [
   { id: 'sound', label: 'SOUND', hint: 'Play a sound effect, change the background music, or stop it.' },
   { id: 'value', label: 'VALUE', hint: 'Change a player value such as move speed or vision.' },
   { id: 'object', label: 'OBJECT', hint: 'Show, hide or toggle another part or model in the world.' },
+  { id: 'teleport', label: 'TELEPORT', hint: 'Send the player to an entry point somewhere else in the world.' },
   { id: 'scene', label: 'SCENE', hint: 'Switch the lighting to another time of day or mood.' },
 ];
 
@@ -17,8 +18,12 @@ export const TRIGGER_COLORS = {
   sound: { fill: 0xff8c1a, edge: 0xffc078 },
   value: { fill: 0x22cc6b, edge: 0x8cf5b3 },
   object: { fill: 0x2f7fff, edge: 0x8cc6ff },
+  teleport: { fill: 0x22cc6b, edge: 0x7cffae },
   scene: { fill: 0xe63b3b, edge: 0xff9c9c },
 };
+
+/** The landing marker for a teleport trigger: always red, in edit mode only. */
+export const ENTRY_POINT_COLOR = { fill: 0xff2f3f, edge: 0xff6b74 };
 
 export const SCENE_TRANSITION_SECONDS = 1.4;
 
@@ -124,6 +129,7 @@ export function createTriggerConfig() {
     sound: { action: 'play', clip: 'builtin:chime', name: 'Chime', volume: 0.8, pitch: 1 },
     value: { stat: 'moveSpeed', operation: 'set', amount: 8, revertOnExit: false },
     object: { targetId: null, operation: 'toggle', restoreOnExit: false },
+    teleport: { entryId: null },
     scene: { preset: 'Sunset', custom: null },
   };
 }
@@ -139,8 +145,11 @@ export function normalizeTrigger(raw) {
     sound: { ...base.sound, ...(raw.sound ?? {}) },
     value: { ...base.value, ...(raw.value ?? {}) },
     object: { ...base.object, ...(raw.object ?? {}) },
+    teleport: { ...base.teleport, ...(raw.teleport ?? {}) },
     scene: { ...base.scene, ...(raw.scene ?? {}) },
   };
+  // The destination is the id of a separate entry-point placement.
+  if (typeof trigger.teleport.entryId !== 'string') trigger.teleport.entryId = null;
   if (trigger.sound.clip?.startsWith('builtin:') && !raw.sound?.name) {
     trigger.sound.name = soundLabel(trigger.sound.clip);
   }
@@ -194,6 +203,10 @@ export function describeTrigger(raw, placements = []) {
     const verb = trigger.object.operation === 'show' ? 'Show' : trigger.object.operation === 'hide' ? 'Hide' : 'Toggle';
     return `${verb} · ${name}`;
   }
+  if (trigger.mode === 'teleport') {
+    const entry = placements.find((item) => item.isEntryPoint && item.id === trigger.teleport.entryId);
+    return `Teleport · ${entry?.name || 'no entry point'}`;
+  }
   return trigger.scene.custom
     ? `Lighting · ${trigger.scene.preset} (custom)`
     : `Lighting · ${trigger.scene.preset}`;
@@ -230,6 +243,35 @@ export function createTriggerObject(mode = 'sound') {
   edges.userData.triggerVolume = true;
   root.add(volume, edges);
   applyTriggerAppearance(root, mode);
+  return root;
+}
+
+/**
+ * The teleport destination: a small red wireframe box placed in the world like a
+ * part. The player's body is moved to its centre, so it can be dragged with the
+ * usual tools. It exists in edit mode only and is hidden while playing.
+ */
+export function createEntryPointObject() {
+  const root = new THREE.Group();
+  root.name = 'Entry Point';
+  const geometry = new THREE.BoxGeometry(1, 1, 1);
+  const fill = new THREE.Mesh(
+    geometry,
+    new THREE.MeshBasicMaterial({
+      color: ENTRY_POINT_COLOR.fill,
+      transparent: true,
+      opacity: 0.12,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
+  );
+  fill.userData.entryPoint = true;
+  const edges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(geometry),
+    new THREE.LineBasicMaterial({ color: ENTRY_POINT_COLOR.edge, transparent: true, opacity: 1 }),
+  );
+  edges.userData.entryPoint = true;
+  root.add(fill, edges);
   return root;
 }
 
@@ -461,6 +503,7 @@ export class TriggerSystem {
     this.sceneTween = null;
     this.box = new THREE.Box3();
     this.point = new THREE.Vector3();
+    this.teleportPoint = new THREE.Vector3();
   }
 
   triggers() {
@@ -534,6 +577,14 @@ export class TriggerSystem {
       }
       const operation = trigger.object.operation;
       target.root.visible = operation === 'show' ? true : operation === 'hide' ? false : !target.root.visible;
+      return;
+    }
+    if (trigger.mode === 'teleport') {
+      const entry = this.placements.find((item) => item.isEntryPoint && item.id === trigger.teleport?.entryId);
+      if (!entry?.root) return;
+      entry.root.updateWorldMatrix(true, false);
+      entry.root.getWorldPosition(this.teleportPoint);
+      this.player?.teleportTo?.(this.teleportPoint);
       return;
     }
     if (trigger.mode === 'scene') {

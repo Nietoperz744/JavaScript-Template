@@ -8,14 +8,16 @@
     "primitiveType": null,
     "isTrigger": false,
     "trigger": null,
+    "isEntryPoint": false,
+    "interactable": false,
     "isLight": false,
     "lightType": null,
     "light": null,
     "type": "asset",
     "position": [
-      0,
-      -2.913862690567612,
-      0
+      1.0191023698877189,
+      -4.9,
+      -0.7720852533126901
     ],
     "rotation": [
       0,
@@ -23,9 +25,9 @@
       0
     ],
     "scale": [
-      1,
-      1,
-      1
+      0.6000000000000001,
+      0.7000000000000001,
+      0.7000000000000001
     ],
     "color": null,
     "material": null,
@@ -43,13 +45,15 @@
     "primitiveType": null,
     "isTrigger": false,
     "trigger": null,
+    "isEntryPoint": false,
+    "interactable": false,
     "isLight": false,
     "lightType": null,
     "light": null,
     "type": "model",
     "position": [
-      -6,
-      2.913862690567612,
+      -7,
+      2.3000000000000003,
       -1
     ],
     "rotation": [
@@ -58,9 +62,9 @@
       0
     ],
     "scale": [
-      1.1,
-      0.9,
-      1
+      0.6111111111111112,
+      0.5,
+      0.5555555555555556
     ],
     "color": null,
     "material": null,
@@ -78,14 +82,16 @@
     "primitiveType": "cube",
     "isTrigger": false,
     "trigger": null,
+    "isEntryPoint": false,
+    "interactable": false,
     "isLight": false,
     "lightType": null,
     "light": null,
     "type": "part",
     "position": [
-      1.2000000000000002,
-      3.1,
-      4
+      -14.3,
+      2.5,
+      -13
     ],
     "rotation": [
       0,
@@ -93,12 +99,12 @@
       0
     ],
     "scale": [
-      3.4000000000000004,
-      5.2,
+      28.5,
+      4,
       1
     ],
-    "color": null,
-    "material": null,
+    "color": "#f2f3f3",
+    "material": "DiamondPlate",
     "transparency": 0,
     "texture": null,
     "physics": null,
@@ -113,6 +119,8 @@
     "primitiveType": "cube",
     "isTrigger": false,
     "trigger": null,
+    "isEntryPoint": false,
+    "interactable": false,
     "isLight": false,
     "lightType": null,
     "light": null,
@@ -131,6 +139,191 @@
       1,
       1,
       1
+    ],
+    "color": null,
+    "material": null,
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
+  },
+  {
+    "id": "asset-1",
+    "name": "camera",
+    "parentId": null,
+    "assetId": "asset-mx7skc95-z04lp",
+    "assetKind": "model",
+    "primitiveType": null,
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "interactable": false,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "asset",
+    "position": [
+      -3,
+      0,
+      6
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "color": null,
+    "material": null,
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
+  },
+  {
+    "id": "asset-2-3",
+    "name": "wozek",
+    "parentId": null,
+    "assetId": "asset-mx7prwef-8p0cx",
+    "assetKind": "model",
+    "primitiveType": null,
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "interactable": false,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "asset",
+    "position": [
+      -4.121399688720703,
+      0,
+      3.1
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      0.7000000000000001,
+      0.6000000000000001,
+      0.7000000000000001
+    ],
+    "color": null,
+    "material": null,
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
+  },
+  {
+    "id": "cube-1-3",
+    "name": "Block 3",
+    "parentId": null,
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": "cube",
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "interactable": false,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "part",
+    "position": [
+      -14.3,
+      2.5,
+      -17
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      28.5,
+      4,
+      1
+    ],
+    "color": "#f2f3f3",
+    "material": "DiamondPlate",
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
+  },
+  {
+    "id": "cube-5",
+    "name": "Block 4",
+    "parentId": null,
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": "cube",
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "interactable": false,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "part",
+    "position": [
+      -14.25,
+      0,
+      -15.05
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      28.5,
+      1,
+      3.1
+    ],
+    "color": null,
+    "material": null,
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
+  },
+  {
+    "id": "cube-6",
+    "name": "Block 4 2",
+    "parentId": null,
+    "assetId": null,
+    "assetKind": null,
+    "primitiveType": "cube",
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "interactable": false,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "part",
+    "position": [
+      -14.3,
+      5,
+      -15.05
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      28.5,
+      1,
+      3.1
     ],
     "color": null,
     "material": null,

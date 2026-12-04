@@ -4,7 +4,7 @@ import { AssetImporter } from '../assets/AssetImporter.js';
 import { AssetPanel } from '../ui/AssetPanel.js';
 import { MaterialManager } from '../ui/MaterialManager.js';
 import { TriggerPanel } from '../ui/TriggerPanel.js';
-import { TRIGGER_MODES, createTriggerConfig, createTriggerObject, describeTrigger, normalizeTrigger } from './triggers.js';
+import { TRIGGER_MODES, applyTriggerAppearance, createEntryPointObject, createTriggerConfig, createTriggerObject, describeTrigger, normalizeTrigger } from './triggers.js';
 import {
   LIGHT_FACES,
   LIGHT_LABELS,
@@ -90,6 +90,8 @@ const LIGHTING_ICON = svg(`<circle cx="12" cy="12" r="4.4" fill="currentColor" f
 const MATERIAL_ICON = svg(`<path d="M12 2.8 21 8.4 12 14 3 8.4z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 8.4v7.2L12 21.2l9-5.6V8.4M12 14v7.2" ${stroke}/>`);
 const TRIGGER_ICON = svg(`<path d="M4.6 6.4 12 2.6l7.4 3.8v9.4L12 21.4 4.6 17.2z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M13.4 6.8 9 13h2.7l-1.1 4.6 4.6-6.4h-2.8z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>`);
 const TRIGGER_SETTINGS_ICON = svg(`<path d="M5 6.4h14M5 12h14M5 17.6h14" ${stroke}/><circle cx="9" cy="6.4" r="2" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.4"/><circle cx="15" cy="12" r="2" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="17.6" r="2" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.4"/>`);
+const TELEPORT_ICON = svg(`<path d="M3.6 7.2 8.6 4.4l5 2.8v7.2l-5 2.8-5-2.8z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M13.6 12h7M17.8 9.2 20.6 12l-2.8 2.8" ${stroke}/>`);
+const ENTRY_POINT_ICON = svg(`<path d="M12 3.4v10.8M8.4 10.6 12 14.2l3.6-3.6" ${stroke}/><path d="M4.4 17.2h15.2M4.4 20.2h15.2" ${stroke}/><circle cx="12" cy="3.4" r="1.6" fill="currentColor" fill-opacity=".4" stroke="currentColor" stroke-width="1.2"/>`);
 const POINT_LIGHT_ICON = svg(`<circle cx="12" cy="12" r="3.6" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="1.4"/><path d="M12 3v2.4M12 18.6V21M3.6 12h2.4M18 12h2.4M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7" ${stroke}/>`);
 const SPOT_LIGHT_ICON = svg(`<path d="M8.4 3.6h7.2l2.6 4.2H5.8z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10.6 8.4h2.8L6.6 20.4l-1.8-1z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`);
 
@@ -390,7 +392,7 @@ export function applyAppearance(root, placement) {
   // Decals keep their alpha channel even when the transparency slider is at 0.
   const decal = placement.assetKind === 'decal';
 
-  if (placement.isTrigger || placement.isLight) return;
+  if (placement.isTrigger || placement.isLight || placement.isEntryPoint) return;
 
   root.traverse((object) => {
     if (!object.isMesh) return;
@@ -713,7 +715,7 @@ export class WorldEditor {
 
               <div class="ribbon-group">
                 <span class="ribbon-label">Insert Part</span>
-                <div class="ribbon-buttons ribbon-parts">${partButtons}<button class="ribbon-btn part trigger" data-action="add-trigger" title="Insert a trigger volume">${TRIGGER_ICON}<span>TRIGGER</span></button></div>
+                <div class="ribbon-buttons ribbon-parts">${partButtons}<button class="ribbon-btn part trigger" data-action="add-trigger" title="Insert a trigger volume">${TRIGGER_ICON}<span>TRIGGER</span></button><button class="ribbon-btn part trigger teleport" data-action="add-teleport" title="Insert a teleport trigger (green volume + red entry point)">${TELEPORT_ICON}<span>TELEPORT</span></button></div>
               </div>
 
               <div class="ribbon-group">
@@ -860,6 +862,13 @@ export class WorldEditor {
               <span class="prop-key">Name</span>
               <input class="prop-name prop-input" type="text" spellcheck="false" placeholder="Part">
             </div>
+            <div class="prop-line interactable-line">
+              <span class="prop-key">Interactable</span>
+              <select class="prop-interactable service-select">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
 
             <details class="prop-group" open>
               <summary>Transform</summary>
@@ -972,6 +981,8 @@ export class WorldEditor {
     this.explorerSearch = this.root.querySelector('.explorer-search');
     this.selectedLabel = this.root.querySelector('.panel-subject');
     this.nameInput = this.root.querySelector('.prop-name');
+    this.interactableLine = this.root.querySelector('.interactable-line');
+    this.interactableSelect = this.root.querySelector('.prop-interactable');
     this.colorInput = this.root.querySelector('.prop-color');
     this.colorValue = this.root.querySelector('.prop-color-value');
     this.propsObject = this.root.querySelector('.props-object');
@@ -1041,6 +1052,17 @@ export class WorldEditor {
     this.nameInput.addEventListener('focus', () => this.beginFieldEdit());
     this.nameInput.addEventListener('change', () => this.commitName());
     this.nameInput.addEventListener('blur', () => this.commitName());
+
+    this.interactableSelect?.addEventListener('change', () => {
+      const placement = this.selected;
+      if (!placement || placement.isTrigger || placement.isLight || placement.isEntryPoint) return;
+      this.beginFieldEdit();
+      placement.interactable = this.interactableSelect.value === 'yes';
+      // Interactable is saved per object, so play mode sees the same answer.
+      this.endFieldEdit();
+      this.persist();
+      this.refreshExplorer();
+    });
 
     this.propInputs.position.concat(this.propInputs.rotation, this.propInputs.scale)
       .forEach((input) => {
@@ -1392,7 +1414,6 @@ export class WorldEditor {
   syncLightRows(placement) {
     const isLight = Boolean(placement?.isLight);
     if (this.propsLight) this.propsLight.hidden = !isLight;
-    if (this.appearanceGroup) this.appearanceGroup.hidden = isLight || Boolean(placement?.isTrigger);
     if (!isLight) return;
     if (this.lightAttachment) {
       this.lightAttachment.textContent = placement.parent ? this.displayName(placement.parent) : 'Workspace';
@@ -1531,7 +1552,12 @@ export class WorldEditor {
     this.triggerModeSelect.addEventListener('change', () => {
       const placement = this.selected;
       if (!placement?.isTrigger) return;
-      placement.trigger = normalizeTrigger({ ...normalizeTrigger(placement.trigger), mode: this.triggerModeSelect.value });
+      const mode = this.triggerModeSelect.value;
+      placement.trigger = normalizeTrigger({ ...normalizeTrigger(placement.trigger), mode });
+      applyTriggerAppearance(placement.root, mode);
+      if (mode === 'teleport' && !placement.trigger.teleport.entryId) {
+        placement.trigger.teleport.entryId = this.addEntryPointNear(placement).id;
+      }
       this.persist();
       this.refreshExplorer();
       this.syncProperties();
@@ -1541,14 +1567,18 @@ export class WorldEditor {
   syncTriggerRows(placement) {
     const isTrigger = Boolean(placement?.isTrigger);
     if (this.propsTrigger) this.propsTrigger.hidden = !isTrigger;
-    if (this.appearanceGroup) this.appearanceGroup.hidden = isTrigger;
     if (!isTrigger) return;
     const trigger = normalizeTrigger(placement.trigger);
     if (this.triggerModeSelect) this.triggerModeSelect.value = trigger.mode;
     if (this.triggerSummary) this.triggerSummary.textContent = describeTrigger(trigger, this.placements);
   }
 
-  addTrigger() {
+  /**
+   * A trigger volume. Pass `teleport` to insert the teleport flavour, which also
+   * drops a red entry point in the world and links the two.
+   */
+  addTrigger(mode = 'sound') {
+    const triggerMode = TRIGGER_MODES.some((entry) => entry.id === mode) ? mode : 'sound';
     const parent = this.insertionParent(true);
     const reference = this.selected;
     const position = parent
@@ -1556,16 +1586,18 @@ export class WorldEditor {
       : reference
         ? [reference.position[0] + 2, reference.position[1], reference.position[2]]
         : [this.camera.position.x, 1.5, this.camera.position.z - 5];
-    const root = createTriggerObject();
+    const root = createTriggerObject(triggerMode);
+    const config = createTriggerConfig();
+    config.mode = triggerMode;
     const placement = {
       id: this.uniqueId(`trigger-${++this.primitiveSerial}`),
-      name: this.uniqueName('Trigger'),
+      name: this.uniqueName(triggerMode === 'teleport' ? 'Teleport Trigger' : 'Trigger'),
       assetId: null,
       primitiveType: null,
       isModel: false,
       isFolder: false,
       isTrigger: true,
-      trigger: createTriggerConfig(),
+      trigger: config,
       position: [...position],
       rotation: [0, 0, 0],
       scale: parent ? [1, 1, 1] : [6, 3, 6],
@@ -1591,6 +1623,11 @@ export class WorldEditor {
       }
       this.collapsed.delete(parent.id);
     }
+    let entryPoint = null;
+    if (triggerMode === 'teleport') {
+      entryPoint = this.addEntryPointNear(placement);
+      placement.trigger.teleport.entryId = entryPoint.id;
+    }
     this.select(placement);
     this.persist();
     this.refreshExplorer();
@@ -1599,17 +1636,54 @@ export class WorldEditor {
       type: 'structure',
       undo: () => {
         this.removePlacement(placement);
+        if (entryPoint) this.removePlacement(entryPoint);
         this.persist();
         this.refreshExplorer();
         this.syncProperties();
       },
       redo: () => {
+        if (entryPoint) this.insertPlacement(entryPoint);
         this.insertPlacement(placement);
         this.select(placement);
         this.persist();
         this.refreshExplorer();
       },
     });
+  }
+
+  /** Drops a red entry point a few studs beside a teleport volume. */
+  addEntryPointNear(triggerPlacement, offset = 5) {
+    const origin = new THREE.Vector3();
+    triggerPlacement?.root?.getWorldPosition(origin);
+    return this.addEntryPoint([origin.x + offset, 1.1, origin.z]);
+  }
+
+  /** The landing marker for teleport triggers: a selectable, draggable red box. */
+  addEntryPoint(position = [0, 1.1, 0]) {
+    const root = createEntryPointObject();
+    const placement = {
+      id: this.uniqueId(`entry-${++this.primitiveSerial}`),
+      name: this.uniqueName('Entry Point'),
+      assetId: null,
+      primitiveType: null,
+      isModel: false,
+      isFolder: false,
+      isEntryPoint: true,
+      position: [...position],
+      rotation: [0, 0, 0],
+      scale: [1, 1, 1],
+      color: null,
+      transparency: 0,
+      parent: null,
+      parentId: null,
+      children: [],
+      root,
+    };
+    root.name = placement.name;
+    root.position.fromArray(placement.position);
+    this.insertPlacement(placement);
+    this.refreshExplorer();
+    return placement;
   }
 
   openTriggerPanel() {
@@ -1622,7 +1696,13 @@ export class WorldEditor {
 
   setTriggersVisible(visible) {
     for (const placement of this.placements) {
-      if (!placement.isTrigger || !placement.root) continue;
+      if (!placement.root) continue;
+      // Entry points are editor-only markers; play mode hides them completely.
+      if (placement.isEntryPoint) {
+        placement.root.visible = visible;
+        continue;
+      }
+      if (!placement.isTrigger) continue;
       // The root stays visible because the TriggerSystem tests its world box.
       // In play only the coloured outline remains, so the zone is still findable
       // without the translucent fill covering the view.
@@ -2070,6 +2150,7 @@ export class WorldEditor {
     if (button.dataset.action === 'material-manager') { this.openMaterialManager(); return; }
     if (button.dataset.action === 'open-textures') { this.openTexturePicker(); return; }
     if (button.dataset.action === 'add-trigger') { this.addTrigger(); return; }
+    if (button.dataset.action === 'add-teleport') { this.addTrigger('teleport'); return; }
     if (button.dataset.action === 'open-triggers') { this.openTriggerPanel(); return; }
     if (button.dataset.action === 'add-light') { this.addLight(button.dataset.lightType); return; }
 
@@ -2110,6 +2191,7 @@ export class WorldEditor {
     else if (command === 'insert-folder') this.addContainer('folder');
     else if (command === 'insert-model') this.addContainer('model');
     else if (command === 'insert-trigger') this.addTrigger();
+    else if (command === 'insert-teleport') this.addTrigger('teleport');
     else if (command.startsWith('insert-light:')) this.addLight(command.slice('insert-light:'.length));
     else if (command.startsWith('insert-part:')) this.addPrimitive(command.slice('insert-part:'.length));
   }
@@ -2135,6 +2217,7 @@ export class WorldEditor {
   displayName(placement) {
     if (!placement) return '';
     if (placement.isModel) return placement.name || 'Model';
+    if (placement.isEntryPoint) return placement.name || 'Entry Point';
     return placement.name || PRIMITIVE_LABELS[placement.primitiveType] || placement.assetId || placement.id;
   }
 
@@ -2182,7 +2265,8 @@ export class WorldEditor {
       && !placement.isModel
       && !placement.isFolder
       && !placement.isLight
-      && !placement.isTrigger);
+      && !placement.isTrigger
+      && !placement.isEntryPoint);
   }
 
   /** Anything that can own children in the Explorer (a part only owns non-parts). */
@@ -2291,6 +2375,9 @@ export class WorldEditor {
       icon.style.color = placement.color || DEFAULT_FOLDER_COLOR;
     } else if (placement.isModel) {
       icon.innerHTML = MODEL_ICON;
+    } else if (placement.isEntryPoint) {
+      icon.innerHTML = ENTRY_POINT_ICON;
+      icon.style.color = '#ff6b74';
     } else if (placement.isTrigger) {
       icon.innerHTML = TRIGGER_ICON;
       icon.style.color = '#7ef0c4';
@@ -2993,6 +3080,23 @@ export class WorldEditor {
     this.syncTriggerRows(placement);
     this.syncLightRows(placement);
 
+    // Interactable is a per-object switch for the E prompt; helper objects and
+    // containers are never interactive.
+    if (this.interactableLine && this.interactableSelect) {
+      const supportsInteract = Boolean(placement)
+        && !placement.isTrigger
+        && !placement.isLight
+        && !placement.isEntryPoint
+        && !placement.isFolder;
+      this.interactableLine.hidden = !supportsInteract;
+      this.interactableSelect.disabled = disabled || count > 1;
+      const interactable = Boolean(placement?.interactable) ? 'yes' : 'no';
+      if (document.activeElement !== this.interactableSelect) this.interactableSelect.value = interactable;
+    }
+
+    this.appearanceGroup && (this.appearanceGroup.hidden = Boolean(placement
+      && (placement.isLight || placement.isTrigger || placement.isEntryPoint)));
+
     const transparency = placement ? Math.round((placement.transparency ?? 0) * 100) : 0;
     if (this.transparencyInput) {
       this.transparencyInput.disabled = disabled || isFolder;
@@ -3002,6 +3106,7 @@ export class WorldEditor {
   }
 
   defaultColor(placement) {
+    if (placement.isEntryPoint) return '#ff4d57';
     if (placement.isTrigger) return '#57d6a8';
     if (placement.isLight) return '#ffd88a';
     if (placement.isFolder) return DEFAULT_FOLDER_COLOR;
@@ -3257,6 +3362,8 @@ export class WorldEditor {
       name: placement.name ?? null,
       isTrigger: Boolean(placement.isTrigger),
       trigger: placement.isTrigger ? normalizeTrigger(placement.trigger) : null,
+      isEntryPoint: Boolean(placement.isEntryPoint),
+      interactable: Boolean(placement.interactable),
       isLight: Boolean(placement.isLight),
       lightType: placement.lightType ?? null,
       light: placement.isLight ? normalizeLight(placement.light, placement.lightType) : null,
@@ -3275,6 +3382,7 @@ export class WorldEditor {
     placement.name = snap.name;
     placement.isTrigger = Boolean(snap.isTrigger);
     placement.trigger = snap.isTrigger ? normalizeTrigger(snap.trigger) : null;
+    placement.interactable = Boolean(snap.interactable);
     placement.isLight = Boolean(snap.isLight);
     placement.lightType = snap.lightType ?? null;
     placement.light = snap.isLight ? normalizeLight(snap.light, snap.lightType) : null;
@@ -4166,7 +4274,7 @@ export class WorldEditor {
     if (placement.isModel || placement.isFolder) {
       return { data, root: new THREE.Group(), children: placement.children.map((child) => this.captureTree(child)) };
     }
-    if (placement.isLight) {
+    if (placement.isLight || placement.isEntryPoint) {
       return { data, root: new THREE.Group(), children: [] };
     }
     return { data, root: this.cloneRootObject(placement.root), children: [] };
@@ -4176,7 +4284,11 @@ export class WorldEditor {
     const data = tree.data;
     const position = [...data.position];
     position[0] += offsetX;
-    const root = data.isLight ? createLightObject(data.light, { editing: true }) : this.cloneRootObject(tree.root);
+    const root = data.isLight
+      ? createLightObject(data.light, { editing: true })
+      : data.isEntryPoint
+        ? createEntryPointObject()
+        : this.cloneRootObject(tree.root);
     const placement = {
       id: this.uniqueId(`${data.primitiveType ?? (data.isModel ? 'model' : data.isFolder ? 'folder' : data.assetId) ?? 'part'}-${++this.primitiveSerial}`),
       name: this.uniqueName(data.name),
@@ -4187,6 +4299,8 @@ export class WorldEditor {
       isFolder: Boolean(data.isFolder),
       isTrigger: Boolean(data.isTrigger),
       trigger: data.isTrigger ? normalizeTrigger(data.trigger) : null,
+      isEntryPoint: Boolean(data.isEntryPoint),
+      interactable: Boolean(data.interactable),
       isLight: Boolean(data.isLight),
       lightType: data.lightType ?? null,
       light: data.isLight ? normalizeLight(data.light, data.lightType) : null,
@@ -4207,7 +4321,7 @@ export class WorldEditor {
     root.rotation.fromArray(placement.rotation);
     root.scale.fromArray(placement.scale);
     if (placement.isModel || placement.isFolder) root.name = placement.name;
-    else applyAppearance(root, placement);
+    else if (!placement.isEntryPoint) applyAppearance(root, placement);
     this.insertPlacement(placement);
     for (const childTree of tree.children) this.instantiateTree(childTree, placement, 0);
     return placement;
@@ -4455,10 +4569,12 @@ export class WorldEditor {
       primitiveType: placement.primitiveType ?? null,
       isTrigger: Boolean(placement.isTrigger),
       trigger: placement.isTrigger ? normalizeTrigger(placement.trigger) : null,
+      isEntryPoint: Boolean(placement.isEntryPoint),
+      interactable: Boolean(placement.interactable),
       isLight: Boolean(placement.isLight),
       lightType: placement.lightType ?? null,
       light: placement.isLight ? normalizeLight(placement.light, placement.lightType) : null,
-      type: placement.isTrigger ? 'trigger' : placement.isLight ? 'light' : placement.isModel ? 'model' : placement.isFolder ? 'folder' : placement.assetKind ? 'asset' : 'part',
+      type: placement.isEntryPoint ? 'entryPoint' : placement.isTrigger ? 'trigger' : placement.isLight ? 'light' : placement.isModel ? 'model' : placement.isFolder ? 'folder' : placement.assetKind ? 'asset' : 'part',
       position: [...placement.position],
       rotation: [...placement.rotation],
       scale: [...placement.scale],

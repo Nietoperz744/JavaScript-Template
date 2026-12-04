@@ -133,6 +133,17 @@ export class PlayerController {
     }
   }
 
+  /** A teleport trigger drops the body at an entry point and clears fall speed. */
+  teleportTo(position) {
+    if (!this.body) return;
+    const target = { x: position.x, y: position.y + 0.05, z: position.z };
+    this.verticalVelocity = 0;
+    this.speed = 0;
+    this.body.setTranslation(target, true);
+    this.body.setNextKinematicTranslation(target);
+    this.syncCamera();
+  }
+
   /** Trigger VALUE mode drives these during play; restarting play restores them. */
   setMoveSpeed(value) {
     this.moveSpeed = Math.max(0, Number(value) || 0);
