@@ -444,6 +444,28 @@
         }
       ],
       "thumbnailPath": "thumbnails/asset-mx9apos7-6v727.png"
+    },
+    {
+      "id": "asset-mx9cfj2m-jcgql",
+      "name": "Meshy_AI_Vintage_Reel_Camera_20261204_texture",
+      "kind": "model",
+      "format": "glb",
+      "entry": "Meshy_AI_Vintage_Reel_Camera_20261204_texture.glb",
+      "hash": "2919ae264750263f12baebde4f9c9c66a7740c50461d6a16dd3673157148149b",
+      "pieces": 1,
+      "size": 57146372,
+      "createdAt": 1796410502734,
+      "updatedAt": 1796410505458,
+      "files": [
+        {
+          "name": "Meshy_AI_Vintage_Reel_Camera_20261204_texture.glb",
+          "path": "Meshy_AI_Vintage_Reel_Camera_20261204_texture.glb",
+          "type": "",
+          "size": 57146372,
+          "storedAs": "models/asset-mx9cfj2m-jcgql/0-Meshy_AI_Vintage_Reel_Camera_20261204_texture.glb"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9cfj2m-jcgql.png"
     }
   ],
   "materials": [
@@ -28697,5 +28719,5 @@
     }
   ],
   "textures": [],
-  "updatedAt": 1796407624949
+  "updatedAt": 1796410506006
 }
