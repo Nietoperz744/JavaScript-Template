@@ -856,7 +856,17 @@ export class MaterialRegistry {
   /** Records checked into public/assets/library win over the local cache. */
   async mergeRepoLibrary() {
     try {
-      const [materials, textures] = await Promise.all([loadRepoMaterials(), loadRepoTextures()]);
+      // A record already cached at the same version needs no download: re-reading
+      // the whole library on every boot kept the loading screen up for minutes.
+      const isCurrent = (list) => (entry) => {
+        const known = list.find((item) => item.id === entry.id);
+        return Boolean(known?.repo) && known.updatedAt === entry.updatedAt;
+      };
+      const [materials, textures] = await Promise.all([
+        loadRepoMaterials({ needs: (entry) => !isCurrent(this.custom)(entry) }),
+        loadRepoTextures({ needs: (entry) => !isCurrent(this.textures)(entry) }),
+      ]);
+      void this.cacheRepoRecords(materials, textures);
       for (const material of materials) {
         const index = this.custom.findIndex((item) => item.id === material.id);
         if (index >= 0) this.custom[index] = material;
@@ -869,6 +879,25 @@ export class MaterialRegistry {
       }
     } catch (error) {
       console.warn('[Materials] Could not read the repo library.', error);
+    }
+  }
+
+  /** Keeps what was just downloaded, so the next boot has nothing to fetch. */
+  async cacheRepoRecords(materials, textures) {
+    if (!this.db) return;
+    for (const material of materials) {
+      try {
+        await this.writeToStore(STORE, material);
+      } catch {
+        // A cache miss only means this record is downloaded again next time.
+      }
+    }
+    for (const texture of textures) {
+      try {
+        await this.writeToStore(TEXTURE_STORE, texture);
+      } catch {
+        // Same as above.
+      }
     }
   }
 
