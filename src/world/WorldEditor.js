@@ -904,6 +904,13 @@ export class WorldEditor {
                 <option value="yes">Yes</option>
               </select>
             </div>
+            <div class="prop-line carryable-line">
+              <span class="prop-key">Pick up</span>
+              <select class="prop-carryable service-select">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
             <div class="prop-line animation-line">
               <span class="prop-key">Animation</span>
               <select class="prop-animation service-select"></select>
@@ -1079,6 +1086,8 @@ export class WorldEditor {
     this.nameInput = this.root.querySelector('.prop-name');
     this.interactableLine = this.root.querySelector('.interactable-line');
     this.interactableSelect = this.root.querySelector('.prop-interactable');
+    this.carryableLine = this.root.querySelector('.carryable-line');
+    this.carryableSelect = this.root.querySelector('.prop-carryable');
     this.animationLines = [...this.root.querySelectorAll('.animation-line')];
     this.animationSelect = this.root.querySelector('.prop-animation');
     this.animationAutoplay = this.root.querySelector('.prop-animation-autoplay');
@@ -1165,6 +1174,19 @@ export class WorldEditor {
       this.beginFieldEdit();
       placement.interactable = this.interactableSelect.value === 'yes';
       // Interactable is saved per object, so play mode sees the same answer.
+      this.endFieldEdit();
+      this.persist();
+      this.refreshExplorer();
+    });
+
+    this.carryableSelect?.addEventListener('change', () => {
+      const placement = this.selected;
+      if (!placement || placement.isTrigger || placement.isLight || placement.isEntryPoint
+        || placement.isSoundEmitter || placement.isFolder) return;
+      this.beginFieldEdit();
+      // A carryable prop can be picked up with E in play; a light nested in it
+      // shines only while it is held.
+      placement.carryable = this.carryableSelect.value === 'yes';
       this.endFieldEdit();
       this.persist();
       this.refreshExplorer();
@@ -3639,6 +3661,19 @@ export class WorldEditor {
       if (document.activeElement !== this.interactableSelect) this.interactableSelect.value = interactable;
     }
 
+    if (this.carryableLine && this.carryableSelect) {
+      const supportsCarry = Boolean(placement)
+        && !placement.isTrigger
+        && !placement.isLight
+        && !placement.isEntryPoint
+        && !placement.isSoundEmitter
+        && !placement.isFolder;
+      this.carryableLine.hidden = !supportsCarry;
+      this.carryableSelect.disabled = disabled || count > 1;
+      const carryable = Boolean(placement?.carryable) ? 'yes' : 'no';
+      if (document.activeElement !== this.carryableSelect) this.carryableSelect.value = carryable;
+    }
+
     this.appearanceGroup && (this.appearanceGroup.hidden = Boolean(placement
       && (placement.isLight || placement.isTrigger || placement.isEntryPoint || placement.isSoundEmitter)));
 
@@ -3914,6 +3949,7 @@ export class WorldEditor {
       text: placement.isText ? { ...normalizeTextConfig(placement.text) } : null,
       animation: placement.animation ? { ...placement.animation } : null,
       interactable: Boolean(placement.interactable),
+      carryable: Boolean(placement.carryable),
       isLight: Boolean(placement.isLight),
       lightType: placement.lightType ?? null,
       light: placement.isLight ? normalizeLight(placement.light, placement.lightType) : null,
@@ -3938,6 +3974,7 @@ export class WorldEditor {
     placement.text = snap.isText && snap.text ? { ...normalizeTextConfig(snap.text) } : null;
     if (snap.animation) placement.animation = { ...snap.animation };
     placement.interactable = Boolean(snap.interactable);
+    placement.carryable = Boolean(snap.carryable);
     placement.isLight = Boolean(snap.isLight);
     placement.lightType = snap.lightType ?? null;
     placement.light = snap.isLight ? normalizeLight(snap.light, snap.lightType) : null;
@@ -5042,6 +5079,7 @@ export class WorldEditor {
       text: data.isText && data.text ? { ...normalizeTextConfig(data.text) } : null,
       animation: data.animation ? { ...data.animation } : null,
       interactable: Boolean(data.interactable),
+      carryable: Boolean(data.carryable),
       isLight: Boolean(data.isLight),
       lightType: data.lightType ?? null,
       light: data.isLight ? normalizeLight(data.light, data.lightType) : null,
@@ -5320,6 +5358,7 @@ export class WorldEditor {
       text: placement.isText ? { ...normalizeTextConfig(placement.text) } : null,
       animation: placement.animation ? { ...placement.animation } : null,
       interactable: Boolean(placement.interactable),
+      carryable: Boolean(placement.carryable),
       isLight: Boolean(placement.isLight),
       lightType: placement.lightType ?? null,
       light: placement.isLight ? normalizeLight(placement.light, placement.lightType) : null,

@@ -21,6 +21,7 @@ import { SoundEngine } from '../audio/SoundEngine.js';
 import { SoundSystem } from '../world/sounds.js';
 import { AnimationSystem, normalizeAnimationConfig } from '../animation/AnimationSystem.js';
 import { createTextObject, normalizeTextConfig } from '../world/text3d.js';
+import { CarrySystem } from './CarrySystem.js';
 
 export class Game {
   constructor(container, callbacks = {}) {
@@ -103,11 +104,20 @@ export class Game {
       animations: this.animations,
     });
     this.editor.triggers = this.triggers;
+    this.carry = new CarrySystem({
+      camera: this.sceneData.camera,
+      player: this.player,
+      scene: this.sceneData.scene,
+      collisions: this.collisions,
+      placements: this.worldPlacements,
+      isPlaying: () => Boolean(this.editor?.playing),
+    });
     this.interaction = new InteractionSystem({
       camera: this.sceneData.camera,
       element: this.container,
       placements: this.worldPlacements,
       isActive: () => Boolean(this.editor?.playing),
+      getNotice: () => this.carry?.promptLabel() ?? null,
     });
     this.player.setEnabled(false);
     this.initPhysicsDebug();
@@ -168,6 +178,7 @@ export class Game {
           assetKind: placementData.assetKind ?? null,
           physics: placementData.physics === 'dynamic' ? 'dynamic' : 'static',
           interactable: placementData.interactable === true,
+          carryable: placementData.carryable === true,
           isTrigger,
           trigger: isTrigger ? normalizeTrigger(placementData.trigger) : null,
           isEntryPoint,
@@ -291,6 +302,7 @@ export class Game {
     this.collisions?.update();
     this.physics.step(delta);
     this.player.syncCamera();
+    this.carry?.update(delta);
     this.interaction?.update();
     this.updatePhysicsDebug();
     this.sounds?.updateListener(this.sceneData.camera);
@@ -356,6 +368,7 @@ export class Game {
     this.soundSystem?.dispose();
     this.sounds?.dispose();
     this.interaction?.dispose();
+    this.carry?.dispose();
     this.collisions?.dispose();
     this.physics?.dispose();
     this.sceneData?.renderer.dispose();
