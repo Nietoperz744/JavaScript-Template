@@ -1727,5 +1727,48 @@
     "texture": null,
     "physics": null,
     "centered": true
+  },
+  {
+    "id": "asset-10",
+    "name": "Meshy_AI_Vintage_Reel_Camera_20261204_texture",
+    "parentId": null,
+    "assetId": "asset-mx9cfj2m-jcgql",
+    "assetKind": "model",
+    "primitiveType": null,
+    "isTrigger": false,
+    "trigger": null,
+    "isEntryPoint": false,
+    "isSoundEmitter": false,
+    "sound": null,
+    "isText": false,
+    "text": null,
+    "animation": null,
+    "interactable": false,
+    "carryable": false,
+    "isLight": false,
+    "lightType": null,
+    "light": null,
+    "type": "asset",
+    "position": [
+      16.05,
+      0,
+      -21.650000000000002
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "color": null,
+    "material": null,
+    "transparency": 0,
+    "texture": null,
+    "physics": null,
+    "centered": true
   }
 ]
