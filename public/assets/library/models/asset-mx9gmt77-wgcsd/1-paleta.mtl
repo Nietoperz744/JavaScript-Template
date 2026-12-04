@@ -1,0 +1,14 @@
+newmtl Tbtrash0101Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Tbtrash0101_diff.png
+map_Kd Tbtrash0101_diff.png
+map_d Tbtrash0101_diff.png
+

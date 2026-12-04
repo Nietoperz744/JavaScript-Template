@@ -1,0 +1,69 @@
+newmtl WoodenDoorframe0091Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ke 1 1 1
+Ks 0.0322335 0.0318 0.03311 
+
+d 1
+
+Ns 255
+
+map_Ka WoodenDoor0091_diff.png
+map_Kd WoodenDoor0091_diff.png
+map_d WoodenDoor0091_diff.png
+
+map_Bump WoodenDoor0091_nmap.png
+
+map_Ns WoodenDoor0091_spec.png
+
+map_Ke WoodenDoorframe0091_emap.png
+
+rbx_alphamode overlay
+
+newmtl WoodenDoor0091Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ke 1 1 1
+Ks 0.0322335 0.0318 0.03311 
+
+d 1
+
+Ns 255
+
+map_Ka WoodenDoor0091_diff.png
+map_Kd WoodenDoor0091_diff.png
+map_d WoodenDoor0091_diff.png
+
+map_Bump WoodenDoor0091_nmap.png
+
+map_Ns WoodenDoor0091_spec.png
+
+map_Ke WoodenDoor0091_emap.png
+
+rbx_alphamode overlay
+
+newmtl DoorHandle0101Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ke 1 1 1
+Ks 0.0322335 0.0318 0.03311 
+
+d 1
+
+Ns 255
+
+map_Ka WoodenDoor0091_diff.png
+map_Kd WoodenDoor0091_diff.png
+map_d WoodenDoor0091_diff.png
+
+map_Bump WoodenDoor0091_nmap.png
+
+map_Ns WoodenDoor0091_spec.png
+
+map_Ke DoorHandle0101_emap.png
+
+rbx_alphamode overlay
+

@@ -1,0 +1,69 @@
+newmtl WornDoorframe0040011Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ke 1 1 1
+Ks 0.0322335 0.0318 0.03311 
+
+d 1
+
+Ns 255
+
+map_Ka WornDoor0040011_diff.png
+map_Kd WornDoor0040011_diff.png
+map_d WornDoor0040011_diff.png
+
+map_Bump WornDoor0040011_nmap.png
+
+map_Ns WornDoor0040011_spec.png
+
+map_Ke WornDoorframe0040011_emap.png
+
+rbx_alphamode overlay
+
+newmtl WornDoor0040011Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ke 1 1 1
+Ks 0.0322335 0.0318 0.03311 
+
+d 1
+
+Ns 255
+
+map_Ka WornDoor0040011_diff.png
+map_Kd WornDoor0040011_diff.png
+map_d WornDoor0040011_diff.png
+
+map_Bump WornDoor0040011_nmap.png
+
+map_Ns WornDoor0040011_spec.png
+
+map_Ke WornDoor0040011_emap.png
+
+rbx_alphamode overlay
+
+newmtl DoorHandle0221Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ke 1 1 1
+Ks 0.0322335 0.0318 0.03311 
+
+d 1
+
+Ns 255
+
+map_Ka WornDoor0040011_diff.png
+map_Kd WornDoor0040011_diff.png
+map_d WornDoor0040011_diff.png
+
+map_Bump WornDoor0040011_nmap.png
+
+map_Ns WornDoor0040011_spec.png
+
+map_Ke DoorHandle0221_emap.png
+
+rbx_alphamode overlay
+

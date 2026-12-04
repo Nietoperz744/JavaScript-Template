@@ -1,0 +1,23 @@
+newmtl Smballons11Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ke 1 1 1
+Ks 0.0322335 0.0318 0.03311 
+
+d 1
+
+Ns 255
+
+map_Ka Smballons11_diff.png
+map_Kd Smballons11_diff.png
+map_d Smballons11_diff.png
+
+map_Bump Smballons11_nmap.png
+
+map_Ns Smballons11_spec.png
+
+map_Ke Smballons11_emap.png
+
+rbx_alphamode overlay
+

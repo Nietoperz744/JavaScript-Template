@@ -1,0 +1,38 @@
+newmtl Part2Mtl
+Material Color
+Ka 0 0 0
+Kd 0 0 0
+Ks 0 0 0 
+
+d 1
+
+Ns 0
+
+map_Bump Part1_nmap.png
+
+rbx_doublesided 1
+
+newmtl Part1Mtl
+Material Color
+Ka 0.0169881 0.0160677 0.0199178
+Kd 0.0169881 0.0160677 0.0199178
+Ks 0.00153226 0.00144924 0.00179651 
+
+d 1
+
+Ns 0
+
+map_Bump Part1_nmap.png
+
+newmtl Part3Mtl
+Material Color
+Ka 0.103634 0.108711 0.14198
+Kd 0.103634 0.108711 0.14198
+Ks 0.00934739 0.00980532 0.0128061 
+
+d 1
+
+Ns 0
+
+map_Ns Part3_spec.png
+

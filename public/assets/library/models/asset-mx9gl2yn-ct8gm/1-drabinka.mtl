@@ -1,0 +1,76 @@
+newmtl Meshpart1Mtl
+Material Color
+Ka 0.0528416 0.0477758 0.0511221
+Kd 0.0528416 0.0477758 0.0511221
+Ks 0.00331555 0.00299769 0.00320766 
+
+d 1
+
+Ns 0
+
+map_Ka Meshpart1_diff.png
+map_Kd Meshpart1_diff.png
+map_d Meshpart1_diff.png
+
+map_Bump Meshpart1_nmap.png
+
+newmtl Meshpart2Mtl
+Material Color
+Ka 0.101145 0.0986892 0.103634
+Kd 0.101145 0.0986892 0.103634
+Ks 0.0091229 0.00890138 0.00934739 
+
+d 1
+
+Ns 0
+
+map_Ns Meshpart2_spec.png
+
+newmtl Meshpart9Mtl
+Material Color
+Ka 0.0802193 0.0717615 0.0780566
+Kd 0.0802193 0.0717615 0.0780566
+Ks 0.00503337 0.00450268 0.00489767 
+
+d 1
+
+Ns 0
+
+map_Ka Meshpart1_diff.png
+map_Kd Meshpart1_diff.png
+map_d Meshpart1_diff.png
+
+map_Bump Meshpart1_nmap.png
+
+newmtl Meshpart6Mtl
+Material Color
+Ka 0.383775 0.22331 0
+Kd 0.383775 0.22331 0
+Ks 0.02408 0.0140116 0 
+
+d 1
+
+Ns 0
+
+map_Ka Meshpart1_diff.png
+map_Kd Meshpart1_diff.png
+map_d Meshpart1_diff.png
+
+map_Bump Meshpart1_nmap.png
+
+newmtl Meshpart10Mtl
+Material Color
+Ka 0 0 0
+Kd 0 0 0
+Ks 0 0 0 
+
+d 1
+
+Ns 0
+
+map_Ka Meshpart1_diff.png
+map_Kd Meshpart1_diff.png
+map_d Meshpart1_diff.png
+
+map_Bump Meshpart1_nmap.png
+

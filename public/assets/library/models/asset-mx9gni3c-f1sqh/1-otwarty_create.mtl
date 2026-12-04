@@ -1,0 +1,38 @@
+newmtl Smcratelidmpropstrim01Mtl
+Material Color
+Ka 0.0759261 0.0545923 0.0315514
+Kd 0.0759261 0.0545923 0.0315514
+Ke 1 1 1
+Ks 0.00655049 0.00470992 0.00272208 
+
+d 1
+
+Ns 255
+
+map_Bump Smcratelidmpropstrim01_nmap.png
+
+map_Ns Smcratelidmpropstrim01_spec.png
+
+map_Ke Smcratelidmpropstrim01_emap.png
+
+rbx_alphamode overlay
+
+newmtl Smcrateopenmpropstrim01Mtl
+Material Color
+Ka 0.0759261 0.0545923 0.0315514
+Kd 0.0759261 0.0545923 0.0315514
+Ke 1 1 1
+Ks 0.00655049 0.00470992 0.00272208 
+
+d 1
+
+Ns 255
+
+map_Bump Smcratelidmpropstrim01_nmap.png
+
+map_Ns Smcratelidmpropstrim01_spec.png
+
+map_Ke Smcrateopenmpropstrim01_emap.png
+
+rbx_alphamode overlay
+

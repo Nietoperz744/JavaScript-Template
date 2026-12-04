@@ -1,0 +1,16 @@
+newmtl LowerGarageBoxes1Mtl
+Material Color
+Ka 0.511398 0.334458 0.108711
+Kd 0.511398 0.334458 0.108711
+Ks 0.0320877 0.0209856 0.00682109 
+
+d 1
+
+Ns 0
+
+map_Ka LowerGarageBoxes1_diff.png
+map_Kd LowerGarageBoxes1_diff.png
+map_d LowerGarageBoxes1_diff.png
+
+rbx_doublesided 1
+

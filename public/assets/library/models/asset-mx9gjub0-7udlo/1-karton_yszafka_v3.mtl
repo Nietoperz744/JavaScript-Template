@@ -1,0 +1,16 @@
+newmtl WarehouseShelf31Mtl
+Material Color
+Ka 0.103634 0.108711 0.14198
+Kd 0.103634 0.108711 0.14198
+Ks 0.00650253 0.00682109 0.00890857 
+
+d 1
+
+Ns 0
+
+map_Ka WarehouseShelf31_diff.png
+map_Kd WarehouseShelf31_diff.png
+map_d WarehouseShelf31_diff.png
+
+rbx_doublesided 1
+

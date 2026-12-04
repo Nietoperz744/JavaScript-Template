@@ -1,0 +1,42 @@
+newmtl WalkingPlywood1Mtl
+Material Color
+Ka 0.144972 0.0370285 0.000638183
+Kd 0.144972 0.0370285 0.000638183
+Ks 0.00909629 0.00232336 4.00428e-05 
+
+d 1
+
+Ns 0
+
+map_Ka WalkingPlywood1_diff.png
+map_Kd WalkingPlywood1_diff.png
+map_d WalkingPlywood1_diff.png
+
+newmtl Railing1Mtl
+Material Color
+Ka 0.124741 0.113921 0.121986
+Kd 0.124741 0.113921 0.121986
+Ks 0.00782688 0.00714798 0.00765401 
+
+d 1
+
+Ns 0
+
+map_Ka Railing1_diff.png
+map_Kd Railing1_diff.png
+map_d Railing1_diff.png
+
+newmtl FrontPlywood1Mtl
+Material Color
+Ka 0.358654 0.234895 0.0759261
+Kd 0.358654 0.234895 0.0759261
+Ks 0.0225038 0.0147385 0.00476399 
+
+d 1
+
+Ns 0
+
+map_Ka FrontPlywood1_diff.png
+map_Kd FrontPlywood1_diff.png
+map_d FrontPlywood1_diff.png
+

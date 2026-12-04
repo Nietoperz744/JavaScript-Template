@@ -1,0 +1,38 @@
+newmtl Mesh1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0732579 0.0722727 0.0752499 
+
+d 1
+
+Ns 255
+
+map_Bump Mesh1_nmap.png
+
+map_Ns Mesh1_spec.png
+
+newmtl Mesh2Mtl
+Material Color
+Ka 0.0289912 0.0962661 0.227137
+Kd 0.0289912 0.0962661 0.227137
+Ks 0.00261489 0.00868283 0.0204868 
+
+d 1
+
+Ns 0
+
+map_Ns Mesh2_spec.png
+
+newmtl Mesh3Mtl
+Material Color
+Ka 0.673049 0.173439 0.042987
+Kd 0.673049 0.173439 0.042987
+Ks 0.0607064 0.0156435 0.00387726 
+
+d 1
+
+Ns 0
+
+map_Ns Mesh2_spec.png
+

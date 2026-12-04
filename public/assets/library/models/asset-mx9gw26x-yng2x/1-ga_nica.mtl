@@ -1,0 +1,23 @@
+newmtl Smextinguisherb1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ke 1 1 1
+Ks 0.0322335 0.0318 0.03311 
+
+d 1
+
+Ns 255
+
+map_Ka Smextinguisherb1_diff.png
+map_Kd Smextinguisherb1_diff.png
+map_d Smextinguisherb1_diff.png
+
+map_Bump Smextinguisherb1_nmap.png
+
+map_Ns Smextinguisherb1_spec.png
+
+map_Ke Smextinguisherb1_emap.png
+
+rbx_alphamode overlay
+

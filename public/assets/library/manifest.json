@@ -610,6 +610,1749 @@
         }
       ],
       "thumbnailPath": "thumbnails/asset-mx9gfg26-5awrp.png"
+    },
+    {
+      "id": "asset-mx9gikht-ctf6c",
+      "name": "okrągły stół",
+      "kind": "model",
+      "format": "obj",
+      "entry": "okrągły stół.obj",
+      "hash": "size-156263:size-240:size-54125",
+      "pieces": 1,
+      "size": 210628,
+      "createdAt": 1796417363009,
+      "updatedAt": 1796417364895,
+      "files": [
+        {
+          "name": "okrągły stół.obj",
+          "path": "okrągły stół.obj",
+          "type": "",
+          "size": 54125,
+          "storedAs": "models/asset-mx9gikht-ctf6c/0-okr_g_y_st_.obj"
+        },
+        {
+          "name": "okrągły stół.mtl",
+          "path": "okrągły stół.mtl",
+          "type": "",
+          "size": 240,
+          "storedAs": "models/asset-mx9gikht-ctf6c/1-okr_g_y_st_.mtl"
+        },
+        {
+          "name": "Table011_diff.png",
+          "path": "Table011_diff.png",
+          "type": "image/png",
+          "size": 156263,
+          "storedAs": "models/asset-mx9gikht-ctf6c/2-Table011_diff.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gikht-ctf6c.png"
+    },
+    {
+      "id": "asset-mx9gitb9-zx55r",
+      "name": "Krzesło",
+      "kind": "model",
+      "format": "obj",
+      "entry": "Krzesło.obj",
+      "hash": "size-240:size-37809:size-74547",
+      "pieces": 1,
+      "size": 112596,
+      "createdAt": 1796417374437,
+      "updatedAt": 1796417376778,
+      "files": [
+        {
+          "name": "Krzesło.obj",
+          "path": "Krzesło.obj",
+          "type": "",
+          "size": 37809,
+          "storedAs": "models/asset-mx9gitb9-zx55r/0-Krzes_o.obj"
+        },
+        {
+          "name": "Chair011_diff.png",
+          "path": "Chair011_diff.png",
+          "type": "image/png",
+          "size": 74547,
+          "storedAs": "models/asset-mx9gitb9-zx55r/1-Chair011_diff.png"
+        },
+        {
+          "name": "Krzesło.mtl",
+          "path": "Krzesło.mtl",
+          "type": "",
+          "size": 240,
+          "storedAs": "models/asset-mx9gitb9-zx55r/2-Krzes_o.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gitb9-zx55r.png"
+    },
+    {
+      "id": "asset-mx9gj4as-wrj60",
+      "name": "taboret",
+      "kind": "model",
+      "format": "obj",
+      "entry": "taboret.obj",
+      "hash": "size-239661:size-3144:size-500364:size-524:size-63403:size-764817",
+      "pieces": 1,
+      "size": 1571913,
+      "createdAt": 1796417388676,
+      "updatedAt": 1796417390522,
+      "files": [
+        {
+          "name": "taboret.obj",
+          "path": "taboret.obj",
+          "type": "",
+          "size": 63403,
+          "storedAs": "models/asset-mx9gj4as-wrj60/0-taboret.obj"
+        },
+        {
+          "name": "taboret.mtl",
+          "path": "taboret.mtl",
+          "type": "",
+          "size": 524,
+          "storedAs": "models/asset-mx9gj4as-wrj60/1-taboret.mtl"
+        },
+        {
+          "name": "Furnitureroomagnosticsidetablea1_diff.png",
+          "path": "Furnitureroomagnosticsidetablea1_diff.png",
+          "type": "image/png",
+          "size": 500364,
+          "storedAs": "models/asset-mx9gj4as-wrj60/2-Furnitureroomagnosticsidetablea1_diff.png"
+        },
+        {
+          "name": "Furnitureroomagnosticsidetablea1_emap.png",
+          "path": "Furnitureroomagnosticsidetablea1_emap.png",
+          "type": "image/png",
+          "size": 3144,
+          "storedAs": "models/asset-mx9gj4as-wrj60/3-Furnitureroomagnosticsidetablea1_emap.png"
+        },
+        {
+          "name": "Furnitureroomagnosticsidetablea1_nmap.png",
+          "path": "Furnitureroomagnosticsidetablea1_nmap.png",
+          "type": "image/png",
+          "size": 239661,
+          "storedAs": "models/asset-mx9gj4as-wrj60/4-Furnitureroomagnosticsidetablea1_nmap.png"
+        },
+        {
+          "name": "Furnitureroomagnosticsidetablea1_spec.png",
+          "path": "Furnitureroomagnosticsidetablea1_spec.png",
+          "type": "image/png",
+          "size": 764817,
+          "storedAs": "models/asset-mx9gj4as-wrj60/5-Furnitureroomagnosticsidetablea1_spec.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gj4as-wrj60.png"
+    },
+    {
+      "id": "asset-mx9gjdag-8ch24",
+      "name": "kartony szafka",
+      "kind": "model",
+      "format": "obj",
+      "entry": "kartony szafka.obj",
+      "hash": "size-128755:size-286:size-510908",
+      "pieces": 1,
+      "size": 639949,
+      "createdAt": 1796417400328,
+      "updatedAt": 1796417401438,
+      "files": [
+        {
+          "name": "kartony szafka.obj",
+          "path": "kartony szafka.obj",
+          "type": "",
+          "size": 128755,
+          "storedAs": "models/asset-mx9gjdag-8ch24/0-kartony_szafka.obj"
+        },
+        {
+          "name": "kartony szafka.mtl",
+          "path": "kartony szafka.mtl",
+          "type": "",
+          "size": 286,
+          "storedAs": "models/asset-mx9gjdag-8ch24/1-kartony_szafka.mtl"
+        },
+        {
+          "name": "WarehouseShelf21_diff.png",
+          "path": "WarehouseShelf21_diff.png",
+          "type": "image/png",
+          "size": 510908,
+          "storedAs": "models/asset-mx9gjdag-8ch24/2-WarehouseShelf21_diff.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gjdag-8ch24.png"
+    },
+    {
+      "id": "asset-mx9gjn8w-eceav",
+      "name": "kartony szafja v2",
+      "kind": "model",
+      "format": "obj",
+      "entry": "kartony szafja v2.obj",
+      "hash": "size-286:size-91037",
+      "pieces": 1,
+      "size": 91323,
+      "createdAt": 1796417413232,
+      "updatedAt": 1796417414066,
+      "files": [
+        {
+          "name": "kartony szafja v2.obj",
+          "path": "kartony szafja v2.obj",
+          "type": "",
+          "size": 91037,
+          "storedAs": "models/asset-mx9gjn8w-eceav/0-kartony_szafja_v2.obj"
+        },
+        {
+          "name": "kartony szafja v2.mtl",
+          "path": "kartony szafja v2.mtl",
+          "type": "",
+          "size": 286,
+          "storedAs": "models/asset-mx9gjn8w-eceav/1-kartony_szafja_v2.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gjn8w-eceav.png"
+    },
+    {
+      "id": "asset-mx9gjub0-7udlo",
+      "name": "karton yszafka v3",
+      "kind": "model",
+      "format": "obj",
+      "entry": "karton yszafka v3.obj",
+      "hash": "size-283:size-579207:size-90906",
+      "pieces": 1,
+      "size": 670396,
+      "createdAt": 1796417422380,
+      "updatedAt": 1796417423533,
+      "files": [
+        {
+          "name": "karton yszafka v3.obj",
+          "path": "karton yszafka v3.obj",
+          "type": "",
+          "size": 90906,
+          "storedAs": "models/asset-mx9gjub0-7udlo/0-karton_yszafka_v3.obj"
+        },
+        {
+          "name": "karton yszafka v3.mtl",
+          "path": "karton yszafka v3.mtl",
+          "type": "",
+          "size": 283,
+          "storedAs": "models/asset-mx9gjub0-7udlo/1-karton_yszafka_v3.mtl"
+        },
+        {
+          "name": "WarehouseShelf31_diff.png",
+          "path": "WarehouseShelf31_diff.png",
+          "type": "image/png",
+          "size": 579207,
+          "storedAs": "models/asset-mx9gjub0-7udlo/2-WarehouseShelf31_diff.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gjub0-7udlo.png"
+    },
+    {
+      "id": "asset-mx9gk3k4-s7t0g",
+      "name": "kartonowa szafka",
+      "kind": "model",
+      "format": "obj",
+      "entry": "kartonowa szafka.obj",
+      "hash": "size-1294010:size-1885:size-205315:size-231472:size-292577:size-4863537:size-552:size-753:size-761858:size-9503",
+      "pieces": 3,
+      "size": 7661462,
+      "createdAt": 1796417434372,
+      "updatedAt": 1796417439049,
+      "files": [
+        {
+          "name": "kartonowa szafka.obj",
+          "path": "kartonowa szafka.obj",
+          "type": "",
+          "size": 292577,
+          "storedAs": "models/asset-mx9gk3k4-s7t0g/0-kartonowa_szafka.obj"
+        },
+        {
+          "name": "kartonowa szafka.mtl",
+          "path": "kartonowa szafka.mtl",
+          "type": "",
+          "size": 753,
+          "storedAs": "models/asset-mx9gk3k4-s7t0g/1-kartonowa_szafka.mtl"
+        },
+        {
+          "name": "FrontPlywood1_diff.png",
+          "path": "FrontPlywood1_diff.png",
+          "type": "image/png",
+          "size": 231472,
+          "storedAs": "models/asset-mx9gk3k4-s7t0g/2-FrontPlywood1_diff.png"
+        },
+        {
+          "name": "Railing1_diff.png",
+          "path": "Railing1_diff.png",
+          "type": "image/png",
+          "size": 205315,
+          "storedAs": "models/asset-mx9gk3k4-s7t0g/3-Railing1_diff.png"
+        },
+        {
+          "name": "WalkingPlywood1_diff.png",
+          "path": "WalkingPlywood1_diff.png",
+          "type": "image/png",
+          "size": 761858,
+          "storedAs": "models/asset-mx9gk3k4-s7t0g/4-WalkingPlywood1_diff.png"
+        },
+        {
+          "name": "metalowa szafka.mtl",
+          "path": "metalowa szafka.mtl",
+          "type": "",
+          "size": 552,
+          "storedAs": "models/asset-mx9gk3k4-s7t0g/5-metalowa_szafka.mtl"
+        },
+        {
+          "name": "metalowa szafka.obj",
+          "path": "metalowa szafka.obj",
+          "type": "",
+          "size": 4863537,
+          "storedAs": "models/asset-mx9gk3k4-s7t0g/6-metalowa_szafka.obj"
+        },
+        {
+          "name": "Mesh1_nmap.png",
+          "path": "Mesh1_nmap.png",
+          "type": "image/png",
+          "size": 1294010,
+          "storedAs": "models/asset-mx9gk3k4-s7t0g/7-Mesh1_nmap.png"
+        },
+        {
+          "name": "Mesh1_spec.png",
+          "path": "Mesh1_spec.png",
+          "type": "image/png",
+          "size": 9503,
+          "storedAs": "models/asset-mx9gk3k4-s7t0g/8-Mesh1_spec.png"
+        },
+        {
+          "name": "Mesh2_spec.png",
+          "path": "Mesh2_spec.png",
+          "type": "image/png",
+          "size": 1885,
+          "storedAs": "models/asset-mx9gk3k4-s7t0g/9-Mesh2_spec.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gk3k4-s7t0g.png"
+    },
+    {
+      "id": "asset-mx9gk3np-9zyiz",
+      "name": "metalowa szafka",
+      "kind": "model",
+      "format": "obj",
+      "entry": "metalowa szafka.obj",
+      "hash": "size-1294010:size-1885:size-205315:size-231472:size-292577:size-4863537:size-552:size-753:size-761858:size-9503",
+      "pieces": 4,
+      "size": 7661462,
+      "createdAt": 1796417434501,
+      "updatedAt": 1796417439833,
+      "files": [
+        {
+          "name": "metalowa szafka.obj",
+          "path": "metalowa szafka.obj",
+          "type": "",
+          "size": 4863537,
+          "storedAs": "models/asset-mx9gk3np-9zyiz/0-metalowa_szafka.obj"
+        },
+        {
+          "name": "kartonowa szafka.mtl",
+          "path": "kartonowa szafka.mtl",
+          "type": "",
+          "size": 753,
+          "storedAs": "models/asset-mx9gk3np-9zyiz/1-kartonowa_szafka.mtl"
+        },
+        {
+          "name": "kartonowa szafka.obj",
+          "path": "kartonowa szafka.obj",
+          "type": "",
+          "size": 292577,
+          "storedAs": "models/asset-mx9gk3np-9zyiz/2-kartonowa_szafka.obj"
+        },
+        {
+          "name": "FrontPlywood1_diff.png",
+          "path": "FrontPlywood1_diff.png",
+          "type": "image/png",
+          "size": 231472,
+          "storedAs": "models/asset-mx9gk3np-9zyiz/3-FrontPlywood1_diff.png"
+        },
+        {
+          "name": "Railing1_diff.png",
+          "path": "Railing1_diff.png",
+          "type": "image/png",
+          "size": 205315,
+          "storedAs": "models/asset-mx9gk3np-9zyiz/4-Railing1_diff.png"
+        },
+        {
+          "name": "WalkingPlywood1_diff.png",
+          "path": "WalkingPlywood1_diff.png",
+          "type": "image/png",
+          "size": 761858,
+          "storedAs": "models/asset-mx9gk3np-9zyiz/5-WalkingPlywood1_diff.png"
+        },
+        {
+          "name": "metalowa szafka.mtl",
+          "path": "metalowa szafka.mtl",
+          "type": "",
+          "size": 552,
+          "storedAs": "models/asset-mx9gk3np-9zyiz/6-metalowa_szafka.mtl"
+        },
+        {
+          "name": "Mesh1_nmap.png",
+          "path": "Mesh1_nmap.png",
+          "type": "image/png",
+          "size": 1294010,
+          "storedAs": "models/asset-mx9gk3np-9zyiz/7-Mesh1_nmap.png"
+        },
+        {
+          "name": "Mesh1_spec.png",
+          "path": "Mesh1_spec.png",
+          "type": "image/png",
+          "size": 9503,
+          "storedAs": "models/asset-mx9gk3np-9zyiz/8-Mesh1_spec.png"
+        },
+        {
+          "name": "Mesh2_spec.png",
+          "path": "Mesh2_spec.png",
+          "type": "image/png",
+          "size": 1885,
+          "storedAs": "models/asset-mx9gk3np-9zyiz/9-Mesh2_spec.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gk3np-9zyiz.png"
+    },
+    {
+      "id": "asset-mx9gkj7r-iu0e7",
+      "name": "duża szafka",
+      "kind": "model",
+      "format": "obj",
+      "entry": "duża szafka.obj",
+      "hash": "size-1513611:size-375",
+      "pieces": 1,
+      "size": 1513986,
+      "createdAt": 1796417454664,
+      "updatedAt": 1796417455884,
+      "files": [
+        {
+          "name": "duża szafka.obj",
+          "path": "duża szafka.obj",
+          "type": "",
+          "size": 1513611,
+          "storedAs": "models/asset-mx9gkj7r-iu0e7/0-du_a_szafka.obj"
+        },
+        {
+          "name": "duża szafka.mtl",
+          "path": "duża szafka.mtl",
+          "type": "",
+          "size": 375,
+          "storedAs": "models/asset-mx9gkj7r-iu0e7/1-du_a_szafka.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gkj7r-iu0e7.png"
+    },
+    {
+      "id": "asset-mx9gksyj-jxprm",
+      "name": "mała szafka",
+      "kind": "model",
+      "format": "obj",
+      "entry": "mała szafka.obj",
+      "hash": "size-1668705:size-375",
+      "pieces": 1,
+      "size": 1669080,
+      "createdAt": 1796417467291,
+      "updatedAt": 1796417468264,
+      "files": [
+        {
+          "name": "mała szafka.obj",
+          "path": "mała szafka.obj",
+          "type": "",
+          "size": 1668705,
+          "storedAs": "models/asset-mx9gksyj-jxprm/0-ma_a_szafka.obj"
+        },
+        {
+          "name": "mała szafka.mtl",
+          "path": "mała szafka.mtl",
+          "type": "",
+          "size": 375,
+          "storedAs": "models/asset-mx9gksyj-jxprm/1-ma_a_szafka.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gksyj-jxprm.png"
+    },
+    {
+      "id": "asset-mx9gl2yn-ct8gm",
+      "name": "drabinka",
+      "kind": "model",
+      "format": "obj",
+      "entry": "drabinka.obj",
+      "hash": "size-1167:size-1885:size-1937233",
+      "pieces": 11,
+      "size": 1940285,
+      "createdAt": 1796417480255,
+      "updatedAt": 1796417481254,
+      "files": [
+        {
+          "name": "drabinka.obj",
+          "path": "drabinka.obj",
+          "type": "",
+          "size": 1937233,
+          "storedAs": "models/asset-mx9gl2yn-ct8gm/0-drabinka.obj"
+        },
+        {
+          "name": "drabinka.mtl",
+          "path": "drabinka.mtl",
+          "type": "",
+          "size": 1167,
+          "storedAs": "models/asset-mx9gl2yn-ct8gm/1-drabinka.mtl"
+        },
+        {
+          "name": "Meshpart2_spec.png",
+          "path": "Meshpart2_spec.png",
+          "type": "image/png",
+          "size": 1885,
+          "storedAs": "models/asset-mx9gl2yn-ct8gm/2-Meshpart2_spec.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gl2yn-ct8gm.png"
+    },
+    {
+      "id": "asset-mx9gle1u-encq0",
+      "name": "wiatrak",
+      "kind": "model",
+      "format": "obj",
+      "entry": "wiatrak.obj",
+      "hash": "size-445:size-7800321",
+      "pieces": 4,
+      "size": 7800766,
+      "createdAt": 1796417494626,
+      "updatedAt": 1796417495660,
+      "files": [
+        {
+          "name": "wiatrak.obj",
+          "path": "wiatrak.obj",
+          "type": "",
+          "size": 7800321,
+          "storedAs": "models/asset-mx9gle1u-encq0/0-wiatrak.obj"
+        },
+        {
+          "name": "wiatrak.mtl",
+          "path": "wiatrak.mtl",
+          "type": "",
+          "size": 445,
+          "storedAs": "models/asset-mx9gle1u-encq0/1-wiatrak.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gle1u-encq0.png"
+    },
+    {
+      "id": "asset-mx9glr2h-ctczh",
+      "name": "krzesło v2",
+      "kind": "model",
+      "format": "obj",
+      "entry": "krzesło v2.obj",
+      "hash": "size-1688312:size-239661:size-3144:size-3144:size-422695:size-430571:size-764817:size-94306:size-945908:size-947",
+      "pieces": 2,
+      "size": 4593505,
+      "createdAt": 1796417511497,
+      "updatedAt": 1796417515023,
+      "files": [
+        {
+          "name": "krzesło v2.obj",
+          "path": "krzesło v2.obj",
+          "type": "",
+          "size": 94306,
+          "storedAs": "models/asset-mx9glr2h-ctczh/0-krzes_o_v2.obj"
+        },
+        {
+          "name": "Diningroomchair1_diff.png",
+          "path": "Diningroomchair1_diff.png",
+          "type": "image/png",
+          "size": 430571,
+          "storedAs": "models/asset-mx9glr2h-ctczh/1-Diningroomchair1_diff.png"
+        },
+        {
+          "name": "krzesło v2.mtl",
+          "path": "krzesło v2.mtl",
+          "type": "",
+          "size": 947,
+          "storedAs": "models/asset-mx9glr2h-ctczh/2-krzes_o_v2.mtl"
+        },
+        {
+          "name": "Diningroomchair1_emap.png",
+          "path": "Diningroomchair1_emap.png",
+          "type": "image/png",
+          "size": 3144,
+          "storedAs": "models/asset-mx9glr2h-ctczh/3-Diningroomchair1_emap.png"
+        },
+        {
+          "name": "Diningroomchair1_nmap.png",
+          "path": "Diningroomchair1_nmap.png",
+          "type": "image/png",
+          "size": 239661,
+          "storedAs": "models/asset-mx9glr2h-ctczh/4-Diningroomchair1_nmap.png"
+        },
+        {
+          "name": "Diningroomchair1_spec.png",
+          "path": "Diningroomchair1_spec.png",
+          "type": "image/png",
+          "size": 764817,
+          "storedAs": "models/asset-mx9glr2h-ctczh/5-Diningroomchair1_spec.png"
+        },
+        {
+          "name": "Furniturediningroomchaircushion1_diff.png",
+          "path": "Furniturediningroomchaircushion1_diff.png",
+          "type": "image/png",
+          "size": 945908,
+          "storedAs": "models/asset-mx9glr2h-ctczh/6-Furniturediningroomchaircushion1_diff.png"
+        },
+        {
+          "name": "Furniturediningroomchaircushion1_emap.png",
+          "path": "Furniturediningroomchaircushion1_emap.png",
+          "type": "image/png",
+          "size": 3144,
+          "storedAs": "models/asset-mx9glr2h-ctczh/7-Furniturediningroomchaircushion1_emap.png"
+        },
+        {
+          "name": "Furniturediningroomchaircushion1_spec.png",
+          "path": "Furniturediningroomchaircushion1_spec.png",
+          "type": "image/png",
+          "size": 422695,
+          "storedAs": "models/asset-mx9glr2h-ctczh/8-Furniturediningroomchaircushion1_spec.png"
+        },
+        {
+          "name": "Furniturediningroomchaircushion1_nmap.png",
+          "path": "Furniturediningroomchaircushion1_nmap.png",
+          "type": "image/png",
+          "size": 1688312,
+          "storedAs": "models/asset-mx9glr2h-ctczh/9-Furniturediningroomchaircushion1_nmap.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9glr2h-ctczh.png"
+    },
+    {
+      "id": "asset-mx9gmfeg-ohmxf",
+      "name": "cos drewnianego",
+      "kind": "model",
+      "format": "obj",
+      "entry": "cos drewnianego.obj",
+      "hash": "size-1246727:size-188294:size-3144:size-360455:size-396:size-430600",
+      "pieces": 1,
+      "size": 2229616,
+      "createdAt": 1796417543032,
+      "updatedAt": 1796417545097,
+      "files": [
+        {
+          "name": "cos drewnianego.obj",
+          "path": "cos drewnianego.obj",
+          "type": "",
+          "size": 188294,
+          "storedAs": "models/asset-mx9gmfeg-ohmxf/0-cos_drewnianego.obj"
+        },
+        {
+          "name": "cos drewnianego.mtl",
+          "path": "cos drewnianego.mtl",
+          "type": "",
+          "size": 396,
+          "storedAs": "models/asset-mx9gmfeg-ohmxf/1-cos_drewnianego.mtl"
+        },
+        {
+          "name": "Tripodtrellis1_diff.png",
+          "path": "Tripodtrellis1_diff.png",
+          "type": "image/png",
+          "size": 430600,
+          "storedAs": "models/asset-mx9gmfeg-ohmxf/2-Tripodtrellis1_diff.png"
+        },
+        {
+          "name": "Tripodtrellis1_emap.png",
+          "path": "Tripodtrellis1_emap.png",
+          "type": "image/png",
+          "size": 3144,
+          "storedAs": "models/asset-mx9gmfeg-ohmxf/3-Tripodtrellis1_emap.png"
+        },
+        {
+          "name": "Tripodtrellis1_nmap.png",
+          "path": "Tripodtrellis1_nmap.png",
+          "type": "image/png",
+          "size": 1246727,
+          "storedAs": "models/asset-mx9gmfeg-ohmxf/4-Tripodtrellis1_nmap.png"
+        },
+        {
+          "name": "Tripodtrellis1_spec.png",
+          "path": "Tripodtrellis1_spec.png",
+          "type": "image/png",
+          "size": 360455,
+          "storedAs": "models/asset-mx9gmfeg-ohmxf/5-Tripodtrellis1_spec.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gmfeg-ohmxf.png"
+    },
+    {
+      "id": "asset-mx9gmt77-wgcsd",
+      "name": "paleta",
+      "kind": "model",
+      "format": "obj",
+      "entry": "paleta.obj",
+      "hash": "size-120292:size-239:size-26153",
+      "pieces": 1,
+      "size": 146684,
+      "createdAt": 1796417560915,
+      "updatedAt": 1796417561899,
+      "files": [
+        {
+          "name": "paleta.obj",
+          "path": "paleta.obj",
+          "type": "",
+          "size": 26153,
+          "storedAs": "models/asset-mx9gmt77-wgcsd/0-paleta.obj"
+        },
+        {
+          "name": "paleta.mtl",
+          "path": "paleta.mtl",
+          "type": "",
+          "size": 239,
+          "storedAs": "models/asset-mx9gmt77-wgcsd/1-paleta.mtl"
+        },
+        {
+          "name": "Tbtrash0101_diff.png",
+          "path": "Tbtrash0101_diff.png",
+          "type": "image/png",
+          "size": 120292,
+          "storedAs": "models/asset-mx9gmt77-wgcsd/2-Tbtrash0101_diff.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gmt77-wgcsd.png"
+    },
+    {
+      "id": "asset-mx9gn5g7-r8i9g",
+      "name": "crate",
+      "kind": "model",
+      "format": "obj",
+      "entry": "crate.obj",
+      "hash": "size-12326:size-227354:size-3989840:size-6247449:size-8126533",
+      "pieces": 1,
+      "size": 18603502,
+      "createdAt": 1796417576791,
+      "updatedAt": 1796417577724,
+      "files": [
+        {
+          "name": "crate.obj",
+          "path": "crate.obj",
+          "type": "",
+          "size": 227354,
+          "storedAs": "models/asset-mx9gn5g7-r8i9g/0-crate.obj"
+        },
+        {
+          "name": "Smallcrate31_diff.png",
+          "path": "Smallcrate31_diff.png",
+          "type": "image/png",
+          "size": 8126533,
+          "storedAs": "models/asset-mx9gn5g7-r8i9g/1-Smallcrate31_diff.png"
+        },
+        {
+          "name": "Smallcrate31_nmap.png",
+          "path": "Smallcrate31_nmap.png",
+          "type": "image/png",
+          "size": 6247449,
+          "storedAs": "models/asset-mx9gn5g7-r8i9g/2-Smallcrate31_nmap.png"
+        },
+        {
+          "name": "Smallcrate31_emap.png",
+          "path": "Smallcrate31_emap.png",
+          "type": "image/png",
+          "size": 12326,
+          "storedAs": "models/asset-mx9gn5g7-r8i9g/3-Smallcrate31_emap.png"
+        },
+        {
+          "name": "Smallcrate31_spec.png",
+          "path": "Smallcrate31_spec.png",
+          "type": "image/png",
+          "size": 3989840,
+          "storedAs": "models/asset-mx9gn5g7-r8i9g/4-Smallcrate31_spec.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gn5g7-r8i9g.png"
+    },
+    {
+      "id": "asset-mx9gni3c-f1sqh",
+      "name": "otwarty create",
+      "kind": "model",
+      "format": "obj",
+      "entry": "otwarty create.obj",
+      "hash": "size-125717:size-1484565:size-1892455:size-3144:size-3144:size-678",
+      "pieces": 2,
+      "size": 3509703,
+      "createdAt": 1796417593176,
+      "updatedAt": 1796417594468,
+      "files": [
+        {
+          "name": "otwarty create.obj",
+          "path": "otwarty create.obj",
+          "type": "",
+          "size": 1484565,
+          "storedAs": "models/asset-mx9gni3c-f1sqh/0-otwarty_create.obj"
+        },
+        {
+          "name": "otwarty create.mtl",
+          "path": "otwarty create.mtl",
+          "type": "",
+          "size": 678,
+          "storedAs": "models/asset-mx9gni3c-f1sqh/1-otwarty_create.mtl"
+        },
+        {
+          "name": "Smcrateopenmpropstrim01_emap.png",
+          "path": "Smcrateopenmpropstrim01_emap.png",
+          "type": "image/png",
+          "size": 3144,
+          "storedAs": "models/asset-mx9gni3c-f1sqh/2-Smcrateopenmpropstrim01_emap.png"
+        },
+        {
+          "name": "Smcratelidmpropstrim01_emap.png",
+          "path": "Smcratelidmpropstrim01_emap.png",
+          "type": "image/png",
+          "size": 3144,
+          "storedAs": "models/asset-mx9gni3c-f1sqh/3-Smcratelidmpropstrim01_emap.png"
+        },
+        {
+          "name": "Smcratelidmpropstrim01_nmap.png",
+          "path": "Smcratelidmpropstrim01_nmap.png",
+          "type": "image/png",
+          "size": 1892455,
+          "storedAs": "models/asset-mx9gni3c-f1sqh/4-Smcratelidmpropstrim01_nmap.png"
+        },
+        {
+          "name": "Smcratelidmpropstrim01_spec.png",
+          "path": "Smcratelidmpropstrim01_spec.png",
+          "type": "image/png",
+          "size": 125717,
+          "storedAs": "models/asset-mx9gni3c-f1sqh/5-Smcratelidmpropstrim01_spec.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gni3c-f1sqh.png"
+    },
+    {
+      "id": "asset-mx9gnvba-pl7qo",
+      "name": "box 1",
+      "kind": "model",
+      "format": "obj",
+      "entry": "box 1.obj",
+      "hash": "size-33475:size-3720:size-417:size-62993",
+      "pieces": 7,
+      "size": 100605,
+      "createdAt": 1796417610310,
+      "updatedAt": 1796417611713,
+      "files": [
+        {
+          "name": "box 1.obj",
+          "path": "box 1.obj",
+          "type": "",
+          "size": 3720,
+          "storedAs": "models/asset-mx9gnvba-pl7qo/0-box_1.obj"
+        },
+        {
+          "name": "box 1.mtl",
+          "path": "box 1.mtl",
+          "type": "",
+          "size": 417,
+          "storedAs": "models/asset-mx9gnvba-pl7qo/1-box_1.mtl"
+        },
+        {
+          "name": "Part1_diff.png",
+          "path": "Part1_diff.png",
+          "type": "image/png",
+          "size": 33475,
+          "storedAs": "models/asset-mx9gnvba-pl7qo/2-Part1_diff.png"
+        },
+        {
+          "name": "Part2_diff.png",
+          "path": "Part2_diff.png",
+          "type": "image/png",
+          "size": 62993,
+          "storedAs": "models/asset-mx9gnvba-pl7qo/3-Part2_diff.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gnvba-pl7qo.png"
+    },
+    {
+      "id": "asset-mx9gocwk-lh6mv",
+      "name": "box 3",
+      "kind": "model",
+      "format": "obj",
+      "entry": "box 3.obj",
+      "hash": "size-375:size-81241:size-943651",
+      "pieces": 1,
+      "size": 1025267,
+      "createdAt": 1796417633108,
+      "updatedAt": 1796417634071,
+      "files": [
+        {
+          "name": "box 3.obj",
+          "path": "box 3.obj",
+          "type": "",
+          "size": 81241,
+          "storedAs": "models/asset-mx9gocwk-lh6mv/0-box_3.obj"
+        },
+        {
+          "name": "ExtrasmallCrate1_diff.png",
+          "path": "ExtrasmallCrate1_diff.png",
+          "type": "image/png",
+          "size": 943651,
+          "storedAs": "models/asset-mx9gocwk-lh6mv/1-ExtrasmallCrate1_diff.png"
+        },
+        {
+          "name": "box 3.mtl",
+          "path": "box 3.mtl",
+          "type": "",
+          "size": 375,
+          "storedAs": "models/asset-mx9gocwk-lh6mv/2-box_3.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gocwk-lh6mv.png"
+    },
+    {
+      "id": "asset-mx9goqh0-tj5v2",
+      "name": "paleta v2",
+      "kind": "model",
+      "format": "obj",
+      "entry": "paleta v2.obj",
+      "hash": "size-351908:size-375",
+      "pieces": 1,
+      "size": 352283,
+      "createdAt": 1796417650692,
+      "updatedAt": 1796417651752,
+      "files": [
+        {
+          "name": "paleta v2.obj",
+          "path": "paleta v2.obj",
+          "type": "",
+          "size": 351908,
+          "storedAs": "models/asset-mx9goqh0-tj5v2/0-paleta_v2.obj"
+        },
+        {
+          "name": "paleta v2.mtl",
+          "path": "paleta v2.mtl",
+          "type": "",
+          "size": 375,
+          "storedAs": "models/asset-mx9goqh0-tj5v2/1-paleta_v2.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9goqh0-tj5v2.png"
+    },
+    {
+      "id": "asset-mx9gp3lf-v8pnk",
+      "name": "paleta v3",
+      "kind": "model",
+      "format": "obj",
+      "entry": "paleta v3.obj",
+      "hash": "size-106823:size-375",
+      "pieces": 1,
+      "size": 107198,
+      "createdAt": 1796417667700,
+      "updatedAt": 1796417668796,
+      "files": [
+        {
+          "name": "paleta v3.obj",
+          "path": "paleta v3.obj",
+          "type": "",
+          "size": 106823,
+          "storedAs": "models/asset-mx9gp3lf-v8pnk/0-paleta_v3.obj"
+        },
+        {
+          "name": "paleta v3.mtl",
+          "path": "paleta v3.mtl",
+          "type": "",
+          "size": 375,
+          "storedAs": "models/asset-mx9gp3lf-v8pnk/1-paleta_v3.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gp3lf-v8pnk.png"
+    },
+    {
+      "id": "asset-mx9gpdw9-pm1p5",
+      "name": "paleta v4",
+      "kind": "model",
+      "format": "obj",
+      "entry": "paleta v4.obj",
+      "hash": "size-375:size-92348",
+      "pieces": 1,
+      "size": 92723,
+      "createdAt": 1796417681049,
+      "updatedAt": 1796417681692,
+      "files": [
+        {
+          "name": "paleta v4.obj",
+          "path": "paleta v4.obj",
+          "type": "",
+          "size": 92348,
+          "storedAs": "models/asset-mx9gpdw9-pm1p5/0-paleta_v4.obj"
+        },
+        {
+          "name": "paleta v4.mtl",
+          "path": "paleta v4.mtl",
+          "type": "",
+          "size": 375,
+          "storedAs": "models/asset-mx9gpdw9-pm1p5/1-paleta_v4.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gpdw9-pm1p5.png"
+    },
+    {
+      "id": "asset-mx9gpmpp-tzqwd",
+      "name": "3 kartony",
+      "kind": "model",
+      "format": "obj",
+      "entry": "3 kartony.obj",
+      "hash": "size-11369:size-166901:size-287",
+      "pieces": 1,
+      "size": 178557,
+      "createdAt": 1796417692477,
+      "updatedAt": 1796417693322,
+      "files": [
+        {
+          "name": "3 kartony.obj",
+          "path": "3 kartony.obj",
+          "type": "",
+          "size": 11369,
+          "storedAs": "models/asset-mx9gpmpp-tzqwd/0-3_kartony.obj"
+        },
+        {
+          "name": "3 kartony.mtl",
+          "path": "3 kartony.mtl",
+          "type": "",
+          "size": 287,
+          "storedAs": "models/asset-mx9gpmpp-tzqwd/1-3_kartony.mtl"
+        },
+        {
+          "name": "LowerGarageBoxes1_diff.png",
+          "path": "LowerGarageBoxes1_diff.png",
+          "type": "image/png",
+          "size": 166901,
+          "storedAs": "models/asset-mx9gpmpp-tzqwd/2-LowerGarageBoxes1_diff.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gpmpp-tzqwd.png"
+    },
+    {
+      "id": "asset-mx9gqnvg-qw26l",
+      "name": "tablica",
+      "kind": "model",
+      "format": "obj",
+      "entry": "tablica.obj",
+      "hash": "size-259:size-268272:size-3838",
+      "pieces": 1,
+      "size": 272369,
+      "createdAt": 1796417740636,
+      "updatedAt": 1796417741684,
+      "files": [
+        {
+          "name": "tablica.obj",
+          "path": "tablica.obj",
+          "type": "",
+          "size": 3838,
+          "storedAs": "models/asset-mx9gqnvg-qw26l/0-tablica.obj"
+        },
+        {
+          "name": "tablica.mtl",
+          "path": "tablica.mtl",
+          "type": "",
+          "size": 259,
+          "storedAs": "models/asset-mx9gqnvg-qw26l/1-tablica.mtl"
+        },
+        {
+          "name": "Corkboard1_diff.png",
+          "path": "Corkboard1_diff.png",
+          "type": "image/png",
+          "size": 268272,
+          "storedAs": "models/asset-mx9gqnvg-qw26l/2-Corkboard1_diff.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gqnvg-qw26l.png"
+    },
+    {
+      "id": "asset-mx9gr0vx-lih6l",
+      "name": "karton",
+      "kind": "model",
+      "format": "obj",
+      "entry": "karton.obj",
+      "hash": "size-367:size-91389:size-9399",
+      "pieces": 1,
+      "size": 101155,
+      "createdAt": 1796417757501,
+      "updatedAt": 1796417760111,
+      "files": [
+        {
+          "name": "karton.obj",
+          "path": "karton.obj",
+          "type": "",
+          "size": 9399,
+          "storedAs": "models/asset-mx9gr0vx-lih6l/0-karton.obj"
+        },
+        {
+          "name": "karton.mtl",
+          "path": "karton.mtl",
+          "type": "",
+          "size": 367,
+          "storedAs": "models/asset-mx9gr0vx-lih6l/1-karton.mtl"
+        },
+        {
+          "name": "Meshespolygoncitypropssmpropcardboardbox021_diff.png",
+          "path": "Meshespolygoncitypropssmpropcardboardbox021_diff.png",
+          "type": "image/png",
+          "size": 91389,
+          "storedAs": "models/asset-mx9gr0vx-lih6l/2-Meshespolygoncitypropssmpropcardboardbox021_diff.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gr0vx-lih6l.png"
+    },
+    {
+      "id": "asset-mx9grjcl-x4nc4",
+      "name": "fiel box",
+      "kind": "model",
+      "format": "obj",
+      "entry": "fiel box.obj",
+      "hash": "size-227:size-63707:size-97814",
+      "pieces": 1,
+      "size": 161748,
+      "createdAt": 1796417781430,
+      "updatedAt": 1796417782113,
+      "files": [
+        {
+          "name": "fiel box.obj",
+          "path": "fiel box.obj",
+          "type": "",
+          "size": 97814,
+          "storedAs": "models/asset-mx9grjcl-x4nc4/0-fiel_box.obj"
+        },
+        {
+          "name": "fiel box.mtl",
+          "path": "fiel box.mtl",
+          "type": "",
+          "size": 227,
+          "storedAs": "models/asset-mx9grjcl-x4nc4/1-fiel_box.mtl"
+        },
+        {
+          "name": "FileBox1_diff.png",
+          "path": "FileBox1_diff.png",
+          "type": "image/png",
+          "size": 63707,
+          "storedAs": "models/asset-mx9grjcl-x4nc4/2-FileBox1_diff.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9grjcl-x4nc4.png"
+    },
+    {
+      "id": "asset-mx9grxxc-7u8w4",
+      "name": "otwarty karton",
+      "kind": "model",
+      "format": "obj",
+      "entry": "otwarty karton.obj",
+      "hash": "size-11324:size-367:size-91389",
+      "pieces": 1,
+      "size": 103080,
+      "createdAt": 1796417800320,
+      "updatedAt": 1796417801877,
+      "files": [
+        {
+          "name": "otwarty karton.obj",
+          "path": "otwarty karton.obj",
+          "type": "",
+          "size": 11324,
+          "storedAs": "models/asset-mx9grxxc-7u8w4/0-otwarty_karton.obj"
+        },
+        {
+          "name": "Meshespolygoncitypropssmpropcardboardbox041_diff.png",
+          "path": "Meshespolygoncitypropssmpropcardboardbox041_diff.png",
+          "type": "image/png",
+          "size": 91389,
+          "storedAs": "models/asset-mx9grxxc-7u8w4/1-Meshespolygoncitypropssmpropcardboardbox041_diff.png"
+        },
+        {
+          "name": "otwarty karton.mtl",
+          "path": "otwarty karton.mtl",
+          "type": "",
+          "size": 367,
+          "storedAs": "models/asset-mx9grxxc-7u8w4/2-otwarty_karton.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9grxxc-7u8w4.png"
+    },
+    {
+      "id": "asset-mx9gsb7j-m75ov",
+      "name": "klucz złoty",
+      "kind": "model",
+      "format": "obj",
+      "entry": "klucz złoty.obj",
+      "hash": "size-128982:size-177958:size-248583:size-347:size-44314:size-857",
+      "pieces": 1,
+      "size": 601041,
+      "createdAt": 1796417817536,
+      "updatedAt": 1796417818622,
+      "files": [
+        {
+          "name": "klucz złoty.obj",
+          "path": "klucz złoty.obj",
+          "type": "",
+          "size": 44314,
+          "storedAs": "models/asset-mx9gsb7j-m75ov/0-klucz_z_oty.obj"
+        },
+        {
+          "name": "klucz złoty.mtl",
+          "path": "klucz złoty.mtl",
+          "type": "",
+          "size": 347,
+          "storedAs": "models/asset-mx9gsb7j-m75ov/1-klucz_z_oty.mtl"
+        },
+        {
+          "name": "Smkey011_diff.png",
+          "path": "Smkey011_diff.png",
+          "type": "image/png",
+          "size": 177958,
+          "storedAs": "models/asset-mx9gsb7j-m75ov/2-Smkey011_diff.png"
+        },
+        {
+          "name": "Smkey011_emap.png",
+          "path": "Smkey011_emap.png",
+          "type": "image/png",
+          "size": 857,
+          "storedAs": "models/asset-mx9gsb7j-m75ov/3-Smkey011_emap.png"
+        },
+        {
+          "name": "Smkey011_nmap.png",
+          "path": "Smkey011_nmap.png",
+          "type": "image/png",
+          "size": 248583,
+          "storedAs": "models/asset-mx9gsb7j-m75ov/4-Smkey011_nmap.png"
+        },
+        {
+          "name": "Smkey011_spec.png",
+          "path": "Smkey011_spec.png",
+          "type": "image/png",
+          "size": 128982,
+          "storedAs": "models/asset-mx9gsb7j-m75ov/5-Smkey011_spec.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gsb7j-m75ov.png"
+    },
+    {
+      "id": "asset-mx9gsn87-p67nk",
+      "name": "klucz srebrny",
+      "kind": "model",
+      "format": "obj",
+      "entry": "klucz srebrny.obj",
+      "hash": "size-128982:size-177958:size-248583:size-347:size-48624:size-857",
+      "pieces": 1,
+      "size": 605351,
+      "createdAt": 1796417833111,
+      "updatedAt": 1796417835839,
+      "files": [
+        {
+          "name": "klucz srebrny.obj",
+          "path": "klucz srebrny.obj",
+          "type": "",
+          "size": 48624,
+          "storedAs": "models/asset-mx9gsn87-p67nk/0-klucz_srebrny.obj"
+        },
+        {
+          "name": "klucz srebrny.mtl",
+          "path": "klucz srebrny.mtl",
+          "type": "",
+          "size": 347,
+          "storedAs": "models/asset-mx9gsn87-p67nk/1-klucz_srebrny.mtl"
+        },
+        {
+          "name": "Smkey031_diff.png",
+          "path": "Smkey031_diff.png",
+          "type": "image/png",
+          "size": 177958,
+          "storedAs": "models/asset-mx9gsn87-p67nk/2-Smkey031_diff.png"
+        },
+        {
+          "name": "Smkey031_emap.png",
+          "path": "Smkey031_emap.png",
+          "type": "image/png",
+          "size": 857,
+          "storedAs": "models/asset-mx9gsn87-p67nk/3-Smkey031_emap.png"
+        },
+        {
+          "name": "Smkey031_nmap.png",
+          "path": "Smkey031_nmap.png",
+          "type": "image/png",
+          "size": 248583,
+          "storedAs": "models/asset-mx9gsn87-p67nk/4-Smkey031_nmap.png"
+        },
+        {
+          "name": "Smkey031_spec.png",
+          "path": "Smkey031_spec.png",
+          "type": "image/png",
+          "size": 128982,
+          "storedAs": "models/asset-mx9gsn87-p67nk/5-Smkey031_spec.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gsn87-p67nk.png"
+    },
+    {
+      "id": "asset-mx9gt5k8-55ikc",
+      "name": "wózek widłowy",
+      "kind": "model",
+      "format": "obj",
+      "entry": "wózek widłowy.obj",
+      "hash": "size-253:size-489102:size-651738",
+      "pieces": 1,
+      "size": 1141093,
+      "createdAt": 1796417856872,
+      "updatedAt": 1796417857625,
+      "files": [
+        {
+          "name": "wózek widłowy.obj",
+          "path": "wózek widłowy.obj",
+          "type": "",
+          "size": 489102,
+          "storedAs": "models/asset-mx9gt5k8-55ikc/0-w_zek_wid_owy.obj"
+        },
+        {
+          "name": "wózek widłowy.mtl",
+          "path": "wózek widłowy.mtl",
+          "type": "",
+          "size": 253,
+          "storedAs": "models/asset-mx9gt5k8-55ikc/1-w_zek_wid_owy.mtl"
+        },
+        {
+          "name": "NewForklift1_diff.png",
+          "path": "NewForklift1_diff.png",
+          "type": "image/png",
+          "size": 651738,
+          "storedAs": "models/asset-mx9gt5k8-55ikc/2-NewForklift1_diff.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gt5k8-55ikc.png"
+    },
+    {
+      "id": "asset-mx9gtrsv-luya0",
+      "name": "beczka",
+      "kind": "model",
+      "format": "obj",
+      "entry": "beczka.obj",
+      "hash": "size-1179439:size-135838:size-1715981:size-19862:size-3144:size-340",
+      "pieces": 1,
+      "size": 3054604,
+      "createdAt": 1796417885695,
+      "updatedAt": 1796417886536,
+      "files": [
+        {
+          "name": "beczka.obj",
+          "path": "beczka.obj",
+          "type": "",
+          "size": 135838,
+          "storedAs": "models/asset-mx9gtrsv-luya0/0-beczka.obj"
+        },
+        {
+          "name": "beczka.mtl",
+          "path": "beczka.mtl",
+          "type": "",
+          "size": 340,
+          "storedAs": "models/asset-mx9gtrsv-luya0/1-beczka.mtl"
+        },
+        {
+          "name": "Barrel1_diff.png",
+          "path": "Barrel1_diff.png",
+          "type": "image/png",
+          "size": 1715981,
+          "storedAs": "models/asset-mx9gtrsv-luya0/2-Barrel1_diff.png"
+        },
+        {
+          "name": "Barrel1_emap.png",
+          "path": "Barrel1_emap.png",
+          "type": "image/png",
+          "size": 3144,
+          "storedAs": "models/asset-mx9gtrsv-luya0/3-Barrel1_emap.png"
+        },
+        {
+          "name": "Barrel1_nmap.png",
+          "path": "Barrel1_nmap.png",
+          "type": "image/png",
+          "size": 1179439,
+          "storedAs": "models/asset-mx9gtrsv-luya0/4-Barrel1_nmap.png"
+        },
+        {
+          "name": "Barrel1_spec.png",
+          "path": "Barrel1_spec.png",
+          "type": "image/png",
+          "size": 19862,
+          "storedAs": "models/asset-mx9gtrsv-luya0/5-Barrel1_spec.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gtrsv-luya0.png"
+    },
+    {
+      "id": "asset-mx9gussm-0yvu0",
+      "name": "beczka v2",
+      "kind": "model",
+      "format": "obj",
+      "entry": "beczka v2.obj",
+      "hash": "size-10280:size-354",
+      "pieces": 1,
+      "size": 10634,
+      "createdAt": 1796417933638,
+      "updatedAt": 1796417934500,
+      "files": [
+        {
+          "name": "beczka v2.obj",
+          "path": "beczka v2.obj",
+          "type": "",
+          "size": 10280,
+          "storedAs": "models/asset-mx9gussm-0yvu0/0-beczka_v2.obj"
+        },
+        {
+          "name": "beczka v2.mtl",
+          "path": "beczka v2.mtl",
+          "type": "",
+          "size": 354,
+          "storedAs": "models/asset-mx9gussm-0yvu0/1-beczka_v2.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gussm-0yvu0.png"
+    },
+    {
+      "id": "asset-mx9gv7ru-0lpvc",
+      "name": "butla gazowa v2",
+      "kind": "model",
+      "format": "obj",
+      "entry": "butla gazowa v2.obj",
+      "hash": "size-375:size-677624",
+      "pieces": 1,
+      "size": 677999,
+      "createdAt": 1796417953051,
+      "updatedAt": 1796417953858,
+      "files": [
+        {
+          "name": "butla gazowa v2.obj",
+          "path": "butla gazowa v2.obj",
+          "type": "",
+          "size": 677624,
+          "storedAs": "models/asset-mx9gv7ru-0lpvc/0-butla_gazowa_v2.obj"
+        },
+        {
+          "name": "butla gazowa v2.mtl",
+          "path": "butla gazowa v2.mtl",
+          "type": "",
+          "size": 375,
+          "storedAs": "models/asset-mx9gv7ru-0lpvc/1-butla_gazowa_v2.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gv7ru-0lpvc.png"
+    },
+    {
+      "id": "asset-mx9gvdfq-5vu1t",
+      "name": "butla gazowa",
+      "kind": "model",
+      "format": "obj",
+      "entry": "butla gazowa.obj",
+      "hash": "size-2109101:size-368",
+      "pieces": 1,
+      "size": 2109469,
+      "createdAt": 1796417960390,
+      "updatedAt": 1796417961451,
+      "files": [
+        {
+          "name": "butla gazowa.obj",
+          "path": "butla gazowa.obj",
+          "type": "",
+          "size": 2109101,
+          "storedAs": "models/asset-mx9gvdfq-5vu1t/0-butla_gazowa.obj"
+        },
+        {
+          "name": "butla gazowa.mtl",
+          "path": "butla gazowa.mtl",
+          "type": "",
+          "size": 368,
+          "storedAs": "models/asset-mx9gvdfq-5vu1t/1-butla_gazowa.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gvdfq-5vu1t.png"
+    },
+    {
+      "id": "asset-mx9gvklv-ac195",
+      "name": "drzwi v2",
+      "kind": "model",
+      "format": "obj",
+      "entry": "drzwi v2.obj",
+      "hash": "size-1177:size-12325:size-12325:size-12325:size-59326",
+      "pieces": 3,
+      "size": 97478,
+      "createdAt": 1796417969683,
+      "updatedAt": 1796417970699,
+      "files": [
+        {
+          "name": "drzwi v2.obj",
+          "path": "drzwi v2.obj",
+          "type": "",
+          "size": 59326,
+          "storedAs": "models/asset-mx9gvklv-ac195/0-drzwi_v2.obj"
+        },
+        {
+          "name": "DoorHandle0061_emap.png",
+          "path": "DoorHandle0061_emap.png",
+          "type": "image/png",
+          "size": 12325,
+          "storedAs": "models/asset-mx9gvklv-ac195/1-DoorHandle0061_emap.png"
+        },
+        {
+          "name": "DoorHandle0101_emap.png",
+          "path": "DoorHandle0101_emap.png",
+          "type": "image/png",
+          "size": 12325,
+          "storedAs": "models/asset-mx9gvklv-ac195/2-DoorHandle0101_emap.png"
+        },
+        {
+          "name": "DoorHandle0221_emap.png",
+          "path": "DoorHandle0221_emap.png",
+          "type": "image/png",
+          "size": 12325,
+          "storedAs": "models/asset-mx9gvklv-ac195/3-DoorHandle0221_emap.png"
+        },
+        {
+          "name": "drzwi v2.mtl",
+          "path": "drzwi v2.mtl",
+          "type": "",
+          "size": 1177,
+          "storedAs": "models/asset-mx9gvklv-ac195/4-drzwi_v2.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gvklv-ac195.png"
+    },
+    {
+      "id": "asset-mx9gvqrn-9uah1",
+      "name": "drzwi v3",
+      "kind": "model",
+      "format": "obj",
+      "entry": "drzwi v3.obj",
+      "hash": "size-1252:size-58700",
+      "pieces": 3,
+      "size": 59952,
+      "createdAt": 1796417977667,
+      "updatedAt": 1796417978351,
+      "files": [
+        {
+          "name": "drzwi v3.obj",
+          "path": "drzwi v3.obj",
+          "type": "",
+          "size": 58700,
+          "storedAs": "models/asset-mx9gvqrn-9uah1/0-drzwi_v3.obj"
+        },
+        {
+          "name": "drzwi v3.mtl",
+          "path": "drzwi v3.mtl",
+          "type": "",
+          "size": 1252,
+          "storedAs": "models/asset-mx9gvqrn-9uah1/1-drzwi_v3.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gvqrn-9uah1.png"
+    },
+    {
+      "id": "asset-mx9gvwt9-6ji1s",
+      "name": "drzwi",
+      "kind": "model",
+      "format": "obj",
+      "entry": "drzwi.obj",
+      "hash": "size-1196:size-71549",
+      "pieces": 3,
+      "size": 72745,
+      "createdAt": 1796417985501,
+      "updatedAt": 1796417986197,
+      "files": [
+        {
+          "name": "drzwi.obj",
+          "path": "drzwi.obj",
+          "type": "",
+          "size": 71549,
+          "storedAs": "models/asset-mx9gvwt9-6ji1s/0-drzwi.obj"
+        },
+        {
+          "name": "drzwi.mtl",
+          "path": "drzwi.mtl",
+          "type": "",
+          "size": 1196,
+          "storedAs": "models/asset-mx9gvwt9-6ji1s/1-drzwi.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gvwt9-6ji1s.png"
+    },
+    {
+      "id": "asset-mx9gw26x-yng2x",
+      "name": "gaśnica",
+      "kind": "model",
+      "format": "obj",
+      "entry": "gaśnica.obj",
+      "hash": "size-287337:size-403",
+      "pieces": 1,
+      "size": 287740,
+      "createdAt": 1796417992473,
+      "updatedAt": 1796417993005,
+      "files": [
+        {
+          "name": "gaśnica.obj",
+          "path": "gaśnica.obj",
+          "type": "",
+          "size": 287337,
+          "storedAs": "models/asset-mx9gw26x-yng2x/0-ga_nica.obj"
+        },
+        {
+          "name": "gaśnica.mtl",
+          "path": "gaśnica.mtl",
+          "type": "",
+          "size": 403,
+          "storedAs": "models/asset-mx9gw26x-yng2x/1-ga_nica.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gw26x-yng2x.png"
+    },
+    {
+      "id": "asset-mx9gwkap-ztvzs",
+      "name": "metalowa polka v2 czy cos",
+      "kind": "model",
+      "format": "obj",
+      "entry": "metalowa polka v2 czy cos.obj",
+      "hash": "size-128914:size-794",
+      "pieces": 2,
+      "size": 129708,
+      "createdAt": 1796418015937,
+      "updatedAt": 1796418017584,
+      "files": [
+        {
+          "name": "metalowa polka v2 czy cos.obj",
+          "path": "metalowa polka v2 czy cos.obj",
+          "type": "",
+          "size": 128914,
+          "storedAs": "models/asset-mx9gwkap-ztvzs/0-metalowa_polka_v2_czy_cos.obj"
+        },
+        {
+          "name": "metalowa polka v2 czy cos.mtl",
+          "path": "metalowa polka v2 czy cos.mtl",
+          "type": "",
+          "size": 794,
+          "storedAs": "models/asset-mx9gwkap-ztvzs/1-metalowa_polka_v2_czy_cos.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gwkap-ztvzs.png"
+    },
+    {
+      "id": "asset-mx9gwsy1-5ml7p",
+      "name": "metalowa polka",
+      "kind": "model",
+      "format": "obj",
+      "entry": "metalowa polka.obj",
+      "hash": "size-1885:size-1968219:size-54023:size-794",
+      "pieces": 2,
+      "size": 2024921,
+      "createdAt": 1796418027145,
+      "updatedAt": 1796418027934,
+      "files": [
+        {
+          "name": "metalowa polka.obj",
+          "path": "metalowa polka.obj",
+          "type": "",
+          "size": 54023,
+          "storedAs": "models/asset-mx9gwsy1-5ml7p/0-metalowa_polka.obj"
+        },
+        {
+          "name": "metalowa polka.mtl",
+          "path": "metalowa polka.mtl",
+          "type": "",
+          "size": 794,
+          "storedAs": "models/asset-mx9gwsy1-5ml7p/1-metalowa_polka.mtl"
+        },
+        {
+          "name": "Part1_nmap.png",
+          "path": "Part1_nmap.png",
+          "type": "image/png",
+          "size": 1968219,
+          "storedAs": "models/asset-mx9gwsy1-5ml7p/2-Part1_nmap.png"
+        },
+        {
+          "name": "Part3_spec.png",
+          "path": "Part3_spec.png",
+          "type": "image/png",
+          "size": 1885,
+          "storedAs": "models/asset-mx9gwsy1-5ml7p/3-Part3_spec.png"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gwsy1-5ml7p.png"
+    },
+    {
+      "id": "asset-mx9gxmkn-5qzzp",
+      "name": "walizka",
+      "kind": "model",
+      "format": "obj",
+      "entry": "walizka.obj",
+      "hash": "size-196866:size-484",
+      "pieces": 3,
+      "size": 197350,
+      "createdAt": 1796418065543,
+      "updatedAt": 1796418066525,
+      "files": [
+        {
+          "name": "walizka.obj",
+          "path": "walizka.obj",
+          "type": "",
+          "size": 196866,
+          "storedAs": "models/asset-mx9gxmkn-5qzzp/0-walizka.obj"
+        },
+        {
+          "name": "walizka.mtl",
+          "path": "walizka.mtl",
+          "type": "",
+          "size": 484,
+          "storedAs": "models/asset-mx9gxmkn-5qzzp/1-walizka.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gxmkn-5qzzp.png"
+    },
+    {
+      "id": "asset-mx9gy1qf-6e8hw",
+      "name": "stara butla gazowa",
+      "kind": "model",
+      "format": "obj",
+      "entry": "stara butla gazowa.obj",
+      "hash": "size-146942:size-292503:size-297450:size-3144:size-354:size-835395",
+      "pieces": 1,
+      "size": 1575788,
+      "createdAt": 1796418085191,
+      "updatedAt": 1796418085962,
+      "files": [
+        {
+          "name": "stara butla gazowa.obj",
+          "path": "stara butla gazowa.obj",
+          "type": "",
+          "size": 146942,
+          "storedAs": "models/asset-mx9gy1qf-6e8hw/0-stara_butla_gazowa.obj"
+        },
+        {
+          "name": "Smextinguisherb1_diff.png",
+          "path": "Smextinguisherb1_diff.png",
+          "type": "image/png",
+          "size": 292503,
+          "storedAs": "models/asset-mx9gy1qf-6e8hw/1-Smextinguisherb1_diff.png"
+        },
+        {
+          "name": "Smextinguisherb1_emap.png",
+          "path": "Smextinguisherb1_emap.png",
+          "type": "image/png",
+          "size": 3144,
+          "storedAs": "models/asset-mx9gy1qf-6e8hw/2-Smextinguisherb1_emap.png"
+        },
+        {
+          "name": "Smextinguisherb1_nmap.png",
+          "path": "Smextinguisherb1_nmap.png",
+          "type": "image/png",
+          "size": 835395,
+          "storedAs": "models/asset-mx9gy1qf-6e8hw/3-Smextinguisherb1_nmap.png"
+        },
+        {
+          "name": "Smextinguisherb1_spec.png",
+          "path": "Smextinguisherb1_spec.png",
+          "type": "image/png",
+          "size": 297450,
+          "storedAs": "models/asset-mx9gy1qf-6e8hw/4-Smextinguisherb1_spec.png"
+        },
+        {
+          "name": "stara butla gazowa.mtl",
+          "path": "stara butla gazowa.mtl",
+          "type": "",
+          "size": 354,
+          "storedAs": "models/asset-mx9gy1qf-6e8hw/5-stara_butla_gazowa.mtl"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9gy1qf-6e8hw.png"
     }
   ],
   "materials": [
@@ -28863,5 +30606,5 @@
     }
   ],
   "textures": [],
-  "updatedAt": 1796417219156
+  "updatedAt": 1796418086039
 }

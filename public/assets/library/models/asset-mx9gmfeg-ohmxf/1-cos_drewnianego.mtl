@@ -1,0 +1,23 @@
+newmtl Tripodtrellis1Mtl
+Material Color
+Ka 0.20471 0.106156 0.0581872
+Kd 0.20471 0.106156 0.0581872
+Ke 1 1 1
+Ks 0.0176613 0.00915856 0.00502007 
+
+d 1
+
+Ns 255
+
+map_Ka Tripodtrellis1_diff.png
+map_Kd Tripodtrellis1_diff.png
+map_d Tripodtrellis1_diff.png
+
+map_Bump Tripodtrellis1_nmap.png
+
+map_Ns Tripodtrellis1_spec.png
+
+map_Ke Tripodtrellis1_emap.png
+
+rbx_alphamode overlay
+

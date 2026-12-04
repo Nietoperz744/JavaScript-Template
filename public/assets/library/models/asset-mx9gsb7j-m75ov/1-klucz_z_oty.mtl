@@ -1,0 +1,23 @@
+newmtl Smkey011Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ke 1 1 1
+Ks 0.0322335 0.0318 0.03311 
+
+d 1
+
+Ns 255
+
+map_Ka Smkey011_diff.png
+map_Kd Smkey011_diff.png
+map_d Smkey011_diff.png
+
+map_Bump Smkey011_nmap.png
+
+map_Ns Smkey011_spec.png
+
+map_Ke Smkey011_emap.png
+
+rbx_alphamode overlay
+

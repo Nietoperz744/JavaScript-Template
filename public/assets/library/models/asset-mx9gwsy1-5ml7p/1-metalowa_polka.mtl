@@ -1,0 +1,50 @@
+newmtl Smshelf11Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ke 1 1 1
+Ks 0.0322335 0.0318 0.03311 
+
+d 1
+
+Ns 145
+
+map_Ka Smshelf11_diff.png
+map_Kd Smshelf11_diff.png
+map_d Smshelf11_diff.png
+
+map_Bump Smshelf11_nmap.png
+
+map_Ns Smshelf11_spec.png
+
+map_Ke Smshelf11_emap.png
+
+rbx_alphamode overlay
+
+rbx_color 0.568627 0.568627 0.568627
+
+newmtl Smshelf10011Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ke 1 1 1
+Ks 0.0322335 0.0318 0.03311 
+
+d 1
+
+Ns 145
+
+map_Ka Smshelf11_diff.png
+map_Kd Smshelf11_diff.png
+map_d Smshelf11_diff.png
+
+map_Bump Smshelf11_nmap.png
+
+map_Ns Smshelf11_spec.png
+
+map_Ke Smshelf10011_emap.png
+
+rbx_alphamode overlay
+
+rbx_color 0.568627 0.568627 0.568627
+

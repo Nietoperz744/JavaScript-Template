@@ -1,0 +1,16 @@
+newmtl WarehouseShelf21Mtl
+Material Color
+Ka 0.103634 0.108711 0.14198
+Kd 0.103634 0.108711 0.14198
+Ks 0.00894098 0.009379 0.0122493 
+
+d 1
+
+Ns 255
+
+map_Ka WarehouseShelf21_diff.png
+map_Kd WarehouseShelf21_diff.png
+map_d WarehouseShelf21_diff.png
+
+rbx_alphamode overlay
+

@@ -1,0 +1,14 @@
+newmtl FileBox1Mtl
+Material Color
+Ka 0.579547 0.420508 0.190463
+Kd 0.579547 0.420508 0.190463
+Ks 0.229546 0.166554 0.0754382 
+
+d 1
+
+Ns 0
+
+map_Ka FileBox1_diff.png
+map_Kd FileBox1_diff.png
+map_d FileBox1_diff.png
+

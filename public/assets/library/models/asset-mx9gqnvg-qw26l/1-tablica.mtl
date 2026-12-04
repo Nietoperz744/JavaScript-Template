@@ -1,0 +1,16 @@
+newmtl Corkboard1Mtl
+Material Color
+Ka 0.511398 0.334458 0.108711
+Kd 0.511398 0.334458 0.108711
+Ks 0.0461261 0.0301668 0.00980532 
+
+d 1
+
+Ns 0
+
+map_Ka Corkboard1_diff.png
+map_Kd Corkboard1_diff.png
+map_d Corkboard1_diff.png
+
+rbx_doublesided 1
+
