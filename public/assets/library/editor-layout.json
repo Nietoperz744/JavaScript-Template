@@ -19550,9 +19550,9 @@
     "light": null,
     "type": "trigger",
     "position": [
-      -81.01,
+      -80.15,
       1.5,
-      86.88
+      89.61
     ],
     "rotation": [
       0,
@@ -19562,7 +19562,7 @@
     "scale": [
       39.400000000000006,
       29,
-      12.8
+      13.3
     ],
     "color": null,
     "material": null,
@@ -19671,15 +19671,61 @@
     "centered": true
   },
   {
-    "id": "entry-135",
-    "name": "Entry Point 5",
+    "id": "trigger-130",
+    "name": "Trigger 19",
     "parentId": null,
     "assetId": null,
     "assetKind": null,
     "primitiveType": null,
-    "isTrigger": false,
-    "trigger": null,
-    "isEntryPoint": true,
+    "isTrigger": true,
+    "trigger": {
+      "mode": "sound",
+      "once": false,
+      "delay": 0,
+      "sound": {
+        "action": "play",
+        "clip": "clip-mx9xreuf-lx3gca",
+        "name": "monster1_run",
+        "volume": 1,
+        "pitch": 1,
+        "spatial": true
+      },
+      "value": {
+        "stat": "moveSpeed",
+        "operation": "set",
+        "amount": 8,
+        "revertOnExit": false
+      },
+      "object": {
+        "targetId": null,
+        "operation": "toggle",
+        "restoreOnExit": false
+      },
+      "animation": {
+        "targetId": null,
+        "clip": null,
+        "action": "play"
+      },
+      "interact": {
+        "targetId": null,
+        "clip": "builtin:chime",
+        "name": "Chime",
+        "volume": 0.8,
+        "pitch": 1
+      },
+      "teleport": {
+        "entryId": null
+      },
+      "scene": {
+        "preset": "Sunset",
+        "custom": null,
+        "applyPreset": true,
+        "lightId": null,
+        "lightAction": "none",
+        "blinkSeconds": 3
+      }
+    },
+    "isEntryPoint": false,
     "isSpawn": false,
     "isSoundEmitter": false,
     "sound": null,
@@ -19700,11 +19746,11 @@
     "isLight": false,
     "lightType": null,
     "light": null,
-    "type": "entryPoint",
+    "type": "trigger",
     "position": [
-      -86.45292022148003,
-      1.1,
-      82.84221033778321
+      -81.08,
+      1.5,
+      89.71000000000001
     ],
     "rotation": [
       0,
@@ -19712,9 +19758,9 @@
       0
     ],
     "scale": [
-      1,
-      1,
-      1
+      41.400000000000006,
+      22.200000000000003,
+      14.3
     ],
     "color": null,
     "material": null,
