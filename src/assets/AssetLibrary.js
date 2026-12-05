@@ -10,7 +10,7 @@
  * between computers instead of staying in one browser profile.
  */
 
-import { deleteRepoAsset, loadRepoAssets, saveRepoAsset } from './repoLibrary.js';
+import { deleteRepoAsset, ensureRecordFiles, loadRepoAssets, saveRepoAsset } from './repoLibrary.js';
 
 const DB_NAME = 'browser-game-asset-library';
 const DB_VERSION = 1;
@@ -155,6 +155,9 @@ export class AssetLibrary {
   }
 
   async save(record) {
+    // Records loaded from the repo only list their files; the bytes must be in
+    // memory before the record is rewritten (and before IndexedDB clones it).
+    await ensureRecordFiles(record);
     const entry = { ...record, updatedAt: record.updatedAt ?? Date.now() };
     // Repo first, so the browser cache remembers whether the copy succeeded.
     entry.repo = await saveRepoAsset(entry);

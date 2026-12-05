@@ -21,7 +21,12 @@ import { normalizeMonster } from '../world/monsters.js';
 import { LIGHT_LABELS, applyLightConfig, createLightObject, normalizeLight } from '../world/lights.js';
 import { createSoundEmitterObject, normalizeSoundEmitter } from '../world/sounds.js';
 import { SoundEngine } from '../audio/SoundEngine.js';
+import { applyGraphicsQuality, bindGraphicsQuality } from '../settings/graphicsQuality.js';
+import { createPostProcessing } from '../render/PostProcessing.js';
+import { Atmosphere } from '../atmosphere/Atmosphere.js';
 import { SoundSystem } from '../world/sounds.js';
+import { PerfOverlay } from '../debug/PerfOverlay.js';
+import { ShadowScheduler } from '../optimize/ShadowScheduler.js';
 import { AnimationSystem, normalizeAnimationConfig } from '../animation/AnimationSystem.js';
 import { createTextObject, normalizeTextConfig } from '../world/text3d.js';
 import { CarrySystem, normalizeCarryTurn } from './CarrySystem.js';
@@ -44,6 +49,8 @@ export class Game {
     // Adopt the real GPU limits before any imported map is decoded, so textures
     // are uploaded at full resolution with the best anisotropic filtering.
     configureTextureQuality(this.sceneData.renderer);
+    this.unbindQuality = bindGraphicsQuality(this.sceneData.renderer, () => this.resize());
+    this.post = createPostProcessing(this.sceneData.renderer, this.sceneData.scene, this.sceneData.camera);
     this.physics = await PhysicsWorld.create();
     this.player = new PlayerController(this.sceneData.camera, this.physics, this.container, {
       ...this.callbacks,
@@ -134,6 +141,18 @@ export class Game {
       onCatch: () => this.handleCaught(),
     });
     this.editor.monsters = this.monsters;
+    this.atmosphere = new Atmosphere({
+      sceneData: this.sceneData,
+      post: this.post,
+      placements: this.worldPlacements,
+      sounds: this.sounds,
+      player: this.player,
+      getEditor: () => this.editor,
+      getMonsters: () => this.monsters,
+    });
+    // The mood layer reshapes the editor's lighting (caps it in play mode).
+    this.editor.onLightingApplied = () => this.sceneData.shapeLighting();
+    this.editor.applyLightingSettings(this.editor.serviceSettings.lighting);
     this.interaction = new InteractionSystem({
       camera: this.sceneData.camera,
       element: this.container,
@@ -146,6 +165,13 @@ export class Game {
     this.initPhysicsDebug();
     this.resize();
     window.addEventListener('resize', this.onResize);
+    this.perfOverlay = new PerfOverlay(this.sceneData.renderer);
+    this.shadowScheduler = new ShadowScheduler({
+      scene: this.sceneData.scene,
+      camera: this.sceneData.camera,
+      isEditing: () => Boolean(this.editor?.enabled),
+    });
+    if (import.meta.env?.DEV) window.__game = this;
     this.callbacks.onReady?.();
   }
 
@@ -161,6 +187,10 @@ export class Game {
     if (!layout.length) return;
     const assetLoader = new GLTFAssetLoader();
     const created = new Map();
+    // Only the inventory assets this map uses are downloaded, all in parallel.
+    await this.assetFactory.preload(layout
+      .filter((entry) => entry.type === 'asset')
+      .map((entry) => this.assetLibrary.get(entry.assetId)));
 
     for (const placementData of layout) {
       const isModel = placementData.type === 'model';
@@ -212,6 +242,7 @@ export class Game {
           doorSwing: placementData.doorSwing === 'toward' ? 'toward' : 'away',
           isCheckpoint,
           checkpointIndex: normalizeCheckpointIndex(placementData.checkpointIndex, 1),
+          routeMonsterId: isCheckpoint && placementData.routeMonsterId ? String(placementData.routeMonsterId) : null,
           monster: placementData.monster && typeof placementData.monster === 'object'
             ? { ...placementData.monster }
             : null,
@@ -367,7 +398,9 @@ export class Game {
     this.monsters?.update(delta);
     this.soundSystem?.update(delta);
     this.editor?.update(delta);
-    this.sceneData.renderer.render(this.sceneData.scene, this.sceneData.camera);
+    this.atmosphere?.update(delta);
+    this.shadowScheduler.update();
+    this.post.render(delta);
   };
 
   /**
@@ -401,7 +434,8 @@ export class Game {
     this.sceneData.camera.aspect = width / height;
     this.sceneData.camera.updateProjectionMatrix();
     this.sceneData.renderer.setSize(width, height);
-    this.sceneData.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    applyGraphicsQuality(this.sceneData.renderer);
+    this.post?.setSize(width, height);
   }
 
   /**
@@ -438,7 +472,12 @@ export class Game {
     this.deathTimer = null;
     window.removeEventListener('resize', this.onResize);
     this.editor?.dispose();
+    this.perfOverlay?.dispose();
+    this.shadowScheduler?.dispose();
     this.player?.dispose();
+    this.unbindQuality?.();
+    this.atmosphere?.dispose();
+    this.post?.dispose();
     this.animations?.dispose();
     this.soundSystem?.dispose();
     this.sounds?.dispose();

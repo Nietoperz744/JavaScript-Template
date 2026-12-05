@@ -300,6 +300,7 @@ body.panel-resizing.resizing-row * { cursor: row-resize !important; }
   display: flex; align-items: center; gap: 5px;
   padding: 4px 6px 4px calc(4px + var(--depth, 0) * 12px);
   cursor: pointer; font-size: 11px; color: #cbc8c1;
+  user-select: none; -webkit-user-select: none; /* Shift+click selects rows, never text */
 }
 #world-editor .explorer-row:hover { background: #2b2e32; }
 #world-editor .explorer-row.hovered:not(.active) { background: #33373b; }
@@ -323,7 +324,7 @@ body.panel-resizing.resizing-row * { cursor: row-resize !important; }
 #world-editor .explorer-type svg { width: 14px; height: 14px; }
 #world-editor .explorer-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; outline: none; }
 #world-editor .explorer-name[contenteditable="true"] {
-  padding: 0 3px; background: #14161a; color: #fff;
+  padding: 0 3px; background: #14161a; color: #fff; user-select: text; -webkit-user-select: text;
 }
 
 /* ---------- Context menu ---------- */
@@ -747,6 +748,6 @@ body.panel-resizing.resizing-row * { cursor: row-resize !important; }
   background: var(--accent-hi);
 }
 
-.prop-line[hidden] {
+#world-editor .prop-line[hidden] {
   display: none;
 }

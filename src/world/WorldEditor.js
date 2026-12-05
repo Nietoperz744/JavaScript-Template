@@ -7,6 +7,7 @@ import { MaterialManager } from '../ui/MaterialManager.js';
 import { TriggerPanel } from '../ui/TriggerPanel.js';
 import { TRIGGER_MODES, applyTriggerAppearance, createEntryPointObject, createTriggerConfig, createTriggerObject, describeTrigger, normalizeTrigger } from './triggers.js';
 import { createCheckpointObject, normalizeCheckpointIndex, setCheckpointNumber } from './checkpoints.js';
+import { isMonsterPlacement, monsterLabel, resolveRoutes } from './monsterRoutes.js';
 import { SPAWN_EYE_OFFSET, createSpawnObject } from './spawn.js';
 import { MONSTER_DEFAULTS, describeMonster, normalizeMonster } from './monsters.js';
 import { SOUND_COLOR, createSoundEmitterConfig, createSoundEmitterObject, describeSoundEmitter, normalizeSoundEmitter } from './sounds.js';
@@ -14,6 +15,7 @@ import { normalizeAnimationConfig } from '../animation/AnimationSystem.js';
 import { BUILTIN_SOUNDS, soundLabel, listAudioClips, saveAudioClip } from '../audio/clips.js';
 import {
   LIGHT_FACES,
+  LIGHT_FLICKERS,
   LIGHT_LABELS,
   applyLightConfig,
   createLightConfig,
@@ -328,15 +330,42 @@ export function createPrimitiveObject(type) {
   return root;
 }
 
-function ownMaterial(mesh) {
-  if (!mesh.userData.editorMaterial) {
-    const material = Array.isArray(mesh.material)
-      ? mesh.material.map((entry) => entry.clone())
-      : mesh.material.clone();
-    mesh.userData.editorMaterial = material;
-    mesh.material = material;
+/**
+ * Appearance variants are shared: every mesh that ends up with the same source
+ * material, tint, MaterialVariant and opacity renders with ONE material object
+ * (the 98 brick parts of a map are one material, not 98 copies). Fewer
+ * materials means fewer GPU state changes and lets identical meshes batch.
+ * A variant never mutates after creation; editing a placement just selects a
+ * different variant for its meshes.
+ */
+const appearanceVariants = new Map();
+/** Shared variant -> the imported / default material it was derived from. */
+const appearanceOrigin = new WeakMap();
+const renderIds = new WeakMap();
+let nextRenderId = 1;
+
+function renderIdOf(render) {
+  if (!render) return 0;
+  let id = renderIds.get(render);
+  if (!id) {
+    id = nextRenderId;
+    nextRenderId += 1;
+    renderIds.set(render, id);
   }
-  return mesh.userData.editorMaterial;
+  return id;
+}
+
+function appearanceVariant(current, key, configure) {
+  const origin = appearanceOrigin.get(current) ?? current;
+  const variantKey = `${origin.uuid}|${key}`;
+  let variant = appearanceVariants.get(variantKey);
+  if (!variant) {
+    variant = origin.clone();
+    configure(variant);
+    appearanceOrigin.set(variant, origin);
+    appearanceVariants.set(variantKey, variant);
+  }
+  return variant;
 }
 
 /**
@@ -420,10 +449,10 @@ export function applyAppearance(root, placement) {
 
   if (placement.isTrigger || placement.isLight || placement.isEntryPoint || placement.isSpawn || placement.isSoundEmitter) return;
 
+  const variantKey = [color.getHexString(), renderIdOf(render), surfaceOpacity, decal ? 1 : 0, use2022 ? 1 : 0].join('|');
   root.traverse((object) => {
     if (!object.isMesh) return;
     if (object.userData.decalOverlay) return;
-    const material = ownMaterial(object);
     const apply = (entry) => {
       entry.color.copy(color);
       if (render) {
@@ -444,8 +473,8 @@ export function applyAppearance(root, placement) {
       entry.depthWrite = !decal && surfaceOpacity > 0.98 && !render?.emissive;
       entry.needsUpdate = true;
     };
-    if (Array.isArray(material)) material.forEach(apply);
-    else apply(material);
+    const share = (entry) => appearanceVariant(entry, variantKey, apply);
+    object.material = Array.isArray(object.material) ? object.material.map(share) : share(object.material);
   });
 
   applyTextureWrap(root, placement, render);
@@ -536,6 +565,8 @@ export class WorldEditor {
     this.pointerDown = null;
     this.marquee = null;
     this.collapsed = new Set();
+    /** Placement id Shift+click in the Explorer extends the range from (the last plainly selected row). */
+    this.selectionAnchorId = null;
     this.contextMenu = null;
     this.ribbonTab = 'home';
     this.primitiveSerial = 0;
@@ -790,7 +821,7 @@ export class WorldEditor {
 
               <div class="ribbon-group">
                 <span class="ribbon-label">Insert Part</span>
-                <div class="ribbon-buttons ribbon-parts">${partButtons}<button class="ribbon-btn part trigger" data-action="add-trigger" title="Insert a trigger volume">${TRIGGER_ICON}<span>TRIGGER</span></button><button class="ribbon-btn part checkpoint" data-action="add-checkpoint" title="Insert the next numbered patrol checkpoint">${CHECKPOINT_ICON}<span>CHECKPOINT</span></button><button class="ribbon-btn part trigger teleport" data-action="add-teleport" title="Insert a teleport trigger (green volume + red entry point)">${TELEPORT_ICON}<span>TELEPORT</span></button><button class="ribbon-btn part" data-action="add-text" title="Insert 3D letters from typed text">${TEXT_ICON}<span>TEXT</span></button></div>
+                <div class="ribbon-buttons ribbon-parts">${partButtons}<button class="ribbon-btn part trigger" data-action="add-trigger" title="Open the Trigger editor (use CREATE TRIGGER inside it to add one)">${TRIGGER_ICON}<span>TRIGGER</span></button><button class="ribbon-btn part checkpoint" data-action="add-checkpoint" title="Insert the next numbered patrol checkpoint">${CHECKPOINT_ICON}<span>CHECKPOINT</span></button><button class="ribbon-btn part trigger teleport" data-action="add-teleport" title="Open the Trigger editor (use CREATE TELEPORT inside it to add a green volume + red entry point)">${TELEPORT_ICON}<span>TELEPORT</span></button><button class="ribbon-btn part" data-action="add-text" title="Insert 3D letters from typed text">${TEXT_ICON}<span>TEXT</span></button></div>
               </div>
 
               <div class="ribbon-group">
@@ -997,6 +1028,10 @@ export class WorldEditor {
               <span class="prop-key">Order</span>
               <input class="prop-checkpoint-index prop-input" type="number" min="1" max="999" step="1">
             </div>
+            <div class="prop-line checkpoint-owner-line">
+              <span class="prop-key">Belongs to</span>
+              <select class="prop-checkpoint-owner service-select" title="Which monster walks this checkpoint. Shared = every monster without its own checkpoints."></select>
+            </div>
             <div class="prop-line monster-line">
               <span class="prop-key">Monster</span>
               <select class="prop-monster service-select">
@@ -1011,6 +1046,14 @@ export class WorldEditor {
             <div class="prop-line monster-line">
               <span class="prop-key">Chase clip</span>
               <select class="prop-monster-chase service-select"></select>
+            </div>
+            <div class="prop-line monster-line">
+              <span class="prop-key">Idle clip</span>
+              <select class="prop-monster-idle service-select"></select>
+            </div>
+            <div class="prop-line monster-line">
+              <span class="prop-key">Attack clip</span>
+              <select class="prop-monster-attack service-select"></select>
             </div>
             <div class="prop-line monster-line">
               <span class="prop-key">Walk speed</span>
@@ -1042,6 +1085,29 @@ export class WorldEditor {
                 <option value="yes">Yes</option>
                 <option value="no">No</option>
               </select>
+            </div>
+            <div class="prop-line monster-line">
+              <span class="prop-key">Anim ×</span>
+              <input class="prop-monster-clipspeed prop-input" type="number" min="0.25" max="3" step="0.05" title="Multiplier on the walk/run clip cadence (feet matching)">
+            </div>
+            <div class="prop-line monster-line">
+              <span class="prop-key">Route mode</span>
+              <select class="prop-monster-routemode service-select">
+                <option value="loop">Loop</option>
+                <option value="pingpong">Ping-pong</option>
+              </select>
+            </div>
+            <div class="prop-line monster-line">
+              <span class="prop-key">Wait (s)</span>
+              <input class="prop-monster-wait prop-input" type="number" min="0" max="60" step="0.5" title="Seconds spent standing at each checkpoint">
+            </div>
+            <div class="prop-line monster-line">
+              <span class="prop-key">Route</span>
+              <span class="prop-monster-route-info" style="font-size:11px;color:#cbc8c1"></span>
+            </div>
+            <div class="prop-line monster-line monster-route-buttons">
+              <button type="button" class="material-btn" data-action="select-monster-route" title="Select all checkpoints of this monster's route">SELECT ROUTE</button>
+              <button type="button" class="material-btn" data-action="add-monster-checkpoint" title="Append the next numbered checkpoint to this monster's own route">ADD CHECKPOINT</button>
             </div>
             <div class="prop-line animation-line">
               <span class="prop-key">Animation</span>
@@ -1242,6 +1308,15 @@ export class WorldEditor {
     this.monsterBufferInput = this.root.querySelector('.prop-monster-buffer');
     this.monsterFacingInput = this.root.querySelector('.prop-monster-facing');
     this.monsterPreviewSelect = this.root.querySelector('.prop-monster-preview');
+    this.checkpointOwnerLine = this.root.querySelector('.checkpoint-owner-line');
+    this.checkpointOwnerSelect = this.root.querySelector('.prop-checkpoint-owner');
+    this.monsterIdleSelect = this.root.querySelector('.prop-monster-idle');
+    this.monsterAttackSelect = this.root.querySelector('.prop-monster-attack');
+    this.monsterRouteModeSelect = this.root.querySelector('.prop-monster-routemode');
+    this.monsterWaitInput = this.root.querySelector('.prop-monster-wait');
+    this.monsterClipSpeedInput = this.root.querySelector('.prop-monster-clipspeed');
+    this.monsterRouteInfo = this.root.querySelector('.prop-monster-route-info');
+    this.monsterRouteButtons = [...this.root.querySelectorAll('.monster-route-buttons button')];
     this.animationLines = [...this.root.querySelectorAll('.animation-line')];
     this.animationSelect = this.root.querySelector('.prop-animation');
     this.animationAutoplay = this.root.querySelector('.prop-animation-autoplay');
@@ -1401,6 +1476,11 @@ export class WorldEditor {
       });
     });
 
+    this.checkpointOwnerSelect?.addEventListener('change', () => {
+      commitBehavior((placement) => { placement.routeMonsterId = this.checkpointOwnerSelect.value || null; });
+      this.syncProperties();
+    });
+
     /** Applies a monster config patch and keeps the static collider set in sync. */
     const commitMonster = (patch) => {
       const placement = this.selected;
@@ -1432,6 +1512,18 @@ export class WorldEditor {
       commitMonster({ preview: this.monsterPreviewSelect.value === 'yes' });
     });
 
+    this.monsterIdleSelect?.addEventListener('change', () => {
+      commitMonster({ idleClip: this.monsterIdleSelect.value || null });
+    });
+
+    this.monsterAttackSelect?.addEventListener('change', () => {
+      commitMonster({ attackClip: this.monsterAttackSelect.value || null });
+    });
+
+    this.monsterRouteModeSelect?.addEventListener('change', () => {
+      commitMonster({ routeMode: this.monsterRouteModeSelect.value });
+    });
+
     const numberFields = [
       [this.monsterSpeedInput, 'speed'],
       [this.monsterRunInput, 'chaseSpeed'],
@@ -1439,6 +1531,8 @@ export class WorldEditor {
       [this.monsterFovInput, 'fov'],
       [this.monsterBufferInput, 'buffer'],
       [this.monsterFacingInput, 'faceOffset'],
+      [this.monsterWaitInput, 'waitTime'],
+      [this.monsterClipSpeedInput, 'clipSpeed'],
     ];
     for (const [input, key] of numberFields) {
       input?.addEventListener('change', () => commitMonster({ [key]: Number(input.value) }));
@@ -1720,6 +1814,10 @@ export class WorldEditor {
         <span class="prop-key">Face</span>
         <select class="prop-light-face service-select"></select>
       </div>
+      <div class="prop-line service-line">
+        <span class="prop-key">Flicker</span>
+        <select class="prop-light-flicker service-select"></select>
+      </div>
     `;
 
     this.lightColorInput = this.propsLight.querySelector('.prop-light-color');
@@ -1730,6 +1828,7 @@ export class WorldEditor {
     this.lightEnabledInput = this.propsLight.querySelector('.prop-light-enabled');
     this.lightAngleInput = this.propsLight.querySelector('.prop-light-angle');
     this.lightFaceSelect = this.propsLight.querySelector('.prop-light-face');
+    this.lightFlickerSelect = this.propsLight.querySelector('.prop-light-flicker');
     this.lightSpotLines = [...this.propsLight.querySelectorAll('.light-spot-only')];
     this.lightAttachment = this.propsLight.querySelector('.prop-light-attachment');
 
@@ -1738,6 +1837,12 @@ export class WorldEditor {
       option.value = face;
       option.textContent = face;
       this.lightFaceSelect.appendChild(option);
+    }
+    for (const flicker of LIGHT_FLICKERS) {
+      const option = document.createElement('option');
+      option.value = flicker;
+      option.textContent = flicker;
+      this.lightFlickerSelect.appendChild(option);
     }
 
     this.lightColorInput.addEventListener('focus', () => this.beginFieldEdit());
@@ -1789,6 +1894,7 @@ export class WorldEditor {
     commitField(this.lightShadowsInput, (input) => this.setLightValue({ shadows: input.checked }));
     commitField(this.lightEnabledInput, (input) => this.setLightValue({ enabled: input.checked }));
     commitField(this.lightFaceSelect, (input) => this.setLightValue({ face: input.value }));
+    commitField(this.lightFlickerSelect, (input) => this.setLightValue({ flicker: input.value }));
   }
 
   syncLightRows(placement) {
@@ -1813,6 +1919,9 @@ export class WorldEditor {
     set(this.lightAngleInput, config.angle);
     if (this.lightFaceSelect && document.activeElement !== this.lightFaceSelect) {
       this.lightFaceSelect.value = config.face;
+    }
+    if (this.lightFlickerSelect && document.activeElement !== this.lightFlickerSelect) {
+      this.lightFlickerSelect.value = config.flicker;
     }
     const spot = config.type === 'spot';
     for (const line of this.lightSpotLines ?? []) line.hidden = !spot;
@@ -1974,9 +2083,73 @@ export class WorldEditor {
       && !placement.isFolder;
   }
 
+  /** "Belongs to" dropdown: every monster by name + route size, or the shared pool. */
+  syncCheckpointOwner(placement) {
+    const isCheckpoint = Boolean(placement?.isCheckpoint);
+    if (this.checkpointOwnerLine) this.checkpointOwnerLine.hidden = !isCheckpoint;
+    const select = this.checkpointOwnerSelect;
+    if (!select || !isCheckpoint) return;
+    const routes = resolveRoutes(this.placements);
+    const ownerId = placement.routeMonsterId ?? '';
+    const options = [['', `Shared route (${routes.shared.length})`]];
+    for (const monster of this.placements.filter(isMonsterPlacement)) {
+      const count = routes.dedicated.get(monster.id)?.length ?? 0;
+      options.push([monster.id, `${monsterLabel(monster, this.placements)} (route: ${count})`]);
+    }
+    if (ownerId && !options.some(([value]) => value === ownerId)) options.push([ownerId, `${ownerId} (not a monster)`]);
+    const signature = options.map((option) => option.join('=')).join('|');
+    if (select.dataset.signature !== signature && document.activeElement !== select) {
+      select.dataset.signature = signature;
+      select.replaceChildren(...options.map(([value, label]) => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = label;
+        return option;
+      }));
+    }
+    select.disabled = this.selection.length > 1;
+    if (document.activeElement !== select) select.value = ownerId;
+  }
+
+  /** Route size line + button state of the selected monster. */
+  syncMonsterRoute(placement) {
+    if (!this.monsterRouteInfo) return;
+    const routes = resolveRoutes(this.placements);
+    const count = routes.routeFor(placement.id).length;
+    const kind = routes.kindFor(placement.id);
+    this.monsterRouteInfo.textContent = kind === 'none'
+      ? 'no checkpoints'
+      : `${count} checkpoint${count === 1 ? '' : 's'} (${kind === 'dedicated' ? 'own' : 'shared'})`;
+    const usable = Boolean(placement.monster?.enabled) && this.selection.length === 1;
+    for (const button of this.monsterRouteButtons) button.disabled = !usable;
+  }
+
+  /** Selects every checkpoint on the selected monster's route. */
+  selectMonsterRoute() {
+    const monster = this.selected;
+    if (!isMonsterPlacement(monster)) return;
+    const route = resolveRoutes(this.placements).routeFor(monster.id);
+    if (route.length) this.setSelection(route, route[0]);
+  }
+
+  /** Appends the next numbered checkpoint to the selected monster's own route. */
+  addMonsterCheckpoint() {
+    const monster = this.selected;
+    if (!isMonsterPlacement(monster)) return;
+    const own = resolveRoutes(this.placements).dedicated.get(monster.id) ?? [];
+    const next = own.reduce((max, item) => Math.max(max, normalizeCheckpointIndex(item.checkpointIndex, 0)), 0) + 1;
+    let position = null;
+    if (!own.length) {
+      monster.root.updateWorldMatrix(true, false);
+      position = monster.root.getWorldPosition(new THREE.Vector3()).toArray();
+    }
+    this.addCheckpoint({ ownerId: monster.id, index: next, position });
+  }
+
   syncCheckpointRows(placement) {
     const isCheckpoint = Boolean(placement?.isCheckpoint);
     if (this.checkpointLine) this.checkpointLine.hidden = !isCheckpoint;
+    this.syncCheckpointOwner(placement);
     if (!this.checkpointInput) return;
     this.checkpointInput.disabled = !placement || this.selection.length > 1;
     if (document.activeElement !== this.checkpointInput) {
@@ -2005,9 +2178,10 @@ export class WorldEditor {
         this.monsterSelect.value = placement.monster?.enabled ? 'yes' : 'no';
       }
     }
-    for (const select of [this.monsterWalkSelect, this.monsterChaseSelect]) {
+    this.syncMonsterRoute(placement);
+    for (const select of [this.monsterWalkSelect, this.monsterChaseSelect, this.monsterIdleSelect, this.monsterAttackSelect]) {
       if (!select) continue;
-      const options = [['', '— none —'], ...clips.map((clip) => [clip.name, clip.name])];
+      const options = [['', 'Auto'], ...clips.map((clip) => [clip.name, clip.name])];
       select.replaceChildren(...options.map(([value, label]) => {
         const option = document.createElement('option');
         option.value = value;
@@ -2022,6 +2196,16 @@ export class WorldEditor {
     if (this.monsterChaseSelect && document.activeElement !== this.monsterChaseSelect) {
       this.monsterChaseSelect.value = config.chaseClip ?? '';
     }
+    if (this.monsterIdleSelect && document.activeElement !== this.monsterIdleSelect) {
+      this.monsterIdleSelect.value = config.idleClip ?? '';
+    }
+    if (this.monsterAttackSelect && document.activeElement !== this.monsterAttackSelect) {
+      this.monsterAttackSelect.value = config.attackClip ?? '';
+    }
+    if (this.monsterRouteModeSelect) {
+      this.monsterRouteModeSelect.disabled = disabled;
+      if (document.activeElement !== this.monsterRouteModeSelect) this.monsterRouteModeSelect.value = config.routeMode;
+    }
     const fields = [
       [this.monsterSpeedInput, config.speed],
       [this.monsterRunInput, config.chaseSpeed],
@@ -2029,6 +2213,8 @@ export class WorldEditor {
       [this.monsterFovInput, config.fov],
       [this.monsterBufferInput, config.buffer],
       [this.monsterFacingInput, config.faceOffset],
+      [this.monsterWaitInput, config.waitTime],
+      [this.monsterClipSpeedInput, config.clipSpeed],
     ];
     for (const [input, value] of fields) {
       if (!input) continue;
@@ -2043,17 +2229,21 @@ export class WorldEditor {
     }
   }
 
-  /** The next numbered checkpoint marker, dropped in front of the camera. */
-  addCheckpoint() {
-    const next = this.placements
+  /**
+   * The next numbered checkpoint marker, dropped in front of the camera.
+   * `ownerId` attaches it to a monster's own route (with that route's next
+   * `index`); `position` overrides where it lands.
+   */
+  addCheckpoint({ ownerId = null, index = null, position: at = null } = {}) {
+    const next = index ?? this.placements
       .filter((item) => item.isCheckpoint)
       .reduce((max, item) => Math.max(max, normalizeCheckpointIndex(item.checkpointIndex, 0)), 0) + 1;
     const root = createCheckpointObject(next);
     const reference = this.selected;
     const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion);
-    const position = reference
+    const position = at ?? (reference && !ownerId
       ? [reference.position[0] + 2, 0, reference.position[2]]
-      : [this.camera.position.x + forward.x * 6, 0, this.camera.position.z + forward.z * 6];
+      : [this.camera.position.x + forward.x * 6, 0, this.camera.position.z + forward.z * 6]);
     const placement = {
       id: this.uniqueId(`checkpoint-${++this.primitiveSerial}`),
       name: this.uniqueName('Checkpoint'),
@@ -2063,6 +2253,7 @@ export class WorldEditor {
       isFolder: false,
       isCheckpoint: true,
       checkpointIndex: next,
+      routeMonsterId: ownerId,
       position,
       rotation: [0, 0, 0],
       scale: [1, 1, 1],
@@ -3118,10 +3309,13 @@ export class WorldEditor {
     }
     if (button.dataset.action === 'material-manager') { this.openMaterialManager(); return; }
     if (button.dataset.action === 'open-textures') { this.openTexturePicker(); return; }
-    if (button.dataset.action === 'add-trigger') { this.addTrigger(); return; }
+    // TRIGGER / TELEPORT only open the editor; its CREATE buttons call addTrigger.
+    if (button.dataset.action === 'add-trigger') { this.openTriggerPanel(); return; }
     if (button.dataset.action === 'add-checkpoint') { this.addCheckpoint(); return; }
     if (button.dataset.action === 'toggle-monster') { this.toggleMonsterRole(); return; }
-    if (button.dataset.action === 'add-teleport') { this.addTrigger('teleport'); return; }
+    if (button.dataset.action === 'select-monster-route') { this.selectMonsterRoute(); return; }
+    if (button.dataset.action === 'add-monster-checkpoint') { this.addMonsterCheckpoint(); return; }
+    if (button.dataset.action === 'add-teleport') { this.openTriggerPanel(); return; }
     if (button.dataset.action === 'add-sound') { this.addSoundEmitter(); return; }
     if (button.dataset.action === 'open-triggers') { this.openTriggerPanel(); return; }
     if (button.dataset.action === 'import-map') { this.mapImportInput?.click(); return; }
@@ -3165,8 +3359,7 @@ export class WorldEditor {
     else if (command === 'select-model') this.selectModelOfSelection();
     else if (command === 'insert-folder') this.addContainer('folder');
     else if (command === 'insert-model') this.addContainer('model');
-    else if (command === 'insert-trigger') this.addTrigger();
-    else if (command === 'insert-teleport') this.addTrigger('teleport');
+    else if (command === 'insert-trigger' || command === 'insert-teleport') this.openTriggerPanel();
     else if (command === 'insert-sound') this.addSoundEmitter();
     else if (command === 'insert-text') this.openTextDialog();
     else if (command.startsWith('insert-light:')) this.addLight(command.slice('insert-light:'.length));
@@ -3410,8 +3603,34 @@ export class WorldEditor {
     }
     const placement = this.placementById(row.dataset.placementId);
     if (!placement) return;
-    if (event.shiftKey || event.ctrlKey || event.metaKey) this.toggleSelection(placement);
+    // Studio rules: click selects, Ctrl/Cmd toggles, Shift selects the range from the anchor,
+    // Ctrl+Shift adds that range to the current selection.
+    if (event.shiftKey) this.selectExplorerRange(placement, event.ctrlKey || event.metaKey);
+    else if (event.ctrlKey || event.metaKey) this.toggleSelection(placement);
     else this.select(placement);
+  }
+
+  /**
+   * Selects every row between the anchor and `placement` in the order the Explorer
+   * currently shows them, so collapsed children and filtered-out rows are skipped.
+   * The anchor stays where it was so the range can be re-aimed with another Shift+click.
+   * @param {object} placement the clicked placement
+   * @param {boolean} additive keep the existing selection (Ctrl+Shift)
+   */
+  selectExplorerRange(placement, additive = false) {
+    const visibleIds = [...this.explorerList.querySelectorAll('.explorer-row[data-placement-id]')]
+      .map((row) => row.dataset.placementId);
+    const anchorIndex = visibleIds.indexOf(this.selectionAnchorId);
+    const clickedIndex = visibleIds.indexOf(placement.id);
+    if (anchorIndex < 0 || clickedIndex < 0) {
+      this.select(placement);
+      return;
+    }
+    const anchorId = this.selectionAnchorId;
+    const [from, to] = anchorIndex <= clickedIndex ? [anchorIndex, clickedIndex] : [clickedIndex, anchorIndex];
+    const range = visibleIds.slice(from, to + 1).map((id) => this.placementById(id)).filter(Boolean);
+    this.setSelection(additive ? [...this.selection, ...range] : range, placement);
+    this.selectionAnchorId = anchorId;
   }
 
   openExplorerMenu(placement, clientX, clientY) {
@@ -3740,6 +3959,7 @@ export class WorldEditor {
     this.selectedService = null;
     this.selection = unique;
     this.selected = primary && unique.includes(primary) ? primary : (unique[unique.length - 1] ?? null);
+    this.selectionAnchorId = this.selected?.id ?? null;
     this.attachGizmo();
     this.updateHelpers();
     this.syncProperties();
@@ -4398,6 +4618,8 @@ export class WorldEditor {
       this.scene.fog.far = Math.max(this.scene.fog.near + 1, Number(settings.fogEnd ?? 90));
     }
     this.scene.background = new THREE.Color(settings.skyColor ?? '#9bb9c8');
+    // The scene's mood layer (horror caps in play mode) gets the last word.
+    this.onLightingApplied?.(settings);
   }
 
   applyMaterialSettings(settings) {
@@ -4428,6 +4650,7 @@ export class WorldEditor {
   snapshot(placement) {
     return {
       name: placement.name ?? null,
+      routeMonsterId: placement.isCheckpoint ? placement.routeMonsterId ?? null : null,
       isTrigger: Boolean(placement.isTrigger),
       trigger: placement.isTrigger ? normalizeTrigger(placement.trigger) : null,
       isEntryPoint: Boolean(placement.isEntryPoint),
@@ -4482,6 +4705,7 @@ export class WorldEditor {
     placement.doorSwing = snap.doorSwing === 'toward' ? 'toward' : 'away';
     placement.isCheckpoint = Boolean(snap.isCheckpoint);
     placement.checkpointIndex = snap.isCheckpoint ? normalizeCheckpointIndex(snap.checkpointIndex, 1) : null;
+    placement.routeMonsterId = snap.isCheckpoint ? snap.routeMonsterId ?? null : null;
     if (placement.isCheckpoint) setCheckpointNumber(placement.root, placement.checkpointIndex);
     const wasMonster = Boolean(placement.monster?.enabled);
     placement.monster = snap.monster
@@ -5633,6 +5857,7 @@ export class WorldEditor {
       doorSwing: data.doorSwing === 'toward' ? 'toward' : 'away',
       isCheckpoint: Boolean(data.isCheckpoint),
       checkpointIndex: data.isCheckpoint ? normalizeCheckpointIndex(data.checkpointIndex, 1) : null,
+      routeMonsterId: data.isCheckpoint && data.routeMonsterId ? String(data.routeMonsterId) : null,
       monster: data.monster ? { ...data.monster } : null,
       isLight: Boolean(data.isLight),
       lightType: data.lightType ?? null,
@@ -5903,6 +6128,7 @@ export class WorldEditor {
     return this.placements.map((placement) => ({
       id: placement.id,
       name: placement.name ?? null,
+      routeMonsterId: placement.isCheckpoint ? placement.routeMonsterId ?? null : undefined,
       parentId: placement.parent ? placement.parent.id : null,
       assetId: placement.assetId ?? null,
       assetKind: placement.assetKind ?? null,

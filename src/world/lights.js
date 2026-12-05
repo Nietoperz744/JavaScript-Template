@@ -11,6 +11,9 @@ import * as THREE from 'three';
  * Three.js light itself stays in the scene in both modes.
  */
 
+/** Flicker presets, played back by the atmosphere's LightDirector (src/atmosphere). */
+export const LIGHT_FLICKERS = ['none', 'subtle', 'candle', 'neon', 'buzz', 'broken'];
+
 export const LIGHT_LABELS = {
   point: 'PointLight',
   spot: 'SpotLight',
@@ -48,7 +51,13 @@ export function createLightConfig(type = 'point') {
     shadows: false,
     angle: 90,
     face: 'Front',
+    flicker: 'subtle',
   };
+}
+
+/** Three.js candela for a Roblox Brightness: keeps the same visual weight at Range. */
+export function lightBaseIntensity(config) {
+  return config.brightness * (config.type === 'spot' ? 18 : 12);
 }
 
 export function normalizeLight(raw, fallbackType = 'point') {
@@ -63,6 +72,7 @@ export function normalizeLight(raw, fallbackType = 'point') {
     shadows: Boolean(raw?.shadows),
     angle: clamp(Number(raw?.angle ?? base.angle) || 0, 0, 180),
     face: LIGHT_FACES.includes(raw?.face) ? raw.face : base.face,
+    flicker: LIGHT_FLICKERS.includes(raw?.flicker) ? raw.flicker : base.flicker,
   };
 }
 
@@ -247,10 +257,12 @@ function ensureLight(root, type) {
     light.shadow.mapSize.set(1024, 1024);
     light.shadow.camera.near = 0.1;
     light.shadow.bias = -0.0015;
+    light.shadow.normalBias = 0.02;
     light.shadow.focus = 1;
   } else {
     light.shadow.mapSize.set(512, 512);
     light.shadow.bias = -0.004;
+    light.shadow.normalBias = 0.03;
   }
   root.add(light);
   state.light = light;
@@ -269,7 +281,7 @@ export function applyLightConfig(root, rawConfig, editing = true) {
   light.color.set(config.color);
   // Roblox Brightness is relative to a default light; Three.js uses physical
   // units, so scale it to keep the same visual weight at Range.
-  light.intensity = config.brightness * (config.type === 'spot' ? 18 : 12);
+  light.intensity = lightBaseIntensity(config);
   light.distance = config.range;
   light.decay = 2;
   light.castShadow = config.shadows;

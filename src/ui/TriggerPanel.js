@@ -46,6 +46,11 @@ export class TriggerPanel {
           <span class="trigger-dialog-count"></span>
           <button class="trigger-dialog-close" type="button" title="Close">✕</button>
         </header>
+        <div class="trigger-create-bar">
+          <button class="material-btn primary trigger-create" type="button" data-create="sound" title="Add a new trigger volume to the world">+ CREATE TRIGGER</button>
+          <button class="material-btn primary trigger-create" type="button" data-create="teleport" title="Add a teleport trigger with a red entry point to the world">+ CREATE TELEPORT</button>
+          <span class="trigger-create-hint">Nothing is added until you press a Create button.</span>
+        </div>
         <div class="trigger-dialog-body">
           <div class="trigger-list" role="listbox" aria-label="Triggers"></div>
           <div class="trigger-detail"></div>
@@ -101,6 +106,11 @@ export class TriggerPanel {
         this.close();
       }
     }, true);
+
+    // The only place a trigger is created from: addTrigger reopens this panel on the new one.
+    this.element.querySelectorAll('.trigger-create').forEach((button) => {
+      button.addEventListener('click', () => this.editor.addTrigger(button.dataset.create));
+    });
 
     this.list.addEventListener('click', (event) => {
       const row = event.target.closest('.trigger-list-row');
@@ -182,7 +192,7 @@ export class TriggerPanel {
   emptyRow() {
     const empty = document.createElement('p');
     empty.className = 'trigger-list-empty';
-    empty.textContent = 'No triggers yet. Use the TRIGGER button in the Home tab.';
+    empty.textContent = 'No triggers yet. Press CREATE TRIGGER above to add one.';
     return empty;
   }
 
@@ -192,7 +202,7 @@ export class TriggerPanel {
     if (!placement) {
       const hint = document.createElement('p');
       hint.className = 'trigger-empty';
-      hint.textContent = 'Add a trigger volume to configure what happens when the player steps inside.';
+      hint.textContent = 'Press CREATE TRIGGER to add a trigger volume, then configure what happens when the player steps inside.';
       this.detail.appendChild(hint);
       return;
     }

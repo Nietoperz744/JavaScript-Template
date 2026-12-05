@@ -1,10 +1,12 @@
 import * as THREE from 'three';
+import { settings, onSettingsChange } from '../settings/settings.js';
 
 const MOVE_SPEED = 5.5;
 const SPRINT_MULTIPLIER = 1.8;
 const SPEED_SMOOTHING = 14;
 const EYE_HEIGHT = 0.55;
 const GROUND_STICK_SPEED = 2.5;
+/** Radians per mouse pixel at sensitivity 1; the user's setting scales it. */
 const LOOK_SENSITIVITY = 0.002;
 /**
  * Pointer lock normally reports a handful of pixels per event. Browsers can
@@ -45,7 +47,16 @@ export class PlayerController {
     this.moveSpeed = MOVE_SPEED;
     this.speed = 0;
     this.sprinting = false;
-    this.defaultFov = camera.fov;
+    /** Field of view the user picked; triggers may override it temporarily. */
+    this.defaultFov = settings.get('fov');
+    this.lookScale = settings.get('mouseSensitivity') * LOOK_SENSITIVITY;
+    this.pitchDirection = settings.get('invertY') ? -1 : 1;
+    this.applyFov(this.defaultFov, true);
+    this.unsubscribeSettings = onSettingsChange((key, value) => {
+      if (key === 'mouseSensitivity') this.lookScale = value * LOOK_SENSITIVITY;
+      else if (key === 'invertY') this.pitchDirection = value ? -1 : 1;
+      else if (key === 'fov') this.applyFov(value);
+    });
 
     this.verticalVelocity = 0;
     this.grounded = false;
@@ -68,8 +79,8 @@ export class PlayerController {
       const dx = THREE.MathUtils.clamp(event.movementX || 0, -MAX_LOOK_DELTA, MAX_LOOK_DELTA);
       const dy = THREE.MathUtils.clamp(event.movementY || 0, -MAX_LOOK_DELTA, MAX_LOOK_DELTA);
       if (!dx && !dy) return;
-      this.yaw -= dx * LOOK_SENSITIVITY;
-      this.pitch = THREE.MathUtils.clamp(this.pitch - dy * LOOK_SENSITIVITY, -1.35, 1.35);
+      this.yaw -= dx * this.lookScale;
+      this.pitch = THREE.MathUtils.clamp(this.pitch - dy * this.lookScale * this.pitchDirection, -1.35, 1.35);
     };
     this.onPointerLock = () => {
       this.locked = document.pointerLockElement === this.element;
@@ -184,10 +195,19 @@ export class PlayerController {
     this.moveSpeed = MOVE_SPEED;
     this.speed = 0;
     this.sprinting = false;
-    if (this.camera && Number.isFinite(this.defaultFov)) {
-      this.camera.fov = this.defaultFov;
-      this.camera.updateProjectionMatrix();
-    }
+    this.applyFov(this.defaultFov, true);
+  }
+
+  /**
+   * Sets the base field of view. A trigger-driven override (camera.fov differs
+   * from the old base) is left alone unless `force` is set.
+   */
+  applyFov(fov, force = false) {
+    const overridden = Math.abs(this.camera.fov - this.defaultFov) > 0.01;
+    this.defaultFov = fov;
+    if (overridden && !force) return;
+    this.camera.fov = fov;
+    this.camera.updateProjectionMatrix();
   }
 
   syncCamera() {
@@ -200,6 +220,7 @@ export class PlayerController {
   }
 
   dispose() {
+    this.unsubscribeSettings?.();
     window.removeEventListener('keydown', this.onKeyDown);
     window.removeEventListener('keyup', this.onKeyUp);
     document.removeEventListener('mousemove', this.onMouseMove);

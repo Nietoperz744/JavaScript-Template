@@ -3,11 +3,17 @@ import './asset-panel.css';
 import './material-panel.css';
 import './trigger-panel.css';
 import './light-panel.css';
+import './settings-panel.css';
+import './menu/menu.css';
 import { Game } from './game/Game.js';
+import { initSettingsUi } from './ui/SettingsMenu.js';
+import { createMainMenu } from './menu/MainMenu.js';
 
 const gameRoot = document.querySelector('#game');
 const status = document.querySelector('#status');
 const startMessage = document.querySelector('#start-message');
+initSettingsUi();
+const mainMenu = createMainMenu();
 
 async function start() {
   try {
@@ -26,6 +32,7 @@ async function start() {
       },
     });
     await game.init();
+    mainMenu.bindEditor(document.querySelector('#world-editor'));
     game.start();
     // A timer, not rAF: a backgrounded tab would otherwise keep the boot
     // loader up forever after a refresh.

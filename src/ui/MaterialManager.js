@@ -1,6 +1,7 @@
 import { BUILTIN_MATERIALS, createMaterialVariantId, createTextureId, guessBaseMaterial, groupMaterialFiles } from '../world/materials.js';
 import { fetchRobloxImage, fetchRobloxMaterialMaps, parseMaterialIdLines } from '../world/robloxAssets.js';
 import { measureImage } from '../assets/texturePipeline.js';
+import { ensureBlob } from '../assets/repoLibrary.js';
 import { parseRobloxModel, readRobloxMaterials, readRobloxTextures } from '../world/rbxFile.js';
 
 const MAP_SLOTS = [
@@ -363,22 +364,26 @@ export class MaterialManager {
     const name = row.querySelector('.material-map-name');
     const thumb = row.querySelector('.material-map-thumb');
     row.classList.toggle('has-map', Boolean(map));
-    if (map?.blob) {
+    if (map?.blob || map?.storedAs) {
       const label = map.name ?? 'Custom map';
       name.textContent = label;
-      // Roblox's own map assets are often 64×64; showing the source resolution
-      // makes a low-resolution map set obvious instead of looking like a bug.
-      measureImage(map.blob).then((size) => {
-        if (!size || this.draft?.maps?.[slot] !== map) return;
-        const largest = Math.max(size.width, size.height);
-        const quality = largest < 512 ? ' · LOW RES' : '';
-        name.textContent = `${label} · ${size.width}×${size.height}${quality}`;
-        row.title = `${label} — source ${size.width}×${size.height}px`;
-      }).catch(() => {});
-      const url = URL.createObjectURL(map.blob);
-      thumb.src = url;
-      thumb.onload = () => URL.revokeObjectURL(url);
       thumb.classList.add('filled');
+      // Repo maps are downloaded on demand; the row fills in once the bytes arrive.
+      ensureBlob(map).then((blob) => {
+        if (!blob || this.draft?.maps?.[slot] !== map) return;
+        // Roblox's own map assets are often 64×64; showing the source resolution
+        // makes a low-resolution map set obvious instead of looking like a bug.
+        measureImage(blob).then((size) => {
+          if (!size || this.draft?.maps?.[slot] !== map) return;
+          const largest = Math.max(size.width, size.height);
+          const quality = largest < 512 ? ' · LOW RES' : '';
+          name.textContent = `${label} · ${size.width}×${size.height}${quality}`;
+          row.title = `${label} — source ${size.width}×${size.height}px`;
+        }).catch(() => {});
+        const url = URL.createObjectURL(blob);
+        thumb.src = url;
+        thumb.onload = () => URL.revokeObjectURL(url);
+      }).catch(() => {});
     } else {
       name.textContent = 'Base material';
       thumb.removeAttribute('src');

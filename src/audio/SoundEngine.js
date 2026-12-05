@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { builtinSound, getAudioClip } from './clips.js';
+import { settings, onSettingsChange } from '../settings/settings.js';
 
 /**
  * SOUND ENGINE
@@ -16,11 +17,16 @@ import { builtinSound, getAudioClip } from './clips.js';
  *    measured room size, so an open field sounds dry and a corridor rings.
  *  - built-in sounds are synthesised notes; imported clips are decoded once and
  *    cached. Music is a non-positional looping channel.
+ *  - volumes follow the user settings: every sound feeds either the `sfx` or the
+ *    `music` bus, both feed `master`. Changes ramp smoothly, even mid-sound.
  */
 
 const SPEED_OF_SOUND = 343;
 const MAX_OCCLUSION_DISTANCE = 70;
 const PROBE_DIRECTIONS = 14;
+/** Headroom under the compressor; the user's master volume scales on top of it. */
+const MASTER_TRIM = 0.9;
+const VOLUME_RAMP = 0.04;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -45,6 +51,8 @@ export class SoundEngine {
     this.getOccluders = getOccluders;
     this.context = null;
     this.master = null;
+    this.sfxBus = null;
+    this.musicBus = null;
     this.reverb = null;
     this.reverbGain = null;
     this.music = null;
@@ -57,7 +65,9 @@ export class SoundEngine {
     this.lastOcclusion = 0;
     this.raycaster = new THREE.Raycaster();
     this.raycaster.far = MAX_OCCLUSION_DISTANCE;
-    this.volume = 0.9;
+    this.unsubscribeSettings = onSettingsChange((key) => {
+      if (key === 'masterVolume' || key === 'musicVolume' || key === 'sfxVolume') this.applyVolumes();
+    });
     this.onGesture = () => {
       const context = this.ensureContext();
       if (context?.state === 'suspended') context.resume().catch(() => {});
@@ -85,9 +95,15 @@ export class SoundEngine {
     compressor.release.value = 0.25;
 
     this.master = context.createGain();
-    this.master.gain.value = this.volume;
+    this.master.gain.value = settings.get('masterVolume') * MASTER_TRIM;
     this.master.connect(compressor);
     compressor.connect(context.destination);
+    this.sfxBus = context.createGain();
+    this.sfxBus.gain.value = settings.get('sfxVolume');
+    this.sfxBus.connect(this.master);
+    this.musicBus = context.createGain();
+    this.musicBus.gain.value = settings.get('musicVolume');
+    this.musicBus.connect(this.master);
 
     this.reverb = context.createConvolver();
     this.reverbGain = context.createGain();
@@ -96,6 +112,24 @@ export class SoundEngine {
     this.reverbGain.connect(this.master);
     this.rebuildReverb();
     return context;
+  }
+
+  /** Pushes the user's master/music/sfx volumes to the buses with a short ramp. */
+  applyVolumes() {
+    const context = this.context;
+    if (!context) return;
+    const now = context.currentTime;
+    this.master.gain.setTargetAtTime(settings.get('masterVolume') * MASTER_TRIM, now, VOLUME_RAMP);
+    this.sfxBus.gain.setTargetAtTime(settings.get('sfxVolume'), now, VOLUME_RAMP);
+    this.musicBus.gain.setTargetAtTime(settings.get('musicVolume'), now, VOLUME_RAMP);
+    // Reverb returns go straight to master, so each sound's send follows its bus.
+    for (const handle of this.handles) {
+      handle.send?.gain.setTargetAtTime(handle.reverbSend * this.busVolume(handle.bus), now, VOLUME_RAMP);
+    }
+  }
+
+  busVolume(bus) {
+    return settings.get(bus === 'music' ? 'musicVolume' : 'sfxVolume');
   }
 
   /* ------------------------------------------------------------------ */
@@ -261,6 +295,7 @@ export class SoundEngine {
 
   /**
    * Plays one sound. `position` makes it positional; omit it for UI/music.
+   * `bus` is 'sfx' (default) or 'music' and picks which user volume applies.
    * Returns a handle with `stop()` so a trigger or emitter can cut it short.
    */
   play({
@@ -273,6 +308,7 @@ export class SoundEngine {
     maxDistance = 70,
     occlude = true,
     reverbSend = 0.32,
+    bus = 'sfx',
   } = {}) {
     const context = this.ensureContext();
     const handle = {
@@ -289,26 +325,30 @@ export class SoundEngine {
     lowpass.frequency.value = occlude ? 20000 : 20000;
     lowpass.Q.value = 0.4;
 
+    const destination = bus === 'music' ? this.musicBus : this.sfxBus;
     let output = gain;
     let panner = null;
     if (position) {
       panner = this.createPanner(position, { refDistance, maxDistance });
       lowpass.connect(gain);
       gain.connect(panner);
-      panner.connect(this.master);
+      panner.connect(destination);
       output = lowpass;
     } else {
       lowpass.connect(gain);
-      gain.connect(this.master);
+      gain.connect(destination);
       output = lowpass;
     }
     if (this.reverb && reverbSend > 0) {
       const send = context.createGain();
-      send.gain.value = reverbSend;
+      send.gain.value = reverbSend * this.busVolume(bus);
       gain.connect(send);
       send.connect(this.reverb);
       handle.nodes.push(send);
+      handle.send = send;
     }
+    handle.bus = bus;
+    handle.reverbSend = reverbSend;
 
     handle.gain = gain;
     handle.lowpass = lowpass;
@@ -469,6 +509,7 @@ export class SoundEngine {
       occlude: false,
       reverbSend: 0.18,
       maxDistance: 0,
+      bus: 'music',
     });
     this.music = { handle, timer: null };
   }
@@ -476,7 +517,7 @@ export class SoundEngine {
   /** Soft procedural footstep when the player walks (no audio files needed). */
   footstep(sprinting = false) {
     const context = this.ensureContext();
-    if (!context || !this.master) return;
+    if (!context || !this.sfxBus) return;
     const start = context.currentTime;
     const duration = 0.12;
     const buffer = context.createBuffer(1, Math.floor(context.sampleRate * duration), context.sampleRate);
@@ -492,7 +533,7 @@ export class SoundEngine {
     filter.frequency.value = sprinting ? 1100 : 800;
     const gain = context.createGain();
     gain.gain.value = sprinting ? 0.22 : 0.14;
-    source.connect(filter).connect(gain).connect(this.master);
+    source.connect(filter).connect(gain).connect(this.sfxBus);
     source.start(start);
     source.stop(start + duration);
   }
@@ -505,6 +546,7 @@ export class SoundEngine {
 
   dispose() {
     this.stopAll();
+    this.unsubscribeSettings?.();
     window.removeEventListener('pointerdown', this.onGesture);
     window.removeEventListener('keydown', this.onGesture);
     this.context?.close?.().catch(() => {});

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { settings, onSettingsChange } from '../settings/settings.js';
 
 /**
  * TEXTURE PIPELINE
@@ -31,6 +32,50 @@ const quality = {
 
 const imageSizes = new WeakMap();
 
+/** Anisotropic filtering budget per graphicsQuality (capped by the GPU limit). */
+const QUALITY_ANISOTROPY = { low: 2, medium: 4, high: Infinity };
+const tunedTextures = new Set();
+let anisotropySubscribed = false;
+
+function currentAnisotropy(name = settings.get('graphicsQuality')) {
+  const cap = QUALITY_ANISOTROPY[name] ?? Infinity;
+  return Math.max(1, Math.min(cap, quality.anisotropy));
+}
+
+/**
+ * Raises the anisotropy of every texture on an imported model (OBJ/GLB loaders
+ * leave it at 1, which smears textures on angled shelves and floors) and keeps
+ * it in step with the graphics-quality setting.
+ */
+export function tuneModelTextures(root) {
+  root.traverse((object) => {
+    if (!object.isMesh) return;
+    const materials = Array.isArray(object.material) ? object.material : [object.material];
+    for (const material of materials) {
+      for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap']) {
+        const texture = material?.[key];
+        if (!texture || tunedTextures.has(texture)) continue;
+        tunedTextures.add(texture);
+        texture.anisotropy = currentAnisotropy();
+      }
+    }
+  });
+  subscribeToQuality();
+}
+
+function subscribeToQuality() {
+  if (anisotropySubscribed) return;
+  anisotropySubscribed = true;
+  onSettingsChange((key, value) => {
+    if (key !== 'graphicsQuality') return;
+    const anisotropy = currentAnisotropy(value);
+    for (const texture of tunedTextures) {
+      texture.anisotropy = anisotropy;
+      texture.needsUpdate = true;
+    }
+  });
+}
+
 /** Reads the real GPU limits once a renderer exists (see Game.init). */
 export function configureTextureQuality(renderer) {
   const capabilities = renderer?.capabilities;
@@ -51,7 +96,7 @@ export function getTextureQuality() {
  * Call again after replacing `texture.image` with a decoded bitmap.
  */
 export function prepareTexture(texture, { srgb = true, anisotropy } = {}) {
-  const limit = Math.max(1, quality.anisotropy);
+  const limit = currentAnisotropy();
   const requested = Number(anisotropy);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;

@@ -39,6 +39,12 @@
   color: #d0cdc6; font: inherit; font-size: 10px;
 }
 #world-editor .trigger-dialog-close:hover { background: #3a3e42; color: #fff; }
+#world-editor .trigger-create-bar {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  border-bottom: 1px solid #0e1013; background: #1a1c1f;
+}
+#world-editor .trigger-create { height: 28px; padding: 0 14px; font-size: 10px; font-weight: 700; }
+#world-editor .trigger-create-hint { margin-left: auto; color: #77746d; font-size: 9px; }
 #world-editor .trigger-dialog-body {
   flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr);
 }

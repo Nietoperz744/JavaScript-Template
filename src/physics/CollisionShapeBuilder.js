@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { COLLISION_GROUPS } from './collisionLayers.js';
+import { cachedStaticSoup, mergeParts, prepareStaticSoup } from './staticMeshCollider.js';
 
 /**
  * COLLISION SHAPE BUILDER
@@ -188,19 +189,19 @@ function collectParts(meshes, { toLocal, worldBaked, scale }) {
   return parts;
 }
 
-function mergeParts(parts) {
-  const vertices = [];
-  const indices = [];
-  for (const part of parts) {
-    const base = vertices.length / 3;
-    for (let i = 0; i < part.vertices.length; i += 1) vertices.push(part.vertices[i]);
-    for (let i = 0; i < part.indices.length; i += 1) indices.push(base + part.indices[i]);
-  }
-  return {
-    vertices: new Float32Array(vertices),
-    indices: new Uint32Array(indices),
-    triangles: indices.length / 3,
-  };
+/**
+ * Identity of a local-frame collider: same geometry, same local matrices and
+ * same baked scale produce the same triangles, whichever placement owns them.
+ */
+function soupKey(meshes, toLocal, scale) {
+  const matrix = new THREE.Matrix4();
+  const round = (value) => Math.round(value * 1e5) / 1e5 + 0;
+  const parts = meshes.map((mesh) => {
+    matrix.multiplyMatrices(toLocal, mesh.matrixWorld);
+    const instances = mesh.isInstancedMesh ? mesh.count : 0;
+    return `${mesh.geometry.uuid}:${instances}:${matrix.elements.map(round).join(',')}`;
+  });
+  return `${parts.join('|')}@${round(scale.x)},${round(scale.y)},${round(scale.z)}`;
 }
 
 function convexHullFromPart(part) {
@@ -271,26 +272,27 @@ export function buildColliderBlueprint(placement, { mode = 'static' } = {}) {
     for (const desc of analytic) descs.push(configure(desc, mode));
   }
 
-  const parts = descs.length
-    ? null
-    : collectParts(meshes, { toLocal, worldBaked, scale: bakeScale });
+  let triangles = 0;
+  if (!descs.length && mode === 'static') {
+    // Static imported meshes: shared between identical placements and simplified.
+    const build = () => mergeParts(collectParts(meshes, { toLocal, worldBaked, scale: bakeScale }));
+    const soup = worldBaked ? prepareStaticSoup(build()) : cachedStaticSoup(soupKey(meshes, toLocal, bakeScale), build);
+    if (soup.triangles > 0) {
+      descs.push(configure(RAPIER.ColliderDesc.trimesh(soup.vertices, soup.indices, TRIMESH_FLAGS), mode));
+      triangles = soup.triangles;
+    }
+  }
 
-  if (parts) {
-    if (mode === 'dynamic') {
-      // Rapier cannot pair two triangle meshes; convex hulls keep props solid.
-      for (const part of parts) {
-        const hull = convexHullFromPart(part);
-        if (hull) descs.push(configure(hull, mode));
-        else if (part.vertices.length) {
-          const fallback = boundsCuboid(part.vertices);
-          if (fallback) descs.push(configure(fallback, mode));
-        }
-      }
-    } else if (parts.length) {
-      const merged = mergeParts(parts);
-      if (merged.triangles > 0) {
-        const desc = RAPIER.ColliderDesc.trimesh(merged.vertices, merged.indices, TRIMESH_FLAGS);
-        descs.push(configure(desc, mode));
+  if (!descs.length && mode === 'dynamic') {
+    // Rapier cannot pair two triangle meshes; convex hulls keep props solid.
+    const parts = collectParts(meshes, { toLocal, worldBaked, scale: bakeScale });
+    triangles = parts.reduce((total, part) => total + part.indices.length / 3, 0);
+    for (const part of parts) {
+      const hull = convexHullFromPart(part);
+      if (hull) descs.push(configure(hull, mode));
+      else if (part.vertices.length) {
+        const fallback = boundsCuboid(part.vertices);
+        if (fallback) descs.push(configure(fallback, mode));
       }
     }
   }
@@ -303,7 +305,7 @@ export function buildColliderBlueprint(placement, { mode = 'static' } = {}) {
     bodyQuaternion,
     scale: scale.clone(),
     worldBaked,
-    triangles: parts ? parts.reduce((total, part) => total + part.indices.length / 3, 0) : 0,
+    triangles,
     meshes: meshes.length,
   };
 }

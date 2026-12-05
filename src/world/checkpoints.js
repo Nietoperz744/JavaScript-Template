@@ -16,8 +16,12 @@ export function normalizeCheckpointIndex(value, fallback = 1) {
   return THREE.MathUtils.clamp(index, 1, 999);
 }
 
+function cssColor(color) {
+  return `#${new THREE.Color(color).getHexString()}`;
+}
+
 /** A numbered sprite so the route order is readable from a distance. */
-function numberSprite(index) {
+function numberSprite(index, color = CHECKPOINT_COLOR) {
   const size = 128;
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -29,9 +33,9 @@ function numberSprite(index) {
   context.fillStyle = 'rgba(24, 20, 10, 0.82)';
   context.fill();
   context.lineWidth = 7;
-  context.strokeStyle = '#ffc247';
+  context.strokeStyle = cssColor(color);
   context.stroke();
-  context.fillStyle = '#ffe6a8';
+  context.fillStyle = cssColor(new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.55));
   context.font = `bold ${index > 99 ? 46 : 60}px ui-sans-serif, system-ui, sans-serif`;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
@@ -57,7 +61,7 @@ function numberSprite(index) {
  * Ground ring plus floating number. The group origin sits on the floor so the
  * marker can be dragged with the usual tools without hovering.
  */
-export function createCheckpointObject(index = 1) {
+export function createCheckpointObject(index = 1, color = CHECKPOINT_COLOR) {
   const root = new THREE.Group();
   root.name = 'Checkpoint';
 
@@ -92,22 +96,49 @@ export function createCheckpointObject(index = 1) {
   post.position.y = 0.55;
   post.userData.checkpointMarker = true;
 
-  const sprite = numberSprite(normalizeCheckpointIndex(index, 1));
+  const number = normalizeCheckpointIndex(index, 1);
+  const sprite = numberSprite(number, CHECKPOINT_COLOR);
   sprite.userData.checkpointNumber = true;
 
   root.add(disc, ring, post, sprite);
   root.userData.checkpoint = true;
+  root.userData.markerColor = CHECKPOINT_COLOR;
+  root.userData.markerNumber = number;
+  if (color !== CHECKPOINT_COLOR) setCheckpointColor(root, color, number);
   return root;
 }
 
-/** Rewrites the number on an existing marker (order changed in Properties). */
-export function setCheckpointNumber(root, index) {
+/**
+ * Rewrites the number on an existing marker (order changed in Properties). The
+ * colour defaults to the one the marker already wears.
+ */
+export function setCheckpointNumber(root, index, color = root?.userData?.markerColor ?? CHECKPOINT_COLOR) {
   if (!root) return;
   const sprite = root.children.find((child) => child.userData?.checkpointNumber);
   if (!sprite) return;
-  const next = numberSprite(normalizeCheckpointIndex(index, 1));
+  const number = normalizeCheckpointIndex(index, 1);
+  const next = numberSprite(number, color);
+  root.userData.markerNumber = number;
   sprite.material.map?.dispose();
   sprite.material.dispose();
   sprite.material = next.material;
   sprite.userData.checkpointNumber = true;
+}
+
+/**
+ * Tints ring, disc, post and number with a monster's route colour. A no-op when
+ * the marker already wears that colour and number, so it is cheap to call often.
+ */
+export function setCheckpointColor(root, color, index) {
+  if (!root) return;
+  const number = normalizeCheckpointIndex(index, 1);
+  if (root.userData.markerColor === color && root.userData.markerNumber === number) return;
+  const recolor = root.userData.markerColor !== color;
+  root.userData.markerColor = color;
+  if (recolor) {
+    root.traverse((child) => {
+      if (child.userData?.checkpointMarker) child.material.color.setHex(color);
+    });
+  }
+  setCheckpointNumber(root, number, color);
 }

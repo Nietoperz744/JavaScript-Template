@@ -3,6 +3,7 @@ import { PREVIEW_TEXTURE_SIZE, decodeImage, prepareTexture } from '../assets/tex
 import {
   deleteRepoMaterial,
   deleteRepoTexture,
+  ensureBlob,
   loadRepoMaterials,
   loadRepoTextures,
   saveRepoMaterial,
@@ -1094,12 +1095,14 @@ export class MaterialRegistry {
    */
   mapTexture(material, slot, srgb, { preview = false } = {}) {
     const map = material.maps?.[slot];
-    if (!map?.blob) return null;
+    if (!map?.blob && !map?.storedAs) return null;
     const token = `${preview ? 'preview:' : ''}${material.id}:${slot}:${map.token ?? map.name}`;
     if (!this.blobTextures.has(token)) {
       const texture = blankTexture(srgb);
       const entry = { texture, ready: false, promise: null };
-      entry.promise = decodeImage(map.blob, { maxSize: preview ? PREVIEW_TEXTURE_SIZE : 0 })
+      // Repo maps are fetched here, the first time a part or preview needs them.
+      entry.promise = ensureBlob(map)
+        .then((blob) => decodeImage(blob, { maxSize: preview ? PREVIEW_TEXTURE_SIZE : 0 }))
         .then((image) => {
           if (!image) throw new Error('the image could not be decoded');
           texture.image = image;
@@ -1173,7 +1176,7 @@ export class MaterialRegistry {
       baseColor: base.color ?? null,
       studsPerTileU: builtIn ? 3 : Number(entry.studsPerTileU) || 3,
       studsPerTileV: builtIn ? 3 : Number(entry.studsPerTileV) || 3,
-      hasMaps: Boolean(builtIn ? base.pattern : (entry.maps?.color?.blob || base.pattern)),
+      hasMaps: Boolean(builtIn ? base.pattern : (entry.maps?.color?.blob || entry.maps?.color?.storedAs || base.pattern)),
       custom: !builtIn,
       baseMaterial: base.name,
       tint: entry.tint ?? null,

@@ -14,6 +14,9 @@ const ENDPOINT = '__library';
 const LIBRARY_DIRECTORY = 'assets/library';
 const MAP_SLOTS = ['color', 'normal', 'roughness', 'metalness'];
 
+/** Entries whose bytes are downloading; a WeakMap keeps promises out of IndexedDB clones. */
+const pendingDownloads = new WeakMap();
+
 /** Blob -> relative path already written this session, so renames are cheap. */
 const uploadedPaths = new WeakMap();
 
@@ -87,6 +90,38 @@ async function download(relative) {
   return await response.blob();
 }
 
+/**
+ * Library files (model sources, material maps) are not downloaded at boot: the
+ * manifest only lists them. A file entry carries `storedAs` and gets its `blob`
+ * the first time something needs the bytes, so a map that uses three of the
+ * library's 1,500 materials only pays for those three.
+ *
+ * @param {{ blob?: Blob, storedAs?: string }} entry file or map entry
+ * @returns {Promise<Blob|null>} the entry's bytes (cached on the entry)
+ */
+export function ensureBlob(entry) {
+  if (!entry) return Promise.resolve(null);
+  if (entry.blob) return Promise.resolve(entry.blob);
+  if (!entry.storedAs) return Promise.resolve(null);
+  let pending = pendingDownloads.get(entry);
+  if (!pending) {
+    pending = download(entry.storedAs).then((blob) => {
+      entry.blob = blob;
+      // Already in the repo under this name: a later save must not upload it again.
+      uploadedPaths.set(blob, entry.storedAs);
+      return blob;
+    }).finally(() => pendingDownloads.delete(entry));
+    pendingDownloads.set(entry, pending);
+  }
+  return pending;
+}
+
+/** Downloads every file of an inventory record that is still only listed. */
+export async function ensureRecordFiles(record) {
+  await Promise.all((record?.files ?? []).map(ensureBlob));
+  return record;
+}
+
 /* ------------------------------------------------------------------ */
 /* Reading the checked-in library                                     */
 /* ------------------------------------------------------------------ */
@@ -97,12 +132,14 @@ export async function loadRepoAssets() {
   const records = [];
   for (const entry of manifest.assets) {
     try {
-      const files = await Promise.all((entry.files ?? []).filter((file) => file?.storedAs).map(async (file) => ({
+      // Bytes stay on the server until the asset is actually placed (ensureBlob).
+      const files = (entry.files ?? []).filter((file) => file?.storedAs).map((file) => ({
         name: file.name,
         path: file.path ?? file.name,
         type: file.type ?? '',
-        blob: await download(file.storedAs),
-      })));
+        size: file.size,
+        storedAs: file.storedAs,
+      }));
       if (!files.length) continue;
       records.push({
         ...entry,
@@ -127,7 +164,8 @@ export async function loadRepoMaterials() {
       for (const slot of MAP_SLOTS) {
         const map = entry.maps?.[slot];
         if (!map?.storedAs) continue;
-        maps[slot] = { name: map.name, token: map.token, blob: await download(map.storedAs) };
+        // Decoded on first use; see ensureBlob.
+        maps[slot] = { name: map.name, token: map.token, storedAs: map.storedAs };
       }
       records.push({ ...entry, maps, repo: true });
     } catch (error) {
@@ -161,14 +199,15 @@ export async function saveRepoAsset(record) {
   try {
     const files = [];
     for (const [index, file] of (record.files ?? []).entries()) {
-      if (!file?.blob) continue;
+      const blob = await ensureBlob(file);
+      if (!blob) continue;
       const relative = `models/${record.id}/${index}-${safeFileName(file.name)}`;
-      await storeBlob(relative, file.blob);
+      await storeBlob(relative, blob);
       files.push({
         name: file.name,
         path: file.path ?? file.name,
         type: file.type ?? '',
-        size: file.blob.size,
+        size: blob.size,
         storedAs: relative,
       });
     }
@@ -205,9 +244,10 @@ export async function saveRepoMaterial(record) {
     const maps = {};
     for (const slot of MAP_SLOTS) {
       const map = record.maps?.[slot];
-      if (!map?.blob) continue;
-      const relative = `material-maps/${record.id}/${slot}.${extensionOf(map.name, map.blob.type)}`;
-      await storeBlob(relative, map.blob);
+      const blob = await ensureBlob(map);
+      if (!blob) continue;
+      const relative = `material-maps/${record.id}/${slot}.${extensionOf(map.name, blob.type)}`;
+      await storeBlob(relative, blob);
       maps[slot] = { name: map.name, token: map.token, storedAs: relative };
     }
     await writeRecord('material', {

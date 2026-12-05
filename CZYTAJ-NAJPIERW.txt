@@ -1,0 +1,23 @@
+GRA - DOMINIK
+
+1. Rozpakuj CALY ZIP do zwyklego folderu.
+2. Uruchom URUCHOM.bat. Wymaga Node.js 22 LTS lub nowszego.
+   Pierwsze uruchomienie pobiera zaleznosci (potrzebny internet).
+3. Otworz http://127.0.0.1:5173 w Chrome lub Edge.
+4. Haslo do strony: Nym
+5. Play, kliknij w gre. WASD - ruch, mysz - patrzenie,
+   Shift - bieg, F - latarka, E - interakcja, Esc - edytor/pauza.
+
+Gdy port 5173 jest zajety, zamknij wczesniejszy serwer gry.
+Nie otwieraj index.html dwuklikiem: gra wymaga serwera HTTP.
+
+Zawartosc: zrodla, cala biblioteka modeli i tekstur, mapa,
+ustawienia projektu, package-lock.json oraz aktualny build w dist.
+node_modules mozna odtworzyc przez npm ci; historia Git jest pominieta.
+Do dalszej edycji mapy uzywaj npm run dev.
+Wersja produkcyjna: po npm ci uruchom npm run preview.
+
+Sprawdzenie: build Vite przeszedl, mapa 349 obiektow sie wczytuje,
+menu, Settings, wejscie w Play, ruch i przelaczanie latarki dzialaja.
+Test Chrome: brak wyjatkow JavaScript i bledow HTTP.
+Nie wykonano pelnego przejscia gry ani odsluchu dzwieku.

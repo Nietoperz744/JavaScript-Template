@@ -293,15 +293,18 @@ export class CollisionSystem {
     return this.stats;
   }
 
-  /** First physical hit along a ray, with the placement that owns it. */
-  raycast(origin, direction, maxDistance = 100, excludeCollider = null) {
+  /**
+   * First physical hit along a ray, with the placement that owns it.
+   * `filterGroups` (optional, see collisionLayers.js) limits which colliders the ray can hit.
+   */
+  raycast(origin, direction, maxDistance = 100, excludeCollider = null, filterGroups = undefined) {
     const ray = new RAPIER.Ray(origin, direction);
     const hit = this.world.castRayAndGetNormal(
       ray,
       maxDistance,
       true,
       undefined,
-      undefined,
+      filterGroups,
       excludeCollider ?? undefined,
     );
     if (!hit) return null;

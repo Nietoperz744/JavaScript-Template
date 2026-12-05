@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { prepareTexture } from './texturePipeline.js';
+import { prepareTexture, tuneModelTextures } from './texturePipeline.js';
+import { ensureRecordFiles } from './repoLibrary.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 
@@ -81,15 +82,26 @@ export class AssetFactory {
     }
   }
 
-  async getTemplate(record) {
+  /** Parsed template for a record; concurrent callers share one in-flight build. */
+  getTemplate(record) {
     const key = `${record.id}:${record.updatedAt ?? 0}`;
-    const cached = this.templates.get(key);
-    if (cached) return cached;
-    const template = record.kind === 'decal'
-      ? await this.buildDecal(record)
-      : await this.buildModel(record);
-    this.templates.set(key, template);
-    return template;
+    let pending = this.templates.get(key);
+    if (!pending) {
+      pending = (record.kind === 'decal' ? this.buildDecal(record) : this.buildModel(record));
+      this.templates.set(key, pending);
+      pending.catch(() => this.templates.delete(key));
+    }
+    return pending;
+  }
+
+  /**
+   * Starts downloading and parsing every distinct record at once, so a map that
+   * uses 40 shelves of one asset waits for that asset a single time and the
+   * different assets arrive in parallel instead of one after another.
+   */
+  async preload(records) {
+    const unique = [...new Map(records.filter(Boolean).map((record) => [record.id, record])).values()];
+    await Promise.allSettled(unique.map((record) => this.getTemplate(record)));
   }
 
   /** A fresh placement root: position is bottom-center, children are the asset. */
@@ -105,6 +117,8 @@ export class AssetFactory {
   }
 
   async buildModel(record) {
+    // Library records only list their files; fetch the ones this model needs.
+    await ensureRecordFiles(record);
     const { urls, created } = objectUrlsFor(record.files);
     const manager = createManager(urls);
     const entry = record.files.find((file) => file.path === record.entry || file.name === record.entry)
@@ -148,6 +162,7 @@ export class AssetFactory {
 
     if (!model) throw new Error('The file did not contain any geometry.');
     normalizeModel(model);
+    tuneModelTextures(model);
 
     const root = new THREE.Group();
     root.name = record.name || record.id;
@@ -163,6 +178,7 @@ export class AssetFactory {
   }
 
   async buildDecal(record) {
+    await ensureRecordFiles(record);
     const file = record.files[0];
     if (!file) throw new Error('The decal has no image file.');
     const url = URL.createObjectURL(file.blob);
