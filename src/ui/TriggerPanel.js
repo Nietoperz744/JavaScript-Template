@@ -3,6 +3,7 @@ import {
   LIGHTING_CUSTOM_FIELDS,
   LIGHTING_PRESETS,
   PLAYER_STATS,
+  SCENE_LIGHT_ACTIONS,
   TRIGGER_MODES,
   applyTriggerAppearance,
   describeTrigger,
@@ -693,6 +694,72 @@ export class TriggerPanel {
   }
 
   renderScene(container, trigger) {
+    const config = trigger.scene;
+
+    // Point lights placed in the world can be switched off or blinked by the trigger.
+    const lightTargets = this.editor.placements.filter((item) => item.isLight && item.root
+      && (item.lightType ?? item.light?.type ?? 'point') !== 'spot');
+    const lightOptions = lightTargets.map((item) => [item.id, item.name || this.editor.displayName(item)]);
+    if (config.lightId && !lightOptions.some(([id]) => id === config.lightId)) {
+      lightOptions.unshift([config.lightId, 'Missing light']);
+    }
+    container.appendChild(this.row('Point light', this.select(
+      lightOptions.length ? lightOptions : [['', 'No point lights']],
+      config.lightId ?? '',
+      (next) => {
+        config.lightId = next || null;
+        if (config.lightId && config.lightAction === 'none') config.lightAction = 'off';
+        this.commit();
+        this.render();
+      },
+    )));
+
+    container.appendChild(this.row('Light action', this.select(
+      SCENE_LIGHT_ACTIONS.map((action) => [action.id, action.label]),
+      config.lightAction,
+      (next) => {
+        config.lightAction = next;
+        this.commit();
+        this.render();
+      },
+    )));
+
+    if (config.lightAction === 'blink') {
+      const seconds = document.createElement('input');
+      seconds.type = 'number';
+      seconds.className = 'trigger-number';
+      seconds.min = '0.5';
+      seconds.max = '120';
+      seconds.step = '0.5';
+      seconds.value = String(config.blinkSeconds ?? 3);
+      seconds.addEventListener('change', () => {
+        config.blinkSeconds = clamp(Number(seconds.value) || 1, 0.5, 120);
+        seconds.value = String(config.blinkSeconds);
+        this.commit();
+      });
+      container.appendChild(this.row('Blink for (s)', seconds));
+    }
+
+    const applyPreset = config.applyPreset !== false;
+    container.appendChild(this.checkField(
+      'CHANGE LIGHTING',
+      'Also fade the sky, sun and fog to the preset below.',
+      applyPreset,
+      (checked) => {
+        config.applyPreset = checked;
+        this.commit();
+        this.render();
+      },
+    ));
+
+    if (!applyPreset) {
+      const note = document.createElement('p');
+      note.className = 'trigger-note';
+      note.textContent = 'Only the chosen point light changes. Turn CHANGE LIGHTING back on to switch the scene preset too.';
+      container.appendChild(note);
+      return;
+    }
+
     const presets = Object.keys(LIGHTING_PRESETS).map((name) => [name, name]);
     const preset = LIGHTING_PRESETS[trigger.scene.preset] ?? LIGHTING_PRESETS.Day;
     const custom = trigger.scene.custom;

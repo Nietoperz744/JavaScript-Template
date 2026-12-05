@@ -250,28 +250,6 @@
       "thumbnailPath": "thumbnails/asset-mx7skc95-z04lp.png"
     },
     {
-      "id": "asset-mx6bldch-3xfyc",
-      "name": "optymizowany robal",
-      "kind": "model",
-      "format": "glb",
-      "entry": "optymizowany robal.glb",
-      "hash": "7b27c794153f79d0379b4c4002de565b90432b7776d89fac3e38ab768ee5d645",
-      "pieces": 1,
-      "size": 6482264,
-      "createdAt": 1796227697105,
-      "updatedAt": 1796227700292,
-      "files": [
-        {
-          "name": "optymizowany robal.glb",
-          "path": "optymizowany robal.glb",
-          "type": "",
-          "size": 6482264,
-          "storedAs": "models/asset-mx6bldch-3xfyc/0-optymizowany_robal.glb"
-        }
-      ],
-      "thumbnailPath": "thumbnails/asset-mx6bldch-3xfyc.png"
-    },
-    {
       "id": "asset-mx94r6dg-48l9l",
       "name": "easteregg",
       "kind": "decal",
@@ -292,28 +270,6 @@
         }
       ],
       "thumbnailPath": "thumbnails/asset-mx94r6dg-48l9l.png"
-    },
-    {
-      "id": "asset-mx96schj-3kryc",
-      "name": "robal_run",
-      "kind": "model",
-      "format": "glb",
-      "entry": "robal_run.glb",
-      "hash": "df913ae3ff05531d32b4b87e00255b915e806c6757de11605a5472dccfea7155",
-      "pieces": 1,
-      "size": 7435884,
-      "createdAt": 1796401023031,
-      "updatedAt": 1796401027744,
-      "files": [
-        {
-          "name": "robal_run.glb",
-          "path": "robal_run.glb",
-          "type": "",
-          "size": 7435884,
-          "storedAs": "models/asset-mx96schj-3kryc/0-robal_run.glb"
-        }
-      ],
-      "thumbnailPath": "thumbnails/asset-mx96schj-3kryc.png"
     },
     {
       "id": "asset-mx97j3s0-b7bun",
@@ -444,28 +400,6 @@
         }
       ],
       "thumbnailPath": "thumbnails/asset-mx9apos7-6v727.png"
-    },
-    {
-      "id": "asset-mx9cfj2m-jcgql",
-      "name": "Meshy_AI_Vintage_Reel_Camera_20261204_texture",
-      "kind": "model",
-      "format": "glb",
-      "entry": "Meshy_AI_Vintage_Reel_Camera_20261204_texture.glb",
-      "hash": "2919ae264750263f12baebde4f9c9c66a7740c50461d6a16dd3673157148149b",
-      "pieces": 1,
-      "size": 57146372,
-      "createdAt": 1796410502734,
-      "updatedAt": 1796410505458,
-      "files": [
-        {
-          "name": "Meshy_AI_Vintage_Reel_Camera_20261204_texture.glb",
-          "path": "Meshy_AI_Vintage_Reel_Camera_20261204_texture.glb",
-          "type": "",
-          "size": 57146372,
-          "storedAs": "models/asset-mx9cfj2m-jcgql/0-Meshy_AI_Vintage_Reel_Camera_20261204_texture.glb"
-        }
-      ],
-      "thumbnailPath": "thumbnails/asset-mx9cfj2m-jcgql.png"
     },
     {
       "id": "asset-mx9gcszx-sf9n0",
@@ -2355,28 +2289,6 @@
       "thumbnailPath": "thumbnails/asset-mx9gy1qf-6e8hw.png"
     },
     {
-      "id": "asset-mx9jabvp-kpvjn",
-      "name": "Untitled",
-      "kind": "model",
-      "format": "glb",
-      "entry": "Untitled.glb",
-      "hash": "size-59128124",
-      "pieces": 1,
-      "size": 59128124,
-      "createdAt": 1796422017445,
-      "updatedAt": 1796422021251,
-      "files": [
-        {
-          "name": "Untitled.glb",
-          "path": "Untitled.glb",
-          "type": "",
-          "size": 59128124,
-          "storedAs": "models/asset-mx9jabvp-kpvjn/0-Untitled.glb"
-        }
-      ],
-      "thumbnailPath": "thumbnails/asset-mx9jabvp-kpvjn.png"
-    },
-    {
       "id": "asset-mx9klc8u-6lq22",
       "name": "brama",
       "kind": "model",
@@ -2454,6 +2366,72 @@
         }
       ],
       "thumbnailPath": "thumbnails/asset-mx9skpd1-gorcz.png"
+    },
+    {
+      "id": "asset-mx6bldch-3xfyc",
+      "name": "optymizowany robal",
+      "kind": "model",
+      "format": "glb",
+      "entry": "optymizowany robal.glb",
+      "hash": "7b27c794153f79d0379b4c4002de565b90432b7776d89fac3e38ab768ee5d645",
+      "pieces": 1,
+      "size": 6482264,
+      "createdAt": 1796227697105,
+      "updatedAt": 1796227700292,
+      "files": [
+        {
+          "name": "optymizowany robal.glb",
+          "path": "optymizowany robal.glb",
+          "type": "",
+          "size": 6482264,
+          "storedAs": "models/asset-mx6bldch-3xfyc/0-optymizowany_robal.glb"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx6bldch-3xfyc.png"
+    },
+    {
+      "id": "asset-mx96schj-3kryc",
+      "name": "robal_run",
+      "kind": "model",
+      "format": "glb",
+      "entry": "robal_run.glb",
+      "hash": "df913ae3ff05531d32b4b87e00255b915e806c6757de11605a5472dccfea7155",
+      "pieces": 1,
+      "size": 7435884,
+      "createdAt": 1796401023031,
+      "updatedAt": 1796401027744,
+      "files": [
+        {
+          "name": "robal_run.glb",
+          "path": "robal_run.glb",
+          "type": "",
+          "size": 7435884,
+          "storedAs": "models/asset-mx96schj-3kryc/0-robal_run.glb"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx96schj-3kryc.png"
+    },
+    {
+      "id": "asset-mx9cfj2m-jcgql",
+      "name": "Meshy_AI_Vintage_Reel_Camera_20261204_texture",
+      "kind": "model",
+      "format": "glb",
+      "entry": "Meshy_AI_Vintage_Reel_Camera_20261204_texture.glb",
+      "hash": "2919ae264750263f12baebde4f9c9c66a7740c50461d6a16dd3673157148149b",
+      "pieces": 1,
+      "size": 57146372,
+      "createdAt": 1796410502734,
+      "updatedAt": 1796410505458,
+      "files": [
+        {
+          "name": "Meshy_AI_Vintage_Reel_Camera_20261204_texture.glb",
+          "path": "Meshy_AI_Vintage_Reel_Camera_20261204_texture.glb",
+          "type": "",
+          "size": 57146372,
+          "storedAs": "models/asset-mx9cfj2m-jcgql/0-Meshy_AI_Vintage_Reel_Camera_20261204_texture.glb"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9cfj2m-jcgql.png"
     }
   ],
   "materials": [
@@ -30707,5 +30685,5 @@
     }
   ],
   "textures": [],
-  "updatedAt": 1796437624068
+  "updatedAt": 1796442770393
 }

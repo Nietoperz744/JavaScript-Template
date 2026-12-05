@@ -18,7 +18,7 @@ export const TRIGGER_MODES = [
   { id: 'animation', label: 'ANIMATION', hint: 'Start or stop an imported GLB/FBX animation on another model.' },
   { id: 'interact', label: 'PICKUP', hint: 'Play a sound when the player interacts with a chosen object. The area itself does nothing here.' },
   { id: 'teleport', label: 'TELEPORT', hint: 'Send the player to an entry point somewhere else in the world.' },
-  { id: 'scene', label: 'SCENE', hint: 'Switch the lighting to another time of day or mood.' },
+  { id: 'scene', label: 'SCENE', hint: 'Switch the lighting to another time of day or mood, turn a point light off, or make it blink.' },
 ];
 
 /** Each function gets its own translucent colour so volumes read at a glance. */
@@ -36,6 +36,16 @@ export const TRIGGER_COLORS = {
 export const ENTRY_POINT_COLOR = { fill: 0xff2f3f, edge: 0xff6b74 };
 
 export const SCENE_TRANSITION_SECONDS = 1.4;
+
+/** What a SCENE trigger does to its chosen point light. */
+export const SCENE_LIGHT_ACTIONS = [
+  { id: 'none', label: 'Keep on' },
+  { id: 'off', label: 'Turn off' },
+  { id: 'blink', label: 'Blink' },
+];
+
+/** Seconds between the on and off half of a blink. */
+export const BLINK_HALF_PERIOD = 0.25;
 
 export const PLAYER_STATS = [
   { id: 'moveSpeed', label: 'Move speed', min: 0, max: 60, step: 0.5, value: 5.5, unit: 'studs/s' },
@@ -106,7 +116,7 @@ export function createTriggerConfig() {
     animation: { targetId: null, clip: null, action: 'play' },
     interact: { targetId: null, clip: 'builtin:chime', name: 'Chime', volume: 0.8, pitch: 1 },
     teleport: { entryId: null },
-    scene: { preset: 'Sunset', custom: null },
+    scene: { preset: 'Sunset', custom: null, applyPreset: true, lightId: null, lightAction: 'none', blinkSeconds: 3 },
   };
 }
 
@@ -161,6 +171,16 @@ export function normalizeTrigger(raw) {
   trigger.object.restoreOnExit = Boolean(trigger.object.restoreOnExit);
   if (!LIGHTING_PRESETS[trigger.scene.preset]) trigger.scene.preset = base.scene.preset;
   trigger.scene.custom = normalizeLightingCustom(raw.scene?.custom);
+  trigger.scene.applyPreset = trigger.scene.applyPreset !== false;
+  if (typeof trigger.scene.lightId !== 'string') trigger.scene.lightId = null;
+  if (!SCENE_LIGHT_ACTIONS.some((action) => action.id === trigger.scene.lightAction)) {
+    trigger.scene.lightAction = base.scene.lightAction;
+  }
+  trigger.scene.blinkSeconds = THREE.MathUtils.clamp(
+    Number(trigger.scene.blinkSeconds) || base.scene.blinkSeconds,
+    0.5,
+    120,
+  );
   return trigger;
 }
 
@@ -218,9 +238,20 @@ function describeTriggerMode(trigger, placements = []) {
     const entry = placements.find((item) => item.isEntryPoint && item.id === trigger.teleport.entryId);
     return `Teleport · ${entry?.name || 'no entry point'}`;
   }
-  return trigger.scene.custom
-    ? `Lighting · ${trigger.scene.preset} (custom)`
-    : `Lighting · ${trigger.scene.preset}`;
+  const scene = trigger.scene;
+  const parts = [];
+  if (scene.applyPreset !== false) {
+    parts.push(scene.custom ? `Lighting · ${scene.preset} (custom)` : `Lighting · ${scene.preset}`);
+  }
+  if (scene.lightAction !== 'none') {
+    const light = placements.find((item) => item.id === scene.lightId);
+    const name = light?.name || 'no light';
+    if (scene.lightAction === 'off') parts.push(`Turn off light · ${name}`);
+    else if (scene.lightAction === 'blink') {
+      parts.push(`Blink ${Number(Number(scene.blinkSeconds).toFixed(1))}s · ${name}`);
+    }
+  }
+  return parts.length ? parts.join(' · ') : `Lighting · ${scene.preset}`;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -347,6 +378,10 @@ export class TriggerSystem {
     this.previousStats = new Map();
     this.currentLighting = null;
     this.sceneTween = null;
+    /** Lights a SCENE trigger turned off or blinked, with their saved visibility. */
+    this.originalLights = new Map();
+    /** Running blinkers: { light, remaining, phase, baseline }. */
+    this.blinkers = [];
     this.box = new THREE.Box3();
     this.point = new THREE.Vector3();
     this.teleportPoint = new THREE.Vector3();
@@ -384,6 +419,9 @@ export class TriggerSystem {
     this.previousStats.clear();
     this.sceneTween = null;
     this.currentLighting = null;
+    for (const [, entry] of this.originalLights) entry.light.visible = entry.visible;
+    this.originalLights.clear();
+    this.blinkers.length = 0;
     this.audio.stopAll();
     this.player?.resetStats?.();
     if (this.editor) {
@@ -394,6 +432,7 @@ export class TriggerSystem {
 
   update(delta = 1 / 60) {
     this.advanceSceneTween(delta);
+    this.advanceBlinkers(delta);
     this.advancePending(delta);
     if (!this.player?.enabled || !this.player.body) return;
     const position = this.player.body.translation();
@@ -518,15 +557,64 @@ export class TriggerSystem {
       return;
     }
     if (trigger.mode === 'scene') {
-      const preset = LIGHTING_PRESETS[trigger.scene.preset] ?? LIGHTING_PRESETS.Day;
-      // Runtime only: the saved Lighting service is restored by reset() so the
-      // level keeps its authored lighting between play sessions.
-      const lighting = {
-        ...(this.editor?.serviceSettings?.lighting ?? {}),
-        ...preset,
-        ...(trigger.scene.custom ?? {}),
-      };
-      this.transitionLighting(lighting);
+      if (trigger.scene.applyPreset !== false) {
+        const preset = LIGHTING_PRESETS[trigger.scene.preset] ?? LIGHTING_PRESETS.Day;
+        // Runtime only: the saved Lighting service is restored by reset() so the
+        // level keeps its authored lighting between play sessions.
+        const lighting = {
+          ...(this.editor?.serviceSettings?.lighting ?? {}),
+          ...preset,
+          ...(trigger.scene.custom ?? {}),
+        };
+        this.transitionLighting(lighting);
+      }
+      this.applySceneLight(trigger);
+    }
+  }
+
+  /** Turns the scene trigger's point light off, or blinks it for its duration. */
+  applySceneLight(trigger) {
+    const { lightId, lightAction, blinkSeconds } = trigger.scene;
+    if (lightAction === 'none' || !lightId) return;
+    const target = this.placements.find((item) => item.id === lightId);
+    const state = target?.root?.userData?.lightState;
+    const light = state?.light;
+    if (!light) return;
+    if (!this.originalLights.has(target)) {
+      this.originalLights.set(target, { light, visible: light.visible });
+    }
+    const baseline = this.originalLights.get(target).visible;
+    if (lightAction === 'off') {
+      this.blinkers = this.blinkers.filter((entry) => entry.light !== light);
+      light.visible = false;
+      return;
+    }
+    const existing = this.blinkers.find((entry) => entry.light === light);
+    if (existing) {
+      existing.remaining = blinkSeconds;
+      existing.baseline = baseline;
+    } else {
+      this.blinkers.push({ light, remaining: blinkSeconds, phase: 0, baseline });
+    }
+    light.visible = true;
+  }
+
+  /** Flips blinking lights on and off, then restores them when their time is up. */
+  advanceBlinkers(delta) {
+    if (!this.blinkers.length) return;
+    const step = Math.max(0, delta);
+    for (let index = this.blinkers.length - 1; index >= 0; index -= 1) {
+      const entry = this.blinkers[index];
+      entry.remaining -= step;
+      entry.phase += step;
+      while (entry.phase >= BLINK_HALF_PERIOD) {
+        entry.phase -= BLINK_HALF_PERIOD;
+        entry.light.visible = !entry.light.visible;
+      }
+      if (entry.remaining <= 0) {
+        entry.light.visible = entry.baseline;
+        this.blinkers.splice(index, 1);
+      }
     }
   }
 
