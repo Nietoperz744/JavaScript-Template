@@ -17,7 +17,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        try { Console.Title = "GRA - serwer lokalny"; }
+        try { Console.Title = "Serwer lokalny"; }
         catch { }
 
         root = AppDomain.CurrentDomain.BaseDirectory;
@@ -33,11 +33,6 @@ internal static class Program
             Console.WriteLine("Port " + Port + (IsPortOpen() ? " zajety" : " wolny"));
             return 0;
         }
-
-        Console.WriteLine("==============================================");
-        Console.WriteLine(" GRA - DOMINIK");
-        Console.WriteLine("==============================================");
-        Console.WriteLine();
 
         string node = FindNode();
         if (node == null)
@@ -70,8 +65,8 @@ internal static class Program
         {
             if (LooksLikeGame())
             {
-                Console.WriteLine("Serwer gry juz dziala.");
-                Console.WriteLine("Otwieram: " + address);
+                Console.WriteLine("Serwer juz dziala: " + address);
+                Console.WriteLine("Otwieram przegladarke...");
                 OpenBrowser(address);
                 Console.WriteLine();
                 Console.WriteLine("Zamknij to okno dopiero po zakonczeniu gry.");
@@ -80,12 +75,12 @@ internal static class Program
             }
 
             Console.WriteLine("Port " + Port + " jest zajety przez inny program.");
-            Console.WriteLine("Zamknij go (np. inne okno serwera gry) i uruchom ten plik ponownie.");
+            Console.WriteLine("Zamknij go (np. inne okno serwera) i uruchom ten plik ponownie.");
             Pause();
             return 1;
         }
 
-        Console.WriteLine("Uruchamiam serwer gry...");
+        Console.WriteLine("Uruchamiam serwer...");
         Console.WriteLine();
 
         Process server = StartServer(node);
@@ -122,14 +117,10 @@ internal static class Program
         }
 
         Console.WriteLine();
-        Console.WriteLine("==============================================");
-        Console.WriteLine(" Gra dziala pod adresem:");
-        Console.WriteLine("   " + address);
-        Console.WriteLine("   haslo: Nym");
-        Console.WriteLine("==============================================");
+        Console.WriteLine("Serwer: " + address);
+        Console.WriteLine("Otwieram przegladarke...");
         Console.WriteLine();
-        Console.WriteLine("Przegladarka otwiera sie automatycznie.");
-        Console.WriteLine("To okno zostaw otwarte - jego zamkniecie zatrzyma serwer gry.");
+        Console.WriteLine("To okno zostaw otwarte - jego zamkniecie zatrzyma serwer.");
         Console.WriteLine();
 
         OpenBrowser(address);

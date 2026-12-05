@@ -13,6 +13,6 @@ if not exist node_modules (
     exit /b 1
   )
 )
-echo Gra: http://127.0.0.1:5173 - haslo: Nym
+echo Gra: http://127.0.0.1:5173
 call npm run dev -- --host 127.0.0.1
 pause

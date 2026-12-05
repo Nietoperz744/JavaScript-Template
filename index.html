@@ -8,35 +8,6 @@
     <title>World Builder — Browser Studio</title>
   </head>
   <body>
-    <div id="lock" style="position:fixed;inset:0;z-index:2147483647;background:#1a1a1a;color:#fff;font-family:'Cooper Black',serif;display:flex;align-items:center;justify-content:center;">
-  <form id="lockform" style="width:320px;display:flex;flex-direction:column;gap:10px;">
-    <div style="font-size:22px;">Enter password</div>
-    <input id="lockinput" type="password" autofocus
-           style="font-family:'Cooper Black',serif;font-size:18px;padding:10px;border:2px solid #fff;background:#000;color:#fff;border-radius:0;">
-    <button type="submit"
-            style="font-family:'Cooper Black',serif;font-size:18px;padding:10px;border:2px solid #fff;background:#fff;color:#000;border-radius:0;cursor:pointer;">UNLOCK</button>
-    <div id="lockerr" style="font-size:14px;color:#ff6b6b;min-height:18px;"></div>
-  </form>
-</div>
-<script>
-(function () {
-  var PASSWORD = 'Nym';
-  var KEY = 'site-unlocked';
-  var gate = document.getElementById('lock');
-  if (sessionStorage.getItem(KEY) === '1') { gate.remove(); return; }
-  document.documentElement.style.overflow = 'hidden';
-  document.getElementById('lockform').addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (document.getElementById('lockinput').value === PASSWORD) {
-      sessionStorage.setItem(KEY, '1');
-      document.documentElement.style.overflow = '';
-      gate.remove();
-    } else {
-      document.getElementById('lockerr').textContent = 'Wrong password';
-    }
-  });
-})();
-</script>
     <div id="boot-loader" role="status" aria-live="polite">
       <div class="boot-mark">W</div>
       <span>WORLD BUILDER</span>
