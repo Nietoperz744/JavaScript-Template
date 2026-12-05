@@ -15,14 +15,18 @@ import { WORLD_LAYOUT } from '../world/mapLayout.js';
 import { WorldEditor, readSavedLayout, createPrimitiveObject, applyAppearance, setMaterialRegistry } from '../world/WorldEditor.js';
 import { MaterialRegistry } from '../world/materials.js';
 import { TriggerSystem, createEntryPointObject, createTriggerObject, normalizeTrigger } from '../world/triggers.js';
+import { createCheckpointObject, normalizeCheckpointIndex } from '../world/checkpoints.js';
+import { createSpawnObject } from '../world/spawn.js';
+import { normalizeMonster } from '../world/monsters.js';
 import { LIGHT_LABELS, applyLightConfig, createLightObject, normalizeLight } from '../world/lights.js';
 import { createSoundEmitterObject, normalizeSoundEmitter } from '../world/sounds.js';
 import { SoundEngine } from '../audio/SoundEngine.js';
 import { SoundSystem } from '../world/sounds.js';
 import { AnimationSystem, normalizeAnimationConfig } from '../animation/AnimationSystem.js';
 import { createTextObject, normalizeTextConfig } from '../world/text3d.js';
-import { CarrySystem } from './CarrySystem.js';
+import { CarrySystem, normalizeCarryTurn } from './CarrySystem.js';
 import { KeysAndDoors } from './KeysAndDoors.js';
+import { MonsterSystem } from './MonsterSystem.js';
 
 export class Game {
   constructor(container, callbacks = {}) {
@@ -118,6 +122,17 @@ export class Game {
       isPlaying: () => Boolean(this.editor?.playing),
       onKeys: (names) => this.hud?.setKeys(names),
     });
+    this.monsters = new MonsterSystem({
+      scene: this.sceneData.scene,
+      placements: this.worldPlacements,
+      player: this.player,
+      camera: this.sceneData.camera,
+      physics: this.physics,
+      collisions: this.collisions,
+      animations: this.animations,
+      isPlaying: () => Boolean(this.editor?.playing),
+    });
+    this.editor.monsters = this.monsters;
     this.interaction = new InteractionSystem({
       camera: this.sceneData.camera,
       element: this.container,
@@ -151,6 +166,8 @@ export class Game {
       const isFolder = placementData.type === 'folder';
       const isTrigger = placementData.type === 'trigger' || placementData.isTrigger === true;
       const isEntryPoint = placementData.type === 'entryPoint' || placementData.isEntryPoint === true;
+      const isSpawn = placementData.type === 'spawn' || placementData.isSpawn === true;
+      const isCheckpoint = placementData.type === 'checkpoint' || placementData.isCheckpoint === true;
       const isSoundEmitter = placementData.type === 'sound' || placementData.isSoundEmitter === true;
       const isLight = placementData.type === 'light' || placementData.isLight === true;
       const isText = placementData.type === 'text' || placementData.isText === true;
@@ -162,7 +179,7 @@ export class Game {
         console.error(`[World] Placement "${placementData.id}" needs inventory asset "${placementData.assetId}", which is not imported. Re-import it to restore this part.`);
         continue;
       }
-      if (!placementData.primitiveType && !isContainer && !isInventoryAsset && !isTrigger && !isEntryPoint && !isSoundEmitter && !isLight && !isText && !assetDefinition) {
+      if (!placementData.primitiveType && !isContainer && !isInventoryAsset && !isTrigger && !isEntryPoint && !isSpawn && !isCheckpoint && !isSoundEmitter && !isLight && !isText && !assetDefinition) {
         console.error(`[World] Unknown asset "${placementData.assetId}" for placement "${placementData.id}". Add it to src/assets/sceneAssets.js.`);
         continue;
       }
@@ -186,14 +203,21 @@ export class Game {
           physics: placementData.physics === 'dynamic' ? 'dynamic' : 'static',
           interactable: placementData.interactable === true,
           carryable: placementData.carryable === true,
+          carryTurn: normalizeCarryTurn(placementData.carryTurn),
           keyId: placementData.keyId ?? null,
           door: placementData.door === true,
           doorKey: placementData.doorKey ?? null,
           doorHinge: placementData.doorHinge === 'right' ? 'right' : 'left',
           doorSwing: placementData.doorSwing === 'toward' ? 'toward' : 'away',
+          isCheckpoint,
+          checkpointIndex: normalizeCheckpointIndex(placementData.checkpointIndex, 1),
+          monster: placementData.monster && typeof placementData.monster === 'object'
+            ? { ...placementData.monster }
+            : null,
           isTrigger,
           trigger: isTrigger ? normalizeTrigger(placementData.trigger) : null,
           isEntryPoint,
+          isSpawn,
           isSoundEmitter,
           sound: isSoundEmitter ? normalizeSoundEmitter(placementData.sound) : null,
           animation: placementData.animation ? { ...placementData.animation } : null,
@@ -233,6 +257,19 @@ export class Game {
           placement.root.rotation.set(...placement.rotation);
           placement.root.scale.set(...placement.scale);
           applyAppearance(placement.root, placement);
+        } else if (isCheckpoint) {
+          placement.root = createCheckpointObject(placement.checkpointIndex);
+          placement.root.name = placement.name ?? 'Checkpoint';
+          placement.root.position.set(...placement.position);
+          placement.root.rotation.set(...placement.rotation);
+          placement.root.scale.set(...placement.scale);
+        } else if (isSpawn) {
+          placement.root = createSpawnObject();
+          placement.root.name = placement.name ?? 'Spawn';
+          placement.root.position.set(...placement.position);
+          placement.root.rotation.set(...placement.rotation);
+          placement.root.scale.set(...placement.scale);
+          placement.root.visible = false;
         } else if (isEntryPoint) {
           placement.root = createEntryPointObject();
           placement.root.name = placement.name ?? 'Entry Point';
@@ -275,6 +312,11 @@ export class Game {
           placement.animation = normalizeAnimationConfig(placement.animation, placement.root.animations);
         } else {
           placement.animation = null;
+        }
+        // Monster clips can live on the model root or any nested skeleton.
+        if (placement.monster) {
+          const clips = this.animations?.clipsFor?.(placement) ?? placement.root?.animations ?? [];
+          placement.monster = normalizeMonster(placement.monster, clips);
         }
         created.set(placement.id, placement);
         if (asset) this.loadedAssets.push(asset);
@@ -321,6 +363,7 @@ export class Game {
     this.sounds?.updateListener(this.sceneData.camera);
     this.animations?.update(delta);
     this.triggers?.update(delta);
+    this.monsters?.update(delta);
     this.soundSystem?.update(delta);
     this.editor?.update(delta);
     this.sceneData.renderer.render(this.sceneData.scene, this.sceneData.camera);
@@ -329,7 +372,7 @@ export class Game {
   /** Solid meshes the audio engine casts its wall/occlusion rays at. */
   soundOccluders() {
     return this.worldPlacements
-      .filter((item) => item.root && !item.isTrigger && !item.isLight && !item.isEntryPoint
+      .filter((item) => item.root && !item.isTrigger && !item.isLight && !item.isEntryPoint && !item.isSpawn
         && !item.isSoundEmitter && !item.isFolder)
       .map((item) => item.root);
   }
@@ -380,9 +423,11 @@ export class Game {
     this.animations?.dispose();
     this.soundSystem?.dispose();
     this.sounds?.dispose();
+    this.triggers?.dispose?.();
     this.interaction?.dispose();
     this.carry?.dispose();
     this.locks?.dispose();
+    this.monsters?.dispose();
     this.collisions?.dispose();
     this.physics?.dispose();
     this.sceneData?.renderer.dispose();

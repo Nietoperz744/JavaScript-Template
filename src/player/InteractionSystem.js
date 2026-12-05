@@ -57,14 +57,17 @@ export class InteractionSystem {
     this.raycaster.setFromCamera(_center, this.camera);
     const roots = [];
     for (const placement of this.placements) {
-      if (!placement.root || placement.isLight || placement.isTrigger || placement.isEntryPoint || placement.isSoundEmitter) continue;
+      if (!placement.root || placement.isLight || placement.isTrigger || placement.isEntryPoint || placement.isSpawn || placement.isSoundEmitter) continue;
+      // A prop already in your hands must not block the crosshair.
+      if (placement.beingCarried) continue;
       if (!isVisible(placement.root)) continue;
       roots.push(placement.root);
     }
     let next = null;
     for (const hit of this.raycaster.intersectObjects(roots, true)) {
       const placement = placementOf(hit.object);
-      if (!placement || placement.isLight || placement.isTrigger || placement.isEntryPoint || placement.isSoundEmitter) continue;
+      if (!placement || placement.isLight || placement.isTrigger || placement.isEntryPoint || placement.isSpawn || placement.isSoundEmitter) continue;
+      if (placement.beingCarried) continue;
       if (this.isAvailable && !this.isAvailable(placement)) continue;
       // The first solid object blocks the crosshair, so scenery never becomes
       // an accidental target. Marking a Model interactable also covers its

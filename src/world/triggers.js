@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BUILTIN_SOUNDS, soundLabel } from '../audio/clips.js';
 import { SoundEngine } from '../audio/SoundEngine.js';
+import { INTERACT_EVENT } from '../player/InteractionSystem.js';
 
 export { BUILTIN_SOUNDS, soundLabel };
 export { listAudioClips, saveAudioClip, getAudioClip } from '../audio/clips.js';
@@ -15,6 +16,7 @@ export const TRIGGER_MODES = [
   { id: 'value', label: 'VALUE', hint: 'Change a player value such as move speed or vision.' },
   { id: 'object', label: 'OBJECT', hint: 'Show, hide or toggle another part or model in the world.' },
   { id: 'animation', label: 'ANIMATION', hint: 'Start or stop an imported GLB/FBX animation on another model.' },
+  { id: 'interact', label: 'PICKUP', hint: 'Play a sound when the player interacts with a chosen object. The area itself does nothing here.' },
   { id: 'teleport', label: 'TELEPORT', hint: 'Send the player to an entry point somewhere else in the world.' },
   { id: 'scene', label: 'SCENE', hint: 'Switch the lighting to another time of day or mood.' },
 ];
@@ -25,6 +27,7 @@ export const TRIGGER_COLORS = {
   value: { fill: 0x22cc6b, edge: 0x8cf5b3 },
   object: { fill: 0x2f7fff, edge: 0x8cc6ff },
   animation: { fill: 0x9b5cff, edge: 0xd0b3ff },
+  interact: { fill: 0xffc93c, edge: 0xffe08a },
   teleport: { fill: 0x22cc6b, edge: 0x7cffae },
   scene: { fill: 0xe63b3b, edge: 0xff9c9c },
 };
@@ -95,10 +98,13 @@ export function createTriggerConfig() {
   return {
     mode: 'sound',
     once: false,
+    /** Seconds to wait after the player enters before the action runs. */
+    delay: 0,
     sound: { action: 'play', clip: 'builtin:chime', name: 'Chime', volume: 0.8, pitch: 1, spatial: true },
     value: { stat: 'moveSpeed', operation: 'set', amount: 8, revertOnExit: false },
     object: { targetId: null, operation: 'toggle', restoreOnExit: false },
     animation: { targetId: null, clip: null, action: 'play' },
+    interact: { targetId: null, clip: 'builtin:chime', name: 'Chime', volume: 0.8, pitch: 1 },
     teleport: { entryId: null },
     scene: { preset: 'Sunset', custom: null },
   };
@@ -112,10 +118,12 @@ export function normalizeTrigger(raw) {
     ...base,
     mode: TRIGGER_MODES.some((mode) => mode.id === raw.mode) ? raw.mode : base.mode,
     once: Boolean(raw.once),
+    delay: THREE.MathUtils.clamp(Number(raw.delay) || 0, 0, 300),
     sound: { ...base.sound, ...(raw.sound ?? {}) },
     value: { ...base.value, ...(raw.value ?? {}) },
     object: { ...base.object, ...(raw.object ?? {}) },
     animation: { ...base.animation, ...(raw.animation ?? {}) },
+    interact: { ...base.interact, ...(raw.interact ?? {}) },
     teleport: { ...base.teleport, ...(raw.teleport ?? {}) },
     scene: { ...base.scene, ...(raw.scene ?? {}) },
   };
@@ -139,6 +147,16 @@ export function normalizeTrigger(raw) {
   }
   if (typeof trigger.animation.targetId !== 'string') trigger.animation.targetId = null;
   if (typeof trigger.animation.clip !== 'string') trigger.animation.clip = null;
+  // Pickup sounds: the interacted object plus the effect heard on that press.
+  if (typeof trigger.interact.targetId !== 'string') trigger.interact.targetId = null;
+  if (typeof trigger.interact.clip !== 'string' || !trigger.interact.clip) {
+    trigger.interact.clip = base.interact.clip;
+  }
+  if (typeof trigger.interact.name !== 'string' || !trigger.interact.name) {
+    trigger.interact.name = soundLabel(trigger.interact.clip);
+  }
+  trigger.interact.volume = THREE.MathUtils.clamp(Number(trigger.interact.volume) || 0, 0, 1);
+  trigger.interact.pitch = THREE.MathUtils.clamp(Number(trigger.interact.pitch) || 1, 0.5, 2);
   trigger.value.revertOnExit = Boolean(trigger.value.revertOnExit);
   trigger.object.restoreOnExit = Boolean(trigger.object.restoreOnExit);
   if (!LIGHTING_PRESETS[trigger.scene.preset]) trigger.scene.preset = base.scene.preset;
@@ -163,6 +181,12 @@ export function normalizeLightingCustom(raw) {
 
 export function describeTrigger(raw, placements = []) {
   const trigger = normalizeTrigger(raw);
+  const summary = describeTriggerMode(trigger, placements);
+  return trigger.delay > 0 ? `After ${trigger.delay}s · ${summary}` : summary;
+}
+
+/** The action summary, without the delay prefix. */
+function describeTriggerMode(trigger, placements = []) {
   if (trigger.mode === 'sound') {
     const name = trigger.sound.name || soundLabel(trigger.sound.clip);
     if (trigger.sound.action === 'stop') return 'Stop music';
@@ -184,6 +208,11 @@ export function describeTrigger(raw, placements = []) {
     const target = placements.find((item) => item.id === trigger.animation.targetId);
     const clip = trigger.animation.clip ? ` · ${trigger.animation.clip}` : '';
     return `${trigger.animation.action === 'stop' ? 'Stop' : 'Play'} animation · ${target?.name || 'no model'}${clip}`;
+  }
+  if (trigger.mode === 'interact') {
+    const target = placements.find((item) => item.id === trigger.interact.targetId);
+    const name = trigger.interact.name || soundLabel(trigger.interact.clip);
+    return `Pickup sound · ${target?.name || 'no object'} · ${name}`;
   }
   if (trigger.mode === 'teleport') {
     const entry = placements.find((item) => item.isEntryPoint && item.id === trigger.teleport.entryId);
@@ -312,6 +341,8 @@ export class TriggerSystem {
     this.animations = animations ?? null;
     this.inside = new Set();
     this.firedOnce = new Set();
+    /** Triggers waiting out their authored delay: { placement, trigger, remaining }. */
+    this.pending = [];
     this.originalVisibility = new Map();
     this.previousStats = new Map();
     this.currentLighting = null;
@@ -320,6 +351,23 @@ export class TriggerSystem {
     this.point = new THREE.Vector3();
     this.teleportPoint = new THREE.Vector3();
     this.soundPoint = new THREE.Vector3();
+
+    // PICKUP triggers are not volume tests: they listen for the player pressing
+    // E on the object they were pointed at.
+    this.onInteract = (event) => this.handleInteract(event?.detail?.placement);
+    window.addEventListener(INTERACT_EVENT, this.onInteract);
+  }
+
+  /** Plays the pickup triggers bound to the object the player just used. */
+  handleInteract(target) {
+    if (!target || !this.player?.enabled) return;
+    for (const placement of this.triggers()) {
+      const trigger = normalizeTrigger(placement.trigger);
+      if (trigger.mode !== 'interact' || trigger.interact.targetId !== target.id) continue;
+      if (trigger.once && this.firedOnce.has(placement)) continue;
+      this.firedOnce.add(placement);
+      this.activate(placement, trigger);
+    }
   }
 
   triggers() {
@@ -330,6 +378,7 @@ export class TriggerSystem {
   reset() {
     this.inside.clear();
     this.firedOnce.clear();
+    this.pending.length = 0;
     for (const [root, visible] of this.originalVisibility) root.visible = visible;
     this.originalVisibility.clear();
     this.previousStats.clear();
@@ -345,6 +394,7 @@ export class TriggerSystem {
 
   update(delta = 1 / 60) {
     this.advanceSceneTween(delta);
+    this.advancePending(delta);
     if (!this.player?.enabled || !this.player.body) return;
     const position = this.player.body.translation();
     this.point.set(position.x, position.y, position.z);
@@ -361,9 +411,36 @@ export class TriggerSystem {
       if (this.inside.has(placement)) continue;
       this.inside.add(placement);
       const trigger = normalizeTrigger(placement.trigger);
+      // A pickup trigger runs from the E press, not from standing in its area.
+      if (trigger.mode === 'interact') continue;
       if (trigger.once && this.firedOnce.has(placement)) continue;
       this.firedOnce.add(placement);
-      this.fire(placement, trigger);
+      this.activate(placement, trigger);
+    }
+  }
+
+  /** Runs the action now, or queues it for the trigger's authored delay. */
+  activate(placement, trigger) {
+    if (trigger.delay > 0) {
+      // Re-entering while the wait is running must not queue the same action twice.
+      if (!this.pending.some((item) => item.placement === placement)) {
+        this.pending.push({ placement, trigger, remaining: trigger.delay });
+      }
+      return;
+    }
+    this.fire(placement, trigger);
+  }
+
+  /** Counts delayed triggers down; they run even if the player has walked out. */
+  advancePending(delta) {
+    if (!this.pending.length) return;
+    const step = Math.max(0, delta);
+    for (let index = this.pending.length - 1; index >= 0; index -= 1) {
+      const item = this.pending[index];
+      item.remaining -= step;
+      if (item.remaining > 0) continue;
+      this.pending.splice(index, 1);
+      this.fire(item.placement, item.trigger);
     }
   }
 
@@ -413,6 +490,23 @@ export class TriggerSystem {
       }
       const operation = trigger.object.operation;
       target.root.visible = operation === 'show' ? true : operation === 'hide' ? false : !target.root.visible;
+      return;
+    }
+    if (trigger.mode === 'interact') {
+      const target = this.placements.find((item) => item.id === trigger.interact.targetId);
+      // Heard from the picked-up object itself, so it pans as you move it.
+      let position = null;
+      const source = target?.root ?? placement.root;
+      if (source) {
+        source.updateWorldMatrix(true, false);
+        position = source.getWorldPosition(new THREE.Vector3());
+      }
+      this.audio.playSound(
+        trigger.interact.clip,
+        trigger.interact.volume,
+        trigger.interact.pitch,
+        position,
+      );
       return;
     }
     if (trigger.mode === 'teleport') {
@@ -483,6 +577,11 @@ export class TriggerSystem {
     if (statId === 'fieldOfView') return this.camera?.fov ?? 70;
     if (statId === 'fogDistance') return this.scene?.fog?.far ?? 90;
     return 0;
+  }
+
+  dispose() {
+    window.removeEventListener(INTERACT_EVENT, this.onInteract);
+    this.pending.length = 0;
   }
 
   applyStat(stat, value) {

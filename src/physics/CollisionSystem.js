@@ -53,7 +53,13 @@ export class CollisionSystem {
   isPhysical(placement) {
     if (!placement?.root) return false;
     if (placement.collision === false) return false;
-    if (placement.isLight || placement.isTrigger || placement.isEntryPoint || placement.isSoundEmitter || placement.isFolder || placement.isModel) return false;
+    if (placement.isLight || placement.isTrigger || placement.isEntryPoint || placement.isSpawn || placement.isSoundEmitter || placement.isFolder || placement.isModel) return false;
+    if (placement.isCheckpoint) return false;
+    // A monster is moved by its own kinematic capsule while playing, so neither
+    // it nor anything nested inside it may keep a collider at the authored pose.
+    for (let node = placement; node; node = node.parent) {
+      if (node.monster?.enabled) return false;
+    }
     if (placement.assetKind === 'decal') return false;
     return true;
   }

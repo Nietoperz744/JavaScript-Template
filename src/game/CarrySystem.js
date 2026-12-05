@@ -8,15 +8,35 @@ import { INTERACT_EVENT } from '../player/InteractionSystem.js';
  * press E. From then on it is held rigidly in front of the camera like a weapon
  * — no dragging, no smoothing — so it moves and turns exactly with the view.
  *
- * The prop is carried as authored: its own rotation is kept, so a light nested
- * inside it (a projector's spotlight) stays mounted, keeps shining and points
- * wherever the prop points. Nothing about the nested contents is changed while
- * it is in your hands, and there is no way to put it down again: leaving play
- * mode returns the prop to the pose the map author gave it.
+ * Several props can be held at once (a key in one hand, a camera in the other):
+ * each pickup takes the next free hold slot, low and towards the bottom-right
+ * of the view, so they sit side by side instead of stacking in one spot.
+ *
+ * `carryTurn` (degrees, authored in the Properties panel) turns the held prop
+ * about the view's vertical axis, so a model that was authored facing the wrong
+ * way can be pointed at the player without touching its map transform.
+ *
+ * The prop is carried as authored apart from that turn: its own rotation is
+ * kept, so a light nested inside it (a projector's spotlight) stays mounted,
+ * keeps shining and points wherever the prop points. There is no way to put a
+ * prop down: leaving play mode returns every prop to the pose the map author
+ * gave it.
  */
 
 /** Held low and to the right of the view, like a rifle held at the ready. */
-const HOLD_OFFSET = new THREE.Vector3(0.28, -0.22, -0.7);
+const HOLD_SLOTS = [
+  new THREE.Vector3(0.32, -0.3, -0.66),
+  new THREE.Vector3(-0.26, -0.32, -0.6),
+  new THREE.Vector3(0.24, -0.46, -0.58),
+  new THREE.Vector3(-0.22, -0.48, -0.54),
+];
+
+/** Authored hold turn, clamped to a half circle so it stays predictable. */
+export function normalizeCarryTurn(value) {
+  const turn = Number(value);
+  if (!Number.isFinite(turn)) return 0;
+  return Math.max(-180, Math.min(180, turn));
+}
 
 export class CarrySystem {
   constructor({ camera, scene, collisions, placements, isPlaying = () => true }) {
@@ -26,12 +46,8 @@ export class CarrySystem {
     this.placements = placements;
     this.isPlaying = isPlaying;
 
-    this.carried = null;
-    /** Authored parent/transform of the prop picked up this run. */
-    this.home = null;
-    this.homePlacement = null;
-    /** Rotation of the prop relative to the view when it was picked up. */
-    this.holdRotation = new THREE.Quaternion();
+    /** placement -> { home, holdRotation, slot }, in pickup order. */
+    this.held = new Map();
     this.running = false;
 
     this.position = new THREE.Vector3();
@@ -41,28 +57,29 @@ export class CarrySystem {
     this.onInteract = (event) => {
       const placement = event?.detail?.placement;
       if (!placement || !this.isPlaying()) return;
-      // Hands full: no second prop, and nothing is ever put back down.
-      if (this.carried) return;
       if (this.canCarry(placement)) this.pickUp(placement);
     };
     window.addEventListener(INTERACT_EVENT, this.onInteract);
   }
 
   canCarry(placement) {
-    return Boolean(placement?.carryable && placement.root && placement !== this.carried);
+    return Boolean(placement?.carryable && placement.root && !this.held.has(placement));
+  }
+
+  isHeld(placement) {
+    return this.held.has(placement);
   }
 
   pickUp(placement) {
     const root = placement.root;
-    if (!root || this.carried || !this.canCarry(placement)) return false;
+    if (!root || !this.canCarry(placement)) return false;
 
-    this.home = {
+    const home = {
       parent: placement.parent ?? null,
       position: [...placement.position],
       rotation: [...placement.rotation],
       scale: [...placement.scale],
     };
-    this.homePlacement = placement;
 
     const parent = placement.parent ?? null;
     if (parent) {
@@ -81,10 +98,10 @@ export class CarrySystem {
     // rides along with the camera instead of snapping to a fixed angle.
     root.updateMatrixWorld(true);
     this.camera.getWorldQuaternion(this.orientation);
-    this.holdRotation.copy(this.orientation).invert().multiply(root.quaternion);
+    const holdRotation = this.orientation.clone().invert().multiply(root.quaternion);
 
-    this.carried = placement;
-    this.holdInHands();
+    this.held.set(placement, { home, holdRotation, slot: this.held.size });
+    this.holdOne(placement);
     return true;
   }
 
@@ -95,47 +112,45 @@ export class CarrySystem {
       if (playing) this.beginPlay();
       else this.endPlay();
     }
-    if (this.carried) this.holdInHands();
+    for (const placement of this.held.keys()) this.holdOne(placement);
   }
 
   beginPlay() {
-    this.carried = null;
-    this.home = null;
-    this.homePlacement = null;
+    this.held.clear();
   }
 
-  /** Leaving play puts the prop back exactly where the map author placed it. */
+  /** Leaving play puts every prop back exactly where the map author placed it. */
   endPlay() {
-    const held = this.carried;
-    this.carried = null;
-    if (held) held.beingCarried = false;
-
-    const target = this.homePlacement;
-    if (target?.root && this.home) {
-      target.root.position.fromArray(this.home.position);
-      target.root.rotation.fromArray(this.home.rotation);
-      target.root.scale.fromArray(this.home.scale);
-      this.restoreParent(target);
-      this.syncPlacement(target);
-      this.collisions?.register(target);
-      this.collisions?.flush();
+    for (const [placement, held] of this.held) {
+      placement.beingCarried = false;
+      const root = placement.root;
+      if (!root) continue;
+      root.position.fromArray(held.home.position);
+      root.rotation.fromArray(held.home.rotation);
+      root.scale.fromArray(held.home.scale);
+      this.restoreParent(placement, held.home.parent);
+      this.syncPlacement(placement);
+      this.collisions?.register(placement);
     }
-    this.home = null;
-    this.homePlacement = null;
+    if (this.held.size) this.collisions?.flush();
+    this.held.clear();
   }
 
-  /** Rigid weapon-style hold: fixed offset in view space, no lag. */
-  holdInHands() {
-    const root = this.carried?.root;
-    if (!root) return;
+  /** Rigid weapon-style hold: fixed slot in view space, plus the authored turn. */
+  holdOne(placement) {
+    const held = this.held.get(placement);
+    const root = placement.root;
+    if (!held || !root) return;
+    const slot = HOLD_SLOTS[held.slot] ?? HOLD_SLOTS[HOLD_SLOTS.length - 1];
     this.camera.getWorldPosition(this.position);
     this.camera.getWorldQuaternion(this.orientation);
-    root.position.copy(HOLD_OFFSET).applyQuaternion(this.orientation).add(this.position);
-    root.quaternion.copy(this.orientation).multiply(this.holdRotation);
+    root.position.copy(slot).applyQuaternion(this.orientation).add(this.position);
+    _turn.setFromAxisAngle(UP, THREE.MathUtils.degToRad(normalizeCarryTurn(placement.carryTurn)));
+    root.quaternion.copy(this.orientation).multiply(_turn).multiply(held.holdRotation);
   }
 
-  restoreParent(placement) {
-    const parent = this.home?.parent ?? null;
+  restoreParent(placement, homeParent) {
+    const parent = homeParent ?? null;
     placement.root.removeFromParent();
     if (parent?.root && this.placements.includes(parent)) {
       parent.root.add(placement.root);
@@ -159,8 +174,9 @@ export class CarrySystem {
 
   dispose() {
     window.removeEventListener(INTERACT_EVENT, this.onInteract);
-    this.carried = null;
-    this.home = null;
-    this.homePlacement = null;
+    this.held.clear();
   }
 }
+
+const UP = new THREE.Vector3(0, 1, 0);
+const _turn = new THREE.Quaternion();

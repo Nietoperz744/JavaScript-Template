@@ -141,7 +141,9 @@ export class KeysAndDoors {
 
   takeKey(placement) {
     this.taken.add(placement);
-    if (placement.root) placement.root.visible = false;
+    // A key that is also carryable stays in the world: the carry system is
+    // holding it in the player's hand, so hiding it would take it back out.
+    if (placement.root && !placement.carryable) placement.root.visible = false;
     this.collisions?.unregister(placement);
     this.collisions?.flush();
     const label = this.keyLabel(placement);

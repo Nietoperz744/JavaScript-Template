@@ -240,9 +240,24 @@ export class TriggerPanel {
     fields.className = 'trigger-fields';
     this.detail.appendChild(fields);
 
+    // Delay applies to every mode: 10 waits ten seconds before running.
+    const delayInput = document.createElement('input');
+    delayInput.type = 'number';
+    delayInput.className = 'trigger-number';
+    delayInput.min = '0';
+    delayInput.max = '300';
+    delayInput.step = '1';
+    delayInput.value = String(trigger.delay ?? 0);
+    delayInput.addEventListener('change', () => {
+      trigger.delay = clamp(Number(delayInput.value) || 0, 0, 300);
+      this.commit();
+    });
+    fields.appendChild(this.row('Delay (s)', delayInput));
+
     if (trigger.mode === 'sound') this.renderSound(fields, trigger);
     else if (trigger.mode === 'value') this.renderValue(fields, trigger);
     else if (trigger.mode === 'object') this.renderObject(fields, trigger);
+    else if (trigger.mode === 'interact') this.renderInteract(fields, trigger);
     else if (trigger.mode === 'animation') this.renderAnimation(fields, trigger);
     else if (trigger.mode === 'teleport') this.renderTeleport(fields, trigger);
     else this.renderScene(fields, trigger);
@@ -440,7 +455,7 @@ export class TriggerPanel {
 
   renderObject(container, trigger) {
     const config = trigger.object;
-    const targets = this.editor.placements.filter((item) => !item.isTrigger && !item.isEntryPoint && item.root);
+    const targets = this.editor.placements.filter((item) => !item.isTrigger && !item.isEntryPoint && !item.isSpawn && item.root);
     const options = targets.map((item) => [item.id, item.name || this.editor.displayName(item)]);
     if (config.targetId && !options.some(([id]) => id === config.targetId)) {
       options.unshift([config.targetId, 'Missing object']);
@@ -475,6 +490,84 @@ export class TriggerPanel {
     const note = document.createElement('p');
     note.className = 'trigger-note';
     note.textContent = 'Models and parts keep their saved visibility whenever play restarts.';
+    container.appendChild(note);
+  }
+
+  /** PICKUP: an object to use and the sound it makes when the player uses it. */
+  renderInteract(container, trigger) {
+    const config = trigger.interact;
+    const targets = this.editor.placements.filter((item) => item.root
+      && !item.isTrigger && !item.isEntryPoint && !item.isSpawn && !item.isLight && !item.isSoundEmitter
+      && (item.carryable || item.interactable || item.keyId || item.door));
+    const options = targets.map((item) => [item.id, item.name || this.editor.displayName(item)]);
+    if (config.targetId && !options.some(([id]) => id === config.targetId)) {
+      options.unshift([config.targetId, 'Missing object']);
+    }
+    container.appendChild(this.row('Object', this.select(
+      options.length ? options : [['', 'No pickable objects']],
+      config.targetId ?? '',
+      (next) => {
+        config.targetId = next || null;
+        this.commit();
+        this.render();
+      },
+    )));
+
+    const builtins = BUILTIN_SOUNDS.filter((entry) => entry.kind === 'sound');
+    const sounds = [
+      ...builtins.map((entry) => [entry.id, entry.label]),
+      ...this.clips.map((clip) => [clip.id, `${clip.name} (imported)`]),
+    ];
+    if (!sounds.some(([id]) => id === config.clip)) {
+      sounds.unshift([config.clip, `${config.name || 'Missing sound'} (missing)`]);
+    }
+    container.appendChild(this.row('Sound', this.select(sounds, config.clip, (value) => {
+      config.clip = value;
+      config.name = BUILTIN_SOUNDS.find((entry) => entry.id === value)?.label
+        ?? this.clips.find((clip) => clip.id === value)?.name
+        ?? 'Sound';
+      this.commit();
+      this.render();
+    })));
+
+    const test = document.createElement('button');
+    test.type = 'button';
+    test.className = 'material-btn';
+    test.textContent = 'TEST';
+    test.addEventListener('click', () => {
+      this.editor.triggers?.audio?.playSound(config.clip, config.volume, config.pitch);
+    });
+    container.appendChild(test);
+
+    this.customizeBlock(container, trigger, 'interact', (body) => {
+      const volumeRow = document.createElement('label');
+      volumeRow.className = 'trigger-field';
+      const volumeLabel = document.createElement('span');
+      volumeLabel.textContent = 'Volume';
+      const volumeLine = document.createElement('div');
+      volumeLine.className = 'trigger-range';
+      const range = document.createElement('input');
+      range.type = 'range';
+      range.min = '0';
+      range.max = '100';
+      range.step = '5';
+      range.value = String(Math.round((config.volume ?? 0.8) * 100));
+      const readout = document.createElement('span');
+      readout.className = 'trigger-range-value';
+      readout.textContent = `${range.value}%`;
+      range.addEventListener('input', () => {
+        config.volume = Number(range.value) / 100;
+        readout.textContent = `${range.value}%`;
+        this.commit();
+      });
+      volumeLine.append(range, readout);
+      volumeRow.append(volumeLabel, volumeLine);
+      body.appendChild(volumeRow);
+    });
+
+    const note = document.createElement('p');
+    note.className = 'trigger-note';
+    note.textContent = 'The sound plays from the object the moment the player picks it up or uses it with E. The volume area itself is not used by this mode.';
     container.appendChild(note);
   }
 

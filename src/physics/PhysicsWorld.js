@@ -53,29 +53,58 @@ export class PhysicsWorld {
    * actual sweeping: slopes, steps, ground snapping and pushing dynamic props.
    * Capsule: radius 0.35, half height 0.55 -> 1.8 m tall, centre 0.9 above feet.
    */
-  createPlayer({ position = { x: 0, y: 1.1, z: 0 } } = {}) {
+  createPlayer(options = {}) {
+    return this.createCharacter(options);
+  }
+
+  /**
+   * A kinematic capsule with its own character controller. The player and every
+   * monster use this; the radius is what keeps them a safe distance from walls.
+   */
+  createCharacter({
+    position = { x: 0, y: 1.1, z: 0 },
+    radius = PLAYER_RADIUS,
+    halfHeight = PLAYER_HALF_HEIGHT,
+    groups = COLLISION_GROUPS.player,
+    mass = 70,
+    stepOffset = PLAYER_STEP_OFFSET,
+  } = {}) {
     const body = this.world.createRigidBody(
       RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(position.x, position.y, position.z),
     );
     const collider = this.world.createCollider(
-      RAPIER.ColliderDesc.capsule(PLAYER_HALF_HEIGHT, PLAYER_RADIUS)
+      RAPIER.ColliderDesc.capsule(halfHeight, radius)
         .setFriction(0)
         .setRestitution(0)
-        .setCollisionGroups(COLLISION_GROUPS.player),
+        .setCollisionGroups(groups),
       body,
     );
 
-    const controller = this.world.createCharacterController(PLAYER_STEP_OFFSET);
+    const controller = this.world.createCharacterController(stepOffset);
     controller.setUp({ x: 0, y: 1, z: 0 });
     controller.setSlideEnabled(true);
     controller.setMaxSlopeClimbAngle((50 * Math.PI) / 180);
     controller.setMinSlopeSlideAngle((38 * Math.PI) / 180);
-    controller.enableAutostep(0.35, 0.18, true);
-    controller.enableSnapToGround(0.3);
+    controller.enableAutostep(0.4, 0.2, true);
+    controller.enableSnapToGround(0.4);
     controller.setApplyImpulsesToDynamicBodies(true);
-    controller.setCharacterMass(70);
+    controller.setCharacterMass(mass);
 
     return { body, collider, controller };
+  }
+
+  /** Releases a character created by createCharacter (leaving play). */
+  removeCharacter(character) {
+    if (!character) return;
+    try {
+      character.controller?.free?.();
+    } catch {
+      // The controller was already released with the world.
+    }
+    if (character.body) this.world.removeRigidBody(character.body);
+    character.body = null;
+    character.collider = null;
+    character.controller = null;
   }
 
   get playerHeight() {
