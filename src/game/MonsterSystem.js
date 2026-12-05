@@ -72,7 +72,9 @@ function createVisionOutline(angleDegrees) {
 }
 
 export class MonsterSystem {
-  constructor({ scene, placements, player, camera, physics, collisions, animations, isPlaying }) {
+  constructor({
+    scene, placements, player, camera, physics, collisions, animations, isPlaying, onCatch = null,
+  }) {
     this.scene = scene;
     this.placements = placements;
     this.player = player;
@@ -81,6 +83,8 @@ export class MonsterSystem {
     this.collisions = collisions;
     this.animations = animations ?? null;
     this.isPlaying = isPlaying ?? (() => false);
+    /** Called once each time a monster reaches the player. */
+    this.onCatch = onCatch;
 
     this.active = false;
     this.entities = new Map();
@@ -232,6 +236,7 @@ export class MonsterSystem {
       avoidSide: 1,
       currentClip: null,
       caught: false,
+      catchNotified: false,
       distance: Infinity,
     };
   }
@@ -260,6 +265,12 @@ export class MonsterSystem {
     const target = this.targetFor(entity, playerPosition);
     entity.caught = Boolean(seen && playerPosition && entity.distance <= entity.radius + 0.9);
     if (entity.caught) entity.lastSeen = playerPosition.clone();
+    if (entity.caught && !entity.catchNotified) {
+      entity.catchNotified = true;
+      this.onCatch?.(entity.placement);
+    } else if (!entity.caught) {
+      entity.catchNotified = false;
+    }
 
     this.plan(entity, target, dt);
 

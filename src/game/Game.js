@@ -131,6 +131,7 @@ export class Game {
       collisions: this.collisions,
       animations: this.animations,
       isPlaying: () => Boolean(this.editor?.playing),
+      onCatch: () => this.handleCaught(),
     });
     this.editor.monsters = this.monsters;
     this.interaction = new InteractionSystem({
@@ -369,6 +370,22 @@ export class Game {
     this.sceneData.renderer.render(this.sceneData.scene, this.sceneData.camera);
   };
 
+  /**
+   * A monster reached the player: show the death card and put the player back
+   * on the map's spawn marker. The catch guard stops the same touch from
+   * restarting the countdown every frame.
+   */
+  handleCaught() {
+    if (this.deathTimer) return;
+    this.hud?.setDeath(true);
+    this.editor?.respawnPlayer?.();
+    this.sounds?.stopAll?.();
+    this.deathTimer = window.setTimeout(() => {
+      this.deathTimer = null;
+      this.hud?.setDeath(false);
+    }, 1600);
+  }
+
   /** Solid meshes the audio engine casts its wall/occlusion rays at. */
   soundOccluders() {
     return this.worldPlacements
@@ -417,6 +434,8 @@ export class Game {
 
   dispose() {
     this.running = false;
+    if (this.deathTimer) window.clearTimeout(this.deathTimer);
+    this.deathTimer = null;
     window.removeEventListener('resize', this.onResize);
     this.editor?.dispose();
     this.player?.dispose();

@@ -2432,6 +2432,28 @@
         }
       ],
       "thumbnailPath": "thumbnails/asset-mx9klc8u-6lq22.png"
+    },
+    {
+      "id": "asset-mx9skpd1-gorcz",
+      "name": "kamera_3k",
+      "kind": "model",
+      "format": "glb",
+      "entry": "kamera_3k.glb",
+      "hash": "size-15962940",
+      "pieces": 1,
+      "size": 15962940,
+      "createdAt": 1796437618022,
+      "updatedAt": 1796437619690,
+      "files": [
+        {
+          "name": "kamera_3k.glb",
+          "path": "kamera_3k.glb",
+          "type": "",
+          "size": 15962940,
+          "storedAs": "models/asset-mx9skpd1-gorcz/0-kamera_3k.glb"
+        }
+      ],
+      "thumbnailPath": "thumbnails/asset-mx9skpd1-gorcz.png"
     }
   ],
   "materials": [
@@ -30685,5 +30707,5 @@
     }
   ],
   "textures": [],
-  "updatedAt": 1796424214933
+  "updatedAt": 1796437624068
 }

@@ -16,6 +16,9 @@ import { INTERACT_EVENT } from '../player/InteractionSystem.js';
  * about the view's vertical axis, so a model that was authored facing the wrong
  * way can be pointed at the player without touching its map transform.
  *
+ * A prop recognised as a camera (its name, asset or id mentions "camera") is
+ * held 1.3 units lower than the normal slot, so it does not block the view.
+ *
  * The prop is carried as authored apart from that turn: its own rotation is
  * kept, so a light nested inside it (a projector's spotlight) stays mounted,
  * keeps shining and points wherever the prop points. There is no way to put a
@@ -30,6 +33,16 @@ const HOLD_SLOTS = [
   new THREE.Vector3(0.24, -0.46, -0.58),
   new THREE.Vector3(-0.22, -0.48, -0.54),
 ];
+
+/** A held camera prop sits this much lower than the normal hold slot. */
+const CAMERA_HOLD_DROP = 1.3;
+
+/** True for the imported camera prop, matched by its authored name or asset. */
+function isCameraProp(placement) {
+  const text = [placement?.name, placement?.assetId, placement?.id]
+    .filter(Boolean).join(' ').toLowerCase();
+  return /camera/.test(text);
+}
 
 /** Authored hold turn, clamped to a half circle so it stays predictable. */
 export function normalizeCarryTurn(value) {
@@ -62,7 +75,12 @@ export class CarrySystem {
     window.addEventListener(INTERACT_EVENT, this.onInteract);
   }
 
+  /**
+   * Keys are never carried: taking one puts it in the inventory list in the
+   * bottom-left of the HUD (see KeysAndDoors).
+   */
   canCarry(placement) {
+    if (placement?.keyId && String(placement.keyId).trim()) return false;
     return Boolean(placement?.carryable && placement.root && !this.held.has(placement));
   }
 
@@ -144,7 +162,10 @@ export class CarrySystem {
     const slot = HOLD_SLOTS[held.slot] ?? HOLD_SLOTS[HOLD_SLOTS.length - 1];
     this.camera.getWorldPosition(this.position);
     this.camera.getWorldQuaternion(this.orientation);
-    root.position.copy(slot).applyQuaternion(this.orientation).add(this.position);
+    // The camera prop rides 1.3 units lower in the view than a normal prop.
+    _slot.copy(slot);
+    if (isCameraProp(placement)) _slot.y -= CAMERA_HOLD_DROP;
+    root.position.copy(_slot).applyQuaternion(this.orientation).add(this.position);
     _turn.setFromAxisAngle(UP, THREE.MathUtils.degToRad(normalizeCarryTurn(placement.carryTurn)));
     root.quaternion.copy(this.orientation).multiply(_turn).multiply(held.holdRotation);
   }
@@ -180,3 +201,4 @@ export class CarrySystem {
 
 const UP = new THREE.Vector3(0, 1, 0);
 const _turn = new THREE.Quaternion();
+const _slot = new THREE.Vector3();

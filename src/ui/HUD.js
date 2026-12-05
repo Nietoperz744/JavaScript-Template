@@ -23,5 +23,10 @@ export function createHud() {
       }));
       list.hidden = names.length === 0;
     },
+    /** Simple full-screen death card shown for a moment after being caught. */
+    setDeath(visible) {
+      const screen = document.querySelector('#death-screen');
+      if (screen) screen.hidden = !visible;
+    },
   };
 }

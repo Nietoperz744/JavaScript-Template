@@ -4664,6 +4664,17 @@ export class WorldEditor {
     if (startMessage) startMessage.classList.remove('hidden');
   }
 
+  /** A monster caught the player: put them back on the spawn marker. */
+  respawnPlayer() {
+    if (!this.playing) return;
+    const spawn = this.ensureSpawn();
+    if (!spawn?.root) return;
+    spawn.root.updateWorldMatrix(true, false);
+    const point = spawn.root.getWorldPosition(new THREE.Vector3());
+    this.player.teleportTo?.({ x: point.x, y: point.y + SPAWN_EYE_OFFSET, z: point.z });
+    this.setSpawnVisible(false);
+  }
+
   /** Leaves play for the editor; Escape and the play-mode button both use it. */
   exitToEditor() {
     if (!this.playing) return;
